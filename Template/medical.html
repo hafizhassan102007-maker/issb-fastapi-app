@@ -1,24 +1,24 @@
 {% extends "base.html" %}
+{% block body_class %}app-page{% endblock %}
 {% block content %}
-<div class="container mx-auto px-4 py-8">
-    <div class="flex flex-col md:flex-row md:items-start justify-between mb-8 gap-4">
-        <div>
-            <h1 class="text-3xl font-bold text-white border-l-4 border-green-600 pl-4">Medical Assessment</h1>
-            <p class="mt-3 text-sm text-gray-300 max-w-2xl">Enter the candidate’s medical readings to maintain a comprehensive health record. This section records vital signs, vision data, and common physical conditions that can affect qualification.</p>
-        </div>
-        <nav class="flex flex-wrap gap-2">
-            <a href="/analyzer" class="px-4 py-2 bg-[#0f2d12] text-green-200 hover:bg-[#173f1f] rounded-lg text-sm font-medium transition-colors">Summary</a>
-            <a href="/analyzer/physical" class="px-4 py-2 bg-[#0f2d12] text-green-200 hover:bg-[#173f1f] rounded-lg text-sm font-medium transition-colors">Physical</a>
-            <a href="/analyzer/medical" class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium shadow-lg">Medical</a>
-            <a href="/analyzer/academic" class="px-4 py-2 bg-[#0f2d12] text-green-200 hover:bg-[#173f1f] rounded-lg text-sm font-medium transition-colors">Academic</a>
-        </nav>
-    </div>
+<section class="app-shell">
+{% set analyzer_active = "medical" %}
+  <div class="app-hero app-header-row">
+    <header class="app-page-header">
+      <p class="app-page-header__label">Candidate analyzer</p>
+      <h1>Medical assessment</h1>
+      <p>Record height, weight, vision, and medical findings.</p>
+    </header>
+    {% include "partials/analyzer_nav.html" %}
+  </div>
+
+    
 
     <div class="mb-8 focus-panel rounded-3xl px-8 py-6">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
-                <h2 class="text-2xl font-bold text-white">Main Medical Focus</h2>
-                <p class="mt-3 text-sm text-gray-300 max-w-2xl">Capture the candidate’s health profile accurately so the ISSB medical review can be fast-tracked. This page highlights the main medical risks and essential measurements.</p>
+                <h2 class="text-2xl font-bold text-ink">Main Medical Focus</h2>
+                <p class="mt-3 text-sm text-ink-muted max-w-2xl">Capture the candidate’s health profile accurately so the ISSB medical review can be fast-tracked. This page highlights the main medical risks and essential measurements.</p>
             </div>
             <div class="flex flex-wrap gap-2">
                 <span class="focus-pill rounded-full px-3 py-1 text-xs font-semibold uppercase">BMI</span>
@@ -34,34 +34,34 @@
             <form action="/analyzer/medical" method="POST" class="space-y-8">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div>
-                        <label class="block text-sm font-medium text-gray-400 mb-2">Height (Inches)</label>
+                        <label class="block text-sm font-medium text-ink-muted mb-2">Height (Inches)</label>
                         <input type="number" step="0.1" name="height" value="{{ data.height or '' }}" 
-                               class="w-full bg-black border border-gray-800 rounded-lg px-4 py-3 text-white focus:border-green-500 outline-none" required>
+                               class="app-input" required>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-400 mb-2">Weight (KG)</label>
+                        <label class="block text-sm font-medium text-ink-muted mb-2">Weight (KG)</label>
                         <input type="number" step="0.1" name="weight" value="{{ data.weight or '' }}" 
-                               class="w-full bg-black border border-gray-800 rounded-lg px-4 py-3 text-white focus:border-green-500 outline-none" required>
+                               class="app-input" required>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-400 mb-2">Chest (Inches)</label>
+                        <label class="block text-sm font-medium text-ink-muted mb-2">Chest (Inches)</label>
                         <input type="number" step="0.1" name="chest" value="{{ data.chest or '' }}" 
-                               class="w-full bg-black border border-gray-800 rounded-lg px-4 py-3 text-white focus:border-green-500 outline-none" required>
+                               class="app-input" required>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-gray-800">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-token-border">
                     <div>
-                        <label class="block text-sm font-medium text-gray-400 mb-2">Eyesight (Left)</label>
-                        <select name="eyesight_left" class="w-full bg-black border border-gray-800 rounded-lg px-4 py-3 text-white focus:border-green-500 outline-none">
+                        <label class="block text-sm font-medium text-ink-muted mb-2">Eyesight (Left)</label>
+                        <select name="eyesight_left" class="app-input">
                             <option value="6/6" {% if data.eyesight_left == '6/6' %}selected{% endif %}>6/6</option>
                             <option value="6/9" {% if data.eyesight_left == '6/9' %}selected{% endif %}>6/9</option>
                             <option value="6/12" {% if data.eyesight_left == '6/12' %}selected{% endif %}>6/12</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-400 mb-2">Eyesight (Right)</label>
-                        <select name="eyesight_right" class="w-full bg-black border border-gray-800 rounded-lg px-4 py-3 text-white focus:border-green-500 outline-none">
+                        <label class="block text-sm font-medium text-ink-muted mb-2">Eyesight (Right)</label>
+                        <select name="eyesight_right" class="app-input">
                             <option value="6/6" {% if data.eyesight_right == '6/6' %}selected{% endif %}>6/6</option>
                             <option value="6/9" {% if data.eyesight_right == '6/9' %}selected{% endif %}>6/9</option>
                             <option value="6/12" {% if data.eyesight_right == '6/12' %}selected{% endif %}>6/12</option>
@@ -69,31 +69,31 @@
                     </div>
                 </div>
 
-                <div class="space-y-4 pt-4 border-t border-gray-800">
-                    <h3 class="text-white font-semibold">Additional Conditions</h3>
+                <div class="space-y-4 pt-4 border-t border-token-border">
+                    <h3 class="text-ink font-semibold">Additional Conditions</h3>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <label class="flex items-center space-x-3 cursor-pointer p-4 bg-black/50 rounded-lg border border-gray-800 hover:border-green-900 transition-colors">
-                            <input type="checkbox" name="is_color_blind" class="w-5 h-5 accent-green-600" {% if data.is_color_blind %}checked{% endif %}>
-                            <span class="text-gray-300">Color Blind</span>
+                        <label class="flex items-center gap-3 cursor-pointer p-4 rounded-lg border border-token-border bg-surface hover:border-primary/35 transition-colors">
+                            <input type="checkbox" name="is_color_blind" class="w-5 h-5 accent-primary" {% if data.is_color_blind %}checked{% endif %}>
+                            <span class="text-ink-muted">Color Blind</span>
                         </label>
-                        <label class="flex items-center space-x-3 cursor-pointer p-4 bg-black/50 rounded-lg border border-gray-800 hover:border-green-900 transition-colors">
-                            <input type="checkbox" name="has_flat_feet" class="w-5 h-5 accent-green-600" {% if data.has_flat_feet %}checked{% endif %}>
-                            <span class="text-gray-300">Flat Feet</span>
+                        <label class="flex items-center gap-3 cursor-pointer p-4 rounded-lg border border-token-border bg-surface hover:border-primary/35 transition-colors">
+                            <input type="checkbox" name="has_flat_feet" class="w-5 h-5 accent-primary" {% if data.has_flat_feet %}checked{% endif %}>
+                            <span class="text-ink-muted">Flat Feet</span>
                         </label>
-                        <label class="flex items-center space-x-3 cursor-pointer p-4 bg-black/50 rounded-lg border border-gray-800 hover:border-green-900 transition-colors">
-                            <input type="checkbox" name="has_knee_knocking" class="w-5 h-5 accent-green-600" {% if data.has_knee_knocking %}checked{% endif %}>
-                            <span class="text-gray-300">Knee Knocking</span>
+                        <label class="flex items-center gap-3 cursor-pointer p-4 rounded-lg border border-token-border bg-surface hover:border-primary/35 transition-colors">
+                            <input type="checkbox" name="has_knee_knocking" class="w-5 h-5 accent-primary" {% if data.has_knee_knocking %}checked{% endif %}>
+                            <span class="text-ink-muted">Knee Knocking</span>
                         </label>
                     </div>
                 </div>
 
-                <div class="space-y-4 pt-4 border-t border-gray-800">
-                    <label class="block text-sm font-medium text-gray-400 mb-2">Medical Notes (optional)</label>
-                    <textarea name="medical_notes" rows="4" class="w-full bg-black border border-gray-800 rounded-lg px-4 py-3 text-white focus:border-green-500 outline-none" placeholder="Add any observations, history, or doctor's notes">{{ data.medical_notes or '' }}</textarea>
+                <div class="space-y-4 pt-4 border-t border-token-border">
+                    <label class="block text-sm font-medium text-ink-muted mb-2">Medical Notes (optional)</label>
+                    <textarea name="medical_notes" rows="4" class="app-input" placeholder="Add any observations, history, or doctor's notes">{{ data.medical_notes or '' }}</textarea>
                 </div>
                 <div class="pt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <a href="/analyzer" class="text-gray-400 hover:text-white transition-colors">Back to Dashboard</a>
-                    <button type="submit" class="bg-green-600 hover:bg-green-500 text-white font-bold py-3 px-10 rounded-lg shadow-lg transition-transform active:scale-95">
+                    <a href="/analyzer" class="app-link">Back to dashboard</a>
+                    <button type="submit" class="app-btn app-btn--primary">
                         Update Medical Record
                     </button>
                 </div>
@@ -101,10 +101,10 @@
         </div>
 
         <div class="army-card-glow rounded-3xl p-8 shadow-2xl">
-            <h2 class="text-2xl font-bold text-white mb-4">Medical Record Overview</h2>
+            <h2 class="text-2xl font-bold text-ink mb-4">Medical Record Overview</h2>
             <div class="main-highlight rounded-3xl mb-4 text-sm">
-                <p class="font-semibold text-white">Main Work</p>
-                <ul class="mt-3 space-y-2 text-gray-300">
+                <p class="font-semibold text-ink">Main Work</p>
+                <ul class="mt-3 space-y-2 text-ink-muted">
                     <li>1. Keep BMI within 18.5–25 for optimal health clearance.</li>
                     <li>2. Record both eyesight values to avoid any review delays.</li>
                     <li>3. Note any orthopedic flags and describe medical history clearly.</li>
@@ -112,31 +112,31 @@
             </div>
             {% if data and data.weak_areas and data.weak_areas|length > 0 %}
             <div class="mb-4">
-                <h4 class="text-sm font-semibold text-white mb-2">Weak Areas</h4>
+                <h4 class="text-sm font-semibold text-ink mb-2">Weak Areas</h4>
                 <div class="flex flex-wrap gap-2">
                     {% for w in data.weak_areas %}
-                    <span class="px-3 py-1 text-xs bg-red-800 text-red-200 rounded-full">{{ w }}</span>
+                    <span class="app-tag">{{ w }}</span>
                     {% endfor %}
                 </div>
             </div>
             {% endif %}
-            <p class="text-gray-400 leading-7">The medical assessment should describe not only raw numbers, but also the candidate’s overall fitness and health readiness. Provide complete details for every candidate in order to preserve a consistent medical history.</p>
-            <p class="text-gray-400 leading-7 mt-4">A strong medical record includes stable weight control, correct BMI range, clear eyesight, and no disqualifying orthopedic conditions. This panel helps you capture each essential health detail as part of the candidate’s full ISSB profile.</p>
-            <div class="mt-8 space-y-4 text-sm text-gray-300">
-                <div class="rounded-2xl bg-white/5 p-4">
-                    <span class="font-semibold text-white">Why height and weight matter:</span>
-                    <p class="mt-2 text-gray-400">This combination reveals BMI and physical balance. It is essential for evaluating whether the candidate meets the minimum strength and stamina standards.</p>
+            <p class="text-ink-muted leading-7">The medical assessment should describe not only raw numbers, but also the candidate’s overall fitness and health readiness. Provide complete details for every candidate in order to preserve a consistent medical history.</p>
+            <p class="text-ink-muted leading-7 mt-4">A strong medical record includes stable weight control, correct BMI range, clear eyesight, and no disqualifying orthopedic conditions. This panel helps you capture each essential health detail as part of the candidate’s full ISSB profile.</p>
+            <div class="mt-8 space-y-4 text-sm text-ink-muted">
+                <div class="app-detail-row">
+                    <span class="font-semibold text-ink">Why height and weight matter:</span>
+                    <p class="mt-2 text-ink-muted">This combination reveals BMI and physical balance. It is essential for evaluating whether the candidate meets the minimum strength and stamina standards.</p>
                 </div>
-                <div class="rounded-2xl bg-white/5 p-4">
-                    <span class="font-semibold text-white">Why eyesight matters:</span>
-                    <p class="mt-2 text-gray-400">Vision affects field performance and operational effectiveness. Record both left and right scores to keep the record precise and complete.</p>
+                <div class="app-detail-row">
+                    <span class="font-semibold text-ink">Why eyesight matters:</span>
+                    <p class="mt-2 text-ink-muted">Vision affects field performance and operational effectiveness. Record both left and right scores to keep the record precise and complete.</p>
                 </div>
-                <div class="rounded-2xl bg-white/5 p-4">
-                    <span class="font-semibold text-white">Why conditions matter:</span>
-                    <p class="mt-2 text-gray-400">Conditions such as color blindness, flat feet, or knee knocking are important for final selection. Include them so that no medical concern is overlooked.</p>
+                <div class="app-detail-row">
+                    <span class="font-semibold text-ink">Why conditions matter:</span>
+                    <p class="mt-2 text-ink-muted">Conditions such as color blindness, flat feet, or knee knocking are important for final selection. Include them so that no medical concern is overlooked.</p>
                 </div>
             </div>
         </div>
     </div>
-</div>
+</section>
 {% endblock %}

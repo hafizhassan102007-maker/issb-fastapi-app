@@ -1,109 +1,40 @@
 {% extends "base.html" %}
-{% block title %}Physical Stats{% endblock %}
+{% block title %}Physical Stats | ISSB Smart Study{% endblock %}
+{% block body_class %}app-page{% endblock %}
 {% block content %}
-<div class="container mx-auto px-4 py-10">
-  <div class="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-    <div>
-      <h1 class="text-4xl font-bold text-white">Your Physical Profile</h1>
-      <p class="mt-3 text-gray-300 max-w-3xl">This page focuses on your personal physical readiness. The charts make clear where your strengths are and where you need to improve.</p>
-    </div>
-    <a href="/stats" class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-semibold">Back to Overview</a>
+<section class="app-shell">
+  <div class="app-hero app-header-row">
+    <header class="app-page-header">
+      <p class="app-page-header__label">Your stats</p>
+      <h1>Physical profile</h1>
+      <p>Strengths and gaps in running and strength exercises vs ISSB targets.</p>
+    </header>
+    <a href="/stats" class="app-btn app-btn--ghost">Back to overview</a>
   </div>
 
-  <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-    <div class="rounded-3xl border border-green-800/30 bg-[#081d13] p-6">
-      <h2 class="text-sm font-semibold uppercase tracking-[0.3em] text-green-300">Physical Score</h2>
-      <p class="mt-4 text-4xl font-bold text-white">{{ stats.physical_score }}</p>
-      <p class="mt-2 text-sm text-gray-400">Higher means stronger physical readiness.</p>
-    </div>
-    <div class="rounded-3xl border border-green-800/30 bg-[#081d13] p-6">
-      <h2 class="text-sm font-semibold uppercase tracking-[0.3em] text-green-300">Grade</h2>
-      <p class="mt-4 text-4xl font-bold text-white">{{ stats.physical_grade }}</p>
-      <p class="mt-2 text-sm text-gray-400">Your overall physical ranking.</p>
-    </div>
-    <div class="rounded-3xl border border-green-800/30 bg-[#081d13] p-6">
-      <h2 class="text-sm font-semibold uppercase tracking-[0.3em] text-green-300">Running Time</h2>
-      <p class="mt-4 text-4xl font-bold text-white">{{ stats.running_time }}m</p>
-      <p class="mt-2 text-sm text-gray-400">Lower is better for the 1.6km run.</p>
-    </div>
-    <div class="rounded-3xl border border-green-800/30 bg-[#081d13] p-6">
-      <h2 class="text-sm font-semibold uppercase tracking-[0.3em] text-green-300">Reps</h2>
-      <p class="mt-4 text-4xl font-bold text-white">{{ stats.pushups }}/{{ stats.situps }}/{{ stats.chinups }}</p>
-      <p class="mt-2 text-sm text-gray-400">Push-ups / sit-ups / chin-ups performance.</p>
-    </div>
+  <div class="app-stat-grid app-stat-grid--4 mb-8">
+    <div class="app-stat"><p class="app-stat__label">Physical score</p><p class="app-stat__value">{{ stats.physical_score }}</p></div>
+    <div class="app-stat"><p class="app-stat__label">Grade</p><p class="app-stat__value" style="font-size:1.25rem">{{ stats.physical_grade }}</p></div>
+    <div class="app-stat"><p class="app-stat__label">Running time</p><p class="app-stat__value">{{ stats.running_time }}m</p></div>
+    <div class="app-stat"><p class="app-stat__label">Reps</p><p class="app-stat__value" style="font-size:1.1rem">{{ stats.pushups }}/{{ stats.situps }}/{{ stats.chinups }}</p></div>
   </div>
 
-  <div class="mt-10 grid gap-6 xl:grid-cols-2">
-    <div class="rounded-3xl border border-green-800/30 bg-[#081d13] p-6 shadow-xl">
-      <h2 class="text-lg font-semibold text-white">Target Comparison</h2>
-      <p class="mt-2 text-sm text-gray-400">Your current physical results against expected ISSB targets.</p>
-      <div class="mt-6"><canvas id="physicalTargetChart"></canvas></div>
-      <p class="mt-4 text-sm text-gray-300">Bars in green are your score, blue bars show the target level. For running, lower times are stronger.</p>
-    </div>
-
-    <div class="rounded-3xl border border-green-800/30 bg-[#081d13] p-6 shadow-xl">
-      <h2 class="text-lg font-semibold text-white">Fitness Score</h2>
-      <p class="mt-2 text-sm text-gray-400">Visual representation of how close you are to maximum physical readiness.</p>
-      <div class="mt-6"><canvas id="physicalScoreChart"></canvas></div>
-      <p class="mt-4 text-sm text-gray-300">A higher score means better balance across the key physical exercises.</p>
-    </div>
+  <div class="grid gap-6 xl:grid-cols-2">
+    <div class="app-chart-card"><h2>Target comparison</h2><p>Your results vs expected targets.</p><div class="mt-4"><canvas id="physicalTargetChart"></canvas></div></div>
+    <div class="app-chart-card"><h2>Fitness score</h2><p>Overall physical readiness.</p><div class="mt-4"><canvas id="physicalScoreChart"></canvas></div></div>
   </div>
-</div>
-
+</section>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
   const stats = {{ stats | tojson | safe }};
-
-  const targetChart = document.getElementById('physicalTargetChart');
-  if (targetChart) {
-    new Chart(targetChart, {
-      type: 'bar',
-      data: {
-        labels: ['Running Time', 'Push-Ups', 'Sit-Ups', 'Chin-Ups'],
-        datasets: [
-          {
-            label: 'You',
-            data: [stats.running_time, stats.pushups, stats.situps, stats.chinups],
-            backgroundColor: '#4ade80',
-          },
-          {
-            label: 'Target',
-            data: [stats.targets.running_time, stats.targets.pushups, stats.targets.situps, stats.targets.chinups],
-            backgroundColor: '#38bdf8',
-          },
-        ],
-      },
-      options: {
-        scales: {
-          y: {
-            beginAtZero: true,
-            ticks: { color: '#d1fae5' },
-            grid: { color: '#164e2e' },
-          },
-          x: {
-            ticks: { color: '#d1fae5' },
-            grid: { color: '#164e2e' },
-          },
-        },
-      },
-    });
-  }
-
-  const scoreChart = document.getElementById('physicalScoreChart');
-  if (scoreChart) {
-    new Chart(scoreChart, {
-      type: 'doughnut',
-      data: {
-        labels: ['Your Score', 'Remaining'],
-        datasets: [{
-          data: [stats.physical_score, Math.max(100 - stats.physical_score, 0)],
-          backgroundColor: ['#4ade80', '#475569'],
-        }],
-      },
-      options: {
-        plugins: { legend: { labels: { color: '#d1fae5' } } },
-      },
-    });
-  }
+  const chartFont = '#49454f', chartGrid = '#e5e7eb';
+  const scaleOpts = { y: { beginAtZero: true, ticks: { color: chartFont }, grid: { color: chartGrid } }, x: { ticks: { color: chartFont }, grid: { color: chartGrid } } };
+  const t = document.getElementById('physicalTargetChart');
+  if (t) new Chart(t, { type: 'bar', data: { labels: ['Running', 'Push-ups', 'Sit-ups', 'Chin-ups'], datasets: [
+    { label: 'You', data: [stats.running_time, stats.pushups, stats.situps, stats.chinups], backgroundColor: '#16a34a' },
+    { label: 'Target', data: [stats.targets.running_time, stats.targets.pushups, stats.targets.situps, stats.targets.chinups], backgroundColor: '#94a3b8' },
+  ]}, options: { scales: scaleOpts } });
+  const s = document.getElementById('physicalScoreChart');
+  if (s) new Chart(s, { type: 'doughnut', data: { labels: ['Score', 'Remaining'], datasets: [{ data: [stats.physical_score, Math.max(100 - stats.physical_score, 0)], backgroundColor: ['#16a34a', '#e5e7eb'] }] }, options: { plugins: { legend: { labels: { color: chartFont } } } } });
 </script>
 {% endblock %}

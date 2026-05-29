@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ISSB Smart Study{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/theme.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/auth.css') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="{{ url_for('static', path='logo1.png') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body
+  class="auth-page"
+  style="--auth-bg-image: url('{{ url_for('static', path='his.jpg') }}'); --auth-bg-panel: url('{{ url_for('static', path='bg2.png') }}');"
+>
+  <main class="auth-main">
+    <div class="auth-card">
+      <aside class="auth-aside">
+        <div class="auth-aside__crest" aria-hidden="true">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="">
+            <path d="M12 2L4 6v6c0 5.25 3.4 10.15 8 11.35C16.6 16.15 20 11.25 20 12V6l-8-4zm0 2.18l6 3v4.82c0 4.1-2.55 7.92-6 8.97-3.45-1.05-6-4.87-6-8.97V7.18l6-3z"/>
+          </svg>
+        </div>
+        <p class="auth-aside__badge">
+          <span class="auth-aside__badge-star" aria-hidden="true">★</span>
+          Pakistan Armed Forces
+        </p>
+        <span class="auth-aside__label">ISSB candidate portal</span>
+        <h1 class="auth-aside__title">{% block aside_title %}Train smarter for ISSB selection{% endblock %}</h1>
+        <p class="auth-aside__motto">{% block aside_motto %}Iman · Taqwa · Jihad fi Sabilillah{% endblock %}</p>
+        <p class="auth-aside__text">{% block aside_text %}Practice quizzes, track readiness with the analyzer, follow a preparation plan, and compare progress on the leaderboard.{% endblock %}</p>
+
+        <div class="auth-rank-stripes" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+
+        <div class="auth-services" aria-label="Armed services">
+          <span class="auth-service-chip"><i class="fas fa-shield-halved"></i> Army</span>
+          <span class="auth-service-chip"><i class="fas fa-anchor"></i> Navy</span>
+          <span class="auth-service-chip"><i class="fas fa-jet-fighter"></i> PAF</span>
+        </div>
+
+        <ul class="auth-features">
+          <li><i class="fas fa-chart-line" aria-hidden="true"></i><span>Analyzer — physical, medical &amp; academic readiness</span></li>
+          <li><i class="fas fa-pen-nib" aria-hidden="true"></i><span>Timed ISSB-style quizzes with scoring</span></li>
+          <li><i class="fas fa-trophy" aria-hidden="true"></i><span>Leaderboard — compete with fellow candidates</span></li>
+        </ul>
+        {% block aside_extra %}{% endblock %}
+      </aside>
+
+      <section class="auth-form-panel">
+        <a href="/" class="auth-back-link"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to home</a>
+        <p class="auth-form-panel__eyebrow">
+          <i class="fas fa-id-card" aria-hidden="true"></i>
+          {% block form_eyebrow %}Secure candidate access{% endblock %}
+        </p>
+        <h2 class="auth-form-panel__title">{% block form_title %}{% endblock %}</h2>
+        <p class="auth-form-panel__subtitle">{% block form_subtitle %}{% endblock %}</p>
+
+        {% if error_message %}
+        <div class="auth-alert auth-alert--error" role="alert">
+          <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+          <div>
+            <strong>{% block error_title %}Something went wrong{% endblock %}</strong>
+            {{ error_message }}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if success_message %}
+        <div class="auth-alert auth-alert--success" role="alert">
+          <i class="fas fa-circle-check" aria-hidden="true"></i>
+          <div>
+            <strong>Success</strong>
+            {{ success_message }}
+          </div>
+        </div>
+        {% endif %}
+
+        {% block form_content %}{% endblock %}
+      </section>
+    </div>
+  </main>
+
+  {% include "partials/site_footer.html" %}
+</body>
+</html>

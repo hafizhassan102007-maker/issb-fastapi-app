@@ -84,6 +84,15 @@ def get_current_user(request: Request, session: Session) -> User | None:
     return session.exec(select(User).where(User.username == username)).first()
 
 
+def page_auth_context(request: Request, session: Session) -> dict:
+    """Auth flags for pages that work for guests and logged-in users alike."""
+    current_user = get_current_user(request, session)
+    return {
+        "is_authenticated": current_user is not None,
+        "current_user": current_user,
+    }
+
+
 def require_user(request: Request, session: Session, next_page: str = "/") -> tuple[User | None, RedirectResponse | None]:
     user = get_current_user(request, session)
     if user:
@@ -1071,32 +1080,14 @@ async def preparation_plan(request: Request, session: Session = Depends(get_sess
 
 @app.get("/history")
 async def get_history(request: Request, session: Session = Depends(get_session)):
-    """Render legacy history page."""
-    current_user = get_current_user(request, session)
-    if not current_user:
-        return RedirectResponse(url=f"/login?{urlencode({'next': '/history'})}", status_code=303)
-
-    return render_template(
-        request,
-        "legacy.html",
-        is_authenticated=True,
-        current_user=current_user,
-    )
+    """Render legacy history page (public — no account required)."""
+    return render_template(request, "legacy.html", **page_auth_context(request, session))
 
 
 @app.get("/update")
 async def get_update(request: Request, session: Session = Depends(get_session)):
-    """Render update page."""
-    current_user = get_current_user(request, session)
-    if not current_user:
-        return RedirectResponse(url=f"/login?{urlencode({'next': '/update'})}", status_code=303)
-
-    return render_template(
-        request,
-        "update.html",
-        is_authenticated=True,
-        current_user=current_user,
-    )
+    """Render updates & opportunities page (public — no account required)."""
+    return render_template(request, "update.html", **page_auth_context(request, session))
 
 
 @app.get("/payment")
@@ -1412,20 +1403,20 @@ async def about_team(request: Request):
 
 @app.get("/leaderboard")
 async def get_leaderboard(request: Request, session: Session = Depends(get_session)):
-    """Render the leaderboard page."""
-    current_user = get_current_user(request, session)
-    if not current_user:
-        return RedirectResponse(url=f"/login?{urlencode({'next': '/leaderboard'})}", status_code=303)
-
+    """Render the leaderboard page (public; personal rank shown only when logged in)."""
+    auth_ctx = page_auth_context(request, session)
+    current_user = auth_ctx["current_user"]
     entries = _compute_leaderboard(session)
     top3 = entries[:3]
-    user_entry = next((entry for entry in entries if entry["user_id"] == current_user.id), None)
+    user_entry = (
+        next((entry for entry in entries if entry["user_id"] == current_user.id), None)
+        if current_user
+        else None
+    )
 
     return render_template(
         request,
         "leaderboard.html",
-        is_authenticated=True,
-        current_user=current_user,
         entries=entries,
         top3=top3,
         user_entry=user_entry,
@@ -1435,20 +1426,27 @@ async def get_leaderboard(request: Request, session: Session = Depends(get_sessi
         academic_scores=json.dumps([entry['academic_score'] for entry in top3]),
         physical_scores=json.dumps([entry['physical_score'] for entry in top3]),
         medical_scores=json.dumps([entry['medical_score'] for entry in top3]),
+        **auth_ctx,
     )
 
 
 @app.get("/api/leaderboard")
 async def api_leaderboard(request: Request, session: Session = Depends(get_session)):
-    """Return leaderboard data as JSON."""
+    """Return leaderboard data as JSON (public; user_entry is null for guests)."""
     current_user = get_current_user(request, session)
-    if not current_user:
-        return JSONResponse({"detail": "Authentication required"}, status_code=401)
-
     entries = _compute_leaderboard(session)
     top3 = entries[:3]
-    user_entry = next((entry for entry in entries if entry["user_id"] == current_user.id), None)
-    return JSONResponse({"entries": entries, "top3": top3, "user_entry": user_entry})
+    user_entry = (
+        next((entry for entry in entries if entry["user_id"] == current_user.id), None)
+        if current_user
+        else None
+    )
+    return JSONResponse({
+        "entries": entries,
+        "top3": top3,
+        "user_entry": user_entry,
+        "is_authenticated": current_user is not None,
+    })
 
 
 @app.get("/api/preperation_plan")

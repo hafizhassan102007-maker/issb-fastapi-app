@@ -8,10 +8,19 @@ const statQuiz = document.getElementById('stat-quiz');
 const statAcademic = document.getElementById('stat-academic');
 const statWeakAreas = document.getElementById('stat-weak-areas');
 
+function summaryMini(label, value) {
+  return `
+    <div class="app-summary-mini">
+      <p class="app-summary-mini__label">${label}</p>
+      <p class="app-summary-mini__value">${value}</p>
+    </div>
+  `;
+}
+
 async function loadPreparationPlan() {
   try {
     const response = await fetch('/api/preperation_plan', {
-      headers: { 'Accept': 'application/json' }
+      headers: { Accept: 'application/json' },
     });
 
     if (!response.ok) {
@@ -21,20 +30,11 @@ async function loadPreparationPlan() {
     const data = await response.json();
     const { stats, plan } = data;
 
-    planSummary.innerHTML = `
-      <div class="planner-summary rounded-3xl bg-[#07120f]/90 p-4 border border-[#1f4d28] text-sm text-gray-300 shadow-[inset_0_0_18px_rgba(15,57,25,0.3)] hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,255,160,0.1)]">
-        <p class="font-semibold text-[#9effac]">Target pace</p>
-        <p class="mt-2 text-3xl font-black text-white">${stats.running_time || 'N/A'} min run</p>
-      </div>
-      <div class="planner-summary rounded-3xl bg-[#07120f]/90 p-4 border border-[#1f4d28] text-sm text-gray-300 shadow-[inset_0_0_18px_rgba(15,57,25,0.3)] hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,255,160,0.1)]">
-        <p class="font-semibold text-[#9effac]">Pushups target</p>
-        <p class="mt-2 text-3xl font-black text-white">${stats.pushups || 0}+ reps</p>
-      </div>
-      <div class="planner-summary rounded-3xl bg-[#07120f]/90 p-4 border border-[#1f4d28] text-sm text-gray-300 shadow-[inset_0_0_18px_rgba(15,57,25,0.3)] hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,255,160,0.1)]">
-        <p class="font-semibold text-[#9effac]">Focus</p>
-        <p class="mt-2 text-3xl font-black text-white">${stats.weak_areas?.length ? stats.weak_areas.join(', ') : 'Balanced'}</p>
-      </div>
-    `;
+    planSummary.innerHTML = [
+      summaryMini('Target pace', `${stats.running_time || 'N/A'} min run`),
+      summaryMini('Push-ups target', `${stats.pushups || 0}+ reps`),
+      summaryMini('Focus', stats.weak_areas?.length ? stats.weak_areas.join(', ') : 'Balanced'),
+    ].join('');
 
     statPhysical.textContent = stats.physical_score || 0;
     statQuiz.textContent = `${stats.average_quiz_score || 0}%`;
@@ -55,42 +55,42 @@ async function loadPreparationPlan() {
       noteItems.push('Preparation is on track — maintain consistency and review each week.');
     }
 
-    focusNotes.innerHTML = noteItems.map(item => `
-      <div class="rounded-3xl border border-[#1f4d28] bg-[#0b2e11]/90 p-4 text-sm text-gray-300 shadow-[inset_0_0_18px_rgba(15,57,25,0.25)]">
-        ${item}
-      </div>
-    `).join('');
+    focusNotes.innerHTML = noteItems.map((item) => `<div class="app-note">${item}</div>`).join('');
 
-    planGrid.innerHTML = plan.map(week => {
-      const tasks = Object.entries(week.tasks).map(([section, list]) => `
-        <div class="rounded-2xl border border-[#1f4d28] bg-[#07120f]/90 p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,255,160,0.12)]">
-          <p class="text-xs uppercase tracking-[0.35em] text-[#9effac]/80">${section}</p>
-          <ul class="mt-3 space-y-2 text-sm text-gray-300">
-            ${list.map(item => `<li class="flex gap-3"><span class="mt-1 inline-block h-2 w-2 rounded-full bg-[#9effac]"></span>${item}</li>`).join('')}
+    planGrid.innerHTML = plan
+      .map((week) => {
+        const tasks = Object.entries(week.tasks)
+          .map(
+            ([section, list]) => `
+        <div class="app-note">
+          <p class="app-block__eyebrow" style="margin-bottom:0.5rem">${section}</p>
+          <ul class="mt-2 space-y-1 text-sm" style="color:rgb(var(--color-ink-muted-rgb));list-style:disc;padding-left:1.25rem">
+            ${list.map((item) => `<li>${item}</li>`).join('')}
           </ul>
         </div>
-      `).join('');
+      `,
+          )
+          .join('');
 
-      return `
-        <div class="planner-card overflow-hidden rounded-[32px] border border-[#1f4d28] bg-[#0b2e11]/95 p-6 shadow-[0_12px_25px_rgba(0,0,0,0.22)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_30px_70px_rgba(0,255,160,0.16)]">
-          <div class="mb-4 flex items-center justify-between gap-3">
-            <span class="text-sm uppercase tracking-[0.35em] text-[#9effac]/80">Week ${week.week}</span>
-            <span class="rounded-full bg-[#112d18] px-3 py-1 text-xs uppercase tracking-[0.3em] text-[#9effac]">${week.title}</span>
+        return `
+        <article class="app-week-card">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="app-block__eyebrow">Week ${week.week}</span>
+            <span class="app-badge">${week.title}</span>
           </div>
-          <p class="mb-5 text-sm leading-7 text-gray-300">${week.description}</p>
-          <div class="grid gap-4 sm:grid-cols-3">${tasks}</div>
-        </div>
+          <p class="text-sm" style="color:rgb(var(--color-ink-muted-rgb));line-height:1.6">${week.description}</p>
+          <div class="grid gap-3 sm:grid-cols-3 mt-4">${tasks}</div>
+        </article>
       `;
-    }).join('');
+      })
+      .join('');
 
     preparationLoading.classList.add('hidden');
     preparationContent.classList.remove('hidden');
-    preparationContent.classList.add('animate-fade-up');
-
-    preparationLoading.classList.add('hidden');
-    preparationContent.classList.remove('hidden');
+    preparationContent.classList.add('app-fade-in');
   } catch (error) {
-    preparationLoading.textContent = 'Unable to load the preparation plan. Please refresh or try again later.';
+    preparationLoading.textContent =
+      'Unable to load the preparation plan. Please refresh or try again later.';
     console.error(error);
   }
 }

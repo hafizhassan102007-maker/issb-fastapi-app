@@ -1,723 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Updates & Oppurtunities | ISSB{% endblock %}
+{% block title %}Updates & Opportunities | ISSB Smart Study{% endblock %}
 {% block extra_css %}
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg:        #000000;
-    --bg2:       #050505;
-    --bg3:       #0a0a0a;
-    --green:     #1a7a1a;
-    --green-light:#22a022;
-    --green-glow: rgba(26,122,26,0.35);
-    --gold:      #28a745;
-    --gold-light:#4cd137;
-    --gold-glow: rgba(40,167,69,0.3);
-    --white:     #ffffff;
-    --off-white: #f0ede8;
-    --muted:     rgba(240,237,232,0.55);
-    --border-g:  rgba(40,167,69,0.25);
-    --border-gr: rgba(26,122,26,0.4);
-  }
-
-  * { margin:0; padding:0; box-sizing:border-box; }
-  html { scroll-behavior:smooth; }
-
-  body {
-    font-family:'Exo 2', sans-serif;
-    background: var(--bg);
-    color: var(--off-white);
-    overflow-x: hidden;
-  }
-
-  ::-webkit-scrollbar {
-    width: 10px;
-    background: var(--bg);
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, var(--green), var(--gold));
-    border-radius: 5px;
-    border: 2px solid var(--bg);
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: var(--gold-light);
-  }
-
-  .page-navbar {
-    position:fixed; top:0; left:0; right:0; z-index:1000;
-    height:68px;
-    background:rgba(0,0,0,0.95);
-    backdrop-filter:blur(18px);
-    border-bottom:1px solid var(--border-g);
-    display:flex; align-items:center; justify-content:space-between;
-    padding:0 40px;
-    animation:slideDown .7s ease both;
-  }
-  @keyframes slideDown { from{transform:translateY(-100%);opacity:0} to{transform:translateY(0);opacity:1} }
-
-  .brand { display:flex; align-items:center; gap:12px; text-decoration:none; }
-  .brand-icon {
-    width:44px; height:44px; border-radius:50%;
-    background:linear-gradient(135deg,#1a7a1a,#28a745);
-    border:2px solid var(--gold);
-    display:flex; align-items:center; justify-content:center;
-    font-size:18px;
-    box-shadow:0 0 14px var(--gold-glow);
-    animation:advancePulse 3s ease-in-out infinite;
-  }
-  @keyframes advancePulse {
-    0%,100%{box-shadow:0 0 14px var(--gold-glow); transform: scale(1) rotate(0deg);}
-    50%{box-shadow:0 0 28px rgba(40,167,69,.6); transform: scale(1.1) rotate(5deg);}
-  }
-  .brand-name {
-    font-family:'Rajdhani',sans-serif;
-    font-size:21px; font-weight:700; letter-spacing:2px;
-    color:var(--gold);
-  }
-  .brand-name span { color:var(--white); }
-
-  .nav-links { display:flex; list-style:none; align-items:center; gap:4px; }
-  .nav-links a {
-    color:var(--off-white); text-decoration:none;
-    font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase;
-    padding:7px 14px; border-radius:4px;
-    transition:all .3s; position:relative;
-  }
-  .nav-links a::after {
-    content:''; position:absolute; bottom:2px; left:14px; right:14px; height:1px;
-    background:var(--gold); transform:scaleX(0); transition:transform .3s;
-  }
-  .nav-links a:hover { color:var(--gold); }
-  .nav-links a:hover::after { transform:scaleX(1); }
-  .nav-official {
-    background:var(--green) !important; color:var(--white) !important;
-    border:1px solid var(--green-light) !important; border-radius:4px;
-    padding:7px 16px; font-weight:700;
-    transition:all .3s !important;
-  }
-  .nav-official:hover { background:var(--green-light) !important; box-shadow:0 4px 16px var(--green-glow); transform:translateY(-2px); }
-  .nav-official::after { display:none !important; }
-
-  .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; padding: 10px; }
-  .hamburger span { display:block; width:24px; height:2px; background:var(--gold); transition:.3s; }
-
-  /* ══ HERO ══ */
-  .hero {
-    position: relative;
-    padding: 140px 20px 80px 20px;
-    text-align: center;
-    overflow: hidden;
-  }
-
-html {
-    scroll-behavior: smooth;
-}
-
-@keyframes displayOnScroll {
-    0% {
-        opacity: 0;
-        pointer-events: none; 
-    }
-    100% {
-        opacity: 1;
-        pointer-events: auto;
-    }
-}
-
-#backToTopBtn {
-    position: fixed; 
-    bottom: 15px; 
-    left: 50%; 
-    transform: translateX(-50%); 
-    z-index: 99; 
-    width: 30px;
-    height: 30px;
-    background-color: #101211; 
-    color: #53ef53; 
-    border: 2px solid #4fea70; 
-    border-radius: 50%;
-    
-    display: flex; 
-    align-items: center;
-    justify-content: center;
-    
-    font-size: 20px;
-    font-weight: bold;
-    text-decoration: none; 
-    transition: 0.3s ease;
-    box-shadow: 0 0 15px rgba(22, 163, 74, 0.4);
-
-    animation: displayOnScroll linear both;
-    animation-timeline: scroll(); 
-    animation-range: 0px 1px;  
-}
-
-#backToTopBtn:hover {
-    background-color: #14b72f; 
-    color: #181616; 
-    box-shadow: #14b72f 0 0 15px;
-    transform: translateX(-50%) translateY(-10px); 
-}
-
-  .hero-star {
-    position:absolute; font-size:340px; opacity:.03; color:var(--green-light);
-    top:50%; left:50%; transform:translate(-50%,-50%);
-    animation:spin 40s linear infinite; pointer-events:none;
-  }
-  @keyframes spin { to{transform:translate(-50%,-50%) rotate(360deg)} }
-
-  .hero-badge {
-    display:inline-block;
-    background:rgba(40,167,69,.12); border:1px solid var(--gold);
-    color:var(--gold); font-size:11px; font-weight:700;
-    letter-spacing:3px; text-transform:uppercase;
-    padding:6px 20px; border-radius:2px; margin-bottom:28px;
-    animation:fadeUp .8s .2s both;
-  }
-  .hero h1 {
-    font-family:'Rajdhani',sans-serif;
-    font-size:clamp(40px,8vw,88px); font-weight:700; line-height:1.05;
-    color:var(--white); animation:fadeUp .8s .4s both;
-    background: #093d15;
-    border-radius: 8px;
-    box-shadow: 10px;
-    padding: 10px 20px;
-    display: inline-block;
-    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
-
-  }
-  .hero h1 .gold-text { color:var(--gold); display:block; text-shadow:0 0 40px rgba(40,167,69,.35); }
-  .hero-sub {
-    font-size:16px; color:var(--muted); max-width:580px;
-    margin:22px auto 0; line-height:1.85; font-weight:300;
-    animation:fadeUp .8s .6s both;
-  }
-  .hero-stats {
-    display:flex; gap:50px; justify-content:center;
-    margin-top:56px; flex-wrap:wrap;
-    animation:fadeUp .8s .8s both;
-  }
-  .stat { text-align:center; }
-  .stat-n {
-    font-family:'Rajdhani',sans-serif; font-size:46px; font-weight:700;
-    color:var(--gold); line-height:1; display:block;
-  }
-  .stat-l {
-    font-size:10px; font-weight:700; letter-spacing:2.5px;
-    text-transform:uppercase; color:var(--muted); margin-top:5px; display:block;
-  }
-  @keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
-
-  /* ══ ADVANCED ICON ANIMATION ══ */
-  @keyframes floatIcon {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-3px); }
-  }
-  .official-btn i, .card-tag i, .row-icon i, .opp-meta-item i, .ub-link i, .prep-feature i {
-    animation: floatIcon 2.5s ease-in-out infinite;
-  }
-
-  /* ══ OFFICIAL LINKS BAR ══ */
-  .official-bar {
-    background:rgba(26,122,26,.12);
-    border-top:1px solid var(--border-gr);
-    border-bottom:1px solid var(--border-gr);
-    padding:22px 40px;
-    display:flex; align-items:center; justify-content:center;
-    gap:16px; flex-wrap:wrap;
-  }
-  .official-bar-label {
-    font-size:11px; font-weight:700; letter-spacing:2px;
-    text-transform:uppercase; color:var(--gold); margin-right:8px;
-  }
-  .official-btn {
-    display:inline-flex; align-items:center; gap:8px;
-    background:rgba(26,122,26,.2); border:1px solid var(--green-light);
-    color:var(--white); text-decoration:none;
-    font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase;
-    padding:9px 18px; border-radius:4px;
-    transition:all .3s;
-  }
-  .official-btn i { color:var(--green-light); }
-  .official-btn:hover {
-    background:var(--green); border-color:var(--green-light);
-    box-shadow:0 4px 18px var(--green-glow); transform:translateY(-2px);
-    color:#fff;
-  }
-
-  /* ══ SECTION BASE ══ */
-  .section-wrap { padding:90px 40px; max-width:1200px; margin:0 auto; }
-  .section-tag {
-    display:flex; align-items:center; gap:10px;
-    font-size:10px; font-weight:700; letter-spacing:4px;
-    text-transform:uppercase; color:var(--gold); margin-bottom:14px;;
-  }
-  .section-tag::before { content:''; display:block; width:28px; height:1px; background:var(--gold); }
-  .section-h {
-    font-family:'Rajdhani',sans-serif;
-    font-size:clamp(28px,4vw,48px); font-weight:700;
-    color:var(--white); line-height:1.1; margin-bottom:14px;
-    background: rgb(10, 67, 10);
-    display: inline-block;
-    padding: 6px 20px;
-    border-radius: 20px;
-    
-  }
-  .section-h .g { color:var(--gold); }
-  .section-p { font-size:15px; color:var(--muted); line-height:1.85; font-weight:300; max-width:600px; }
-
-  .full-divider { height:1px; background:linear-gradient(90deg,transparent,var(--border-g),transparent); }
-
-  /* ══ SCHEDULE CARDS ══ */
-  .cards-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:22px; margin-top:52px; }
-
-  .course-card {
-    background:rgba(26,122,26,.1);
-    border:1px solid var(--border-gr);
-    border-radius:8px; padding:30px;
-    position:relative; overflow:hidden;
-    transition:all .4s;
-  }
-  .course-card::before {
-    content:''; position:absolute; top:0; left:0; right:0; height:3px;
-    background:linear-gradient(90deg,var(--green),var(--gold),var(--green));
-    background-size:200% 100%;
-    animation:barShimmer 4s ease-in-out infinite;
-  }
-  @keyframes barShimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
-  .course-card:hover {
-    border-color:var(--green-light);
-    background:rgba(26,122,26,.18);
-    transform:translateY(-6px);
-    box-shadow:0 18px 50px rgba(0,0,0,.5), 0 0 30px var(--green-glow);
-  }
-
-  .card-tag {
-    display:inline-flex; align-items:center; gap:6px;
-    background:rgba(40,167,69,.12); border:1px solid var(--border-g);
-    color:var(--gold); font-size:10px; font-weight:700;
-    letter-spacing:2px; text-transform:uppercase;
-    padding:4px 12px; border-radius:2px; margin-bottom:18px;
-  }
-  .card-title {
-    font-family:'Rajdhani',sans-serif;
-    font-size:22px; font-weight:700; color:var(--white);
-    margin-bottom:20px; line-height:1.25;
-  }
-  .card-rows { display:flex; flex-direction:column; gap:13px; }
-  .card-row { display:flex; align-items:flex-start; gap:12px; }
-  .row-icon {
-    width:28px; height:28px; flex-shrink:0;
-    background:rgba(40,167,69,.13); border-radius:4px;
-    display:flex; align-items:center; justify-content:center;
-    color:var(--gold); font-size:11px;
-  }
-  .row-label {
-    font-size:10px; font-weight:700; letter-spacing:1.5px;
-    text-transform:uppercase; color:var(--muted); display:block; margin-bottom:2px;
-  }
-  .row-val { font-size:14px; color:var(--off-white); line-height:1.55; }
-
-  .deadline-start {
-    margin-top:18px;
-    background:rgba(40,167,69,.1);
-    border:1px solid rgba(40,167,69,.4);
-    border-radius:5px; padding:12px 16px;
-    display:flex; align-items:center; gap:10px;
-  }
-  .ds-icon { color:var(--gold); font-size:14px; }
-  .ds-label { font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); display:block; }
-  .ds-val { font-family:'Rajdhani',sans-serif; font-size:17px; font-weight:700; color:var(--gold); }
-  .deadline-end {
-    margin-top:10px;
-    background:rgba(26,122,26,.12);
-    border:1px solid var(--border-gr);
-    border-radius:5px; padding:12px 16px;
-    display:flex; align-items:center; gap:10px;
-  }
-  .de-icon { color:var(--green-light); font-size:14px; }
-  .de-label { font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); display:block; }
-  .de-val { font-family:'Rajdhani',sans-serif; font-size:17px; font-weight:700; color:var(--green-light); }
-
-  .card-link {
-    display:inline-flex; align-items:center; gap:8px;
-    margin-top:18px;
-    background:linear-gradient(135deg,var(--green),var(--green-light));
-    color:var(--white); text-decoration:none;
-    font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
-    padding:9px 18px; border-radius:4px;
-    transition:all .3s;
-  }
-  .card-link:hover { background:var(--green-light); box-shadow:0 4px 18px var(--green-glow); transform:translateX(4px); }
-
-  /* ══ OPEN COURSES ══ */
-  .open-bg {
-    background:rgba(255,255,255,.02);
-    border-top:1px solid var(--border-g);
-    border-bottom:1px solid var(--border-g);
-  }
-  .opp-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:20px; margin-top:52px; }
-
-  .opp-card {
-    background:rgba(15,15,15,.8);
-    border:1px solid rgba(26,122,26,.3);
-    border-radius:7px; padding:26px;
-    display:flex; flex-direction:column; gap:14px;
-    transition:all .4s;
-  }
-  .opp-card.is-open   { border-color:var(--green-light); background:rgba(26,122,26,.1); }
-  .opp-card.is-soon   { border-color:rgba(40,167,69,.5); background:rgba(40,167,69,.06); }
-  .opp-card.is-closed { border-color:rgba(80,80,80,.5);  background:rgba(20,20,20,.6); }
-  .opp-card:hover { transform:translateY(-5px); box-shadow:0 14px 40px rgba(0,0,0,.4); }
-
-  .status-pill {
-    display:inline-flex; align-items:center; gap:6px;
-    font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase;
-    padding:4px 12px; border-radius:100px; align-self:flex-start;
-  }
-  .pill-open   { background:rgba(26,122,26,.25); color:#4caf50; border:1px solid rgba(76,175,80,.5); }
-  .pill-soon   { background:rgba(40,167,69,.2);  color:var(--gold); border:1px solid var(--border-g); }
-  .pill-closed { background:rgba(60,60,60,.4);    color:#888;        border:1px solid rgba(100,100,100,.4); }
-
-  .dot { width:6px; height:6px; border-radius:50%; background:currentColor; }
-  .pill-open .dot { animation:blink 1.4s ease-in-out infinite; }
-  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.25} }
-
-  .opp-title { font-family:'Rajdhani',sans-serif; font-size:21px; font-weight:700; color:var(--white); line-height:1.25; }
-  .opp-meta { display:flex; flex-wrap:wrap; gap:14px; }
-  .opp-meta-item { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted); }
-  .opp-meta-item i { color:var(--gold); font-size:11px; }
-
-  .opp-dates { display:flex; flex-direction:column; gap:8px; }
-  .date-box { border-radius:4px; padding:10px 14px; display:flex; flex-direction:column; gap:2px; }
-  .db-start { background:rgba(40,167,69,.1); border:1px solid rgba(40,167,69,.35); }
-  .db-end   { background:rgba(26,122,26,.12); border:1px solid var(--border-gr); }
-  .db-label { font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--muted); }
-  .db-date  { font-family:'Rajdhani',sans-serif; font-size:17px; font-weight:700; }
-  .db-start .db-date { color:var(--gold); }
-  .db-end   .db-date { color:var(--green-light); }
-
-  .opp-link {
-    display:inline-flex; align-items:center; gap:8px;
-    background:var(--green); border:1px solid var(--green-light);
-    color:var(--white); text-decoration:none;
-    font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
-    padding:9px 18px; border-radius:4px; align-self:flex-start;
-    transition:all .3s; margin-top:auto;
-  }
-  .opp-link:hover { background:var(--green-light); box-shadow:0 4px 18px var(--green-glow); transform:translateX(4px); }
-  .opp-link.grey { background:rgba(50,50,50,.6); border-color:rgba(80,80,80,.5); color:#888; }
-  .opp-link.grey:hover { background:rgba(70,70,70,.8); box-shadow:none; }
-
-  /* ══ PREP WITH US (PREMIUM COURSE) ══ */
-  .prep-section {
-    background: linear-gradient(180deg, var(--bg) 0%, var(--bg3) 100%);
-    border-top: 1px solid var(--border-g);
-    border-bottom: 1px solid var(--border-g);
-  }
-  .prep-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 40px;
-    margin-top: 50px;
-    align-items: center;
-  }
-  .prep-info-side { display: flex; flex-direction: column; gap: 20px; }
-  .prep-feature {
-    display: flex;
-    align-items: flex-start;
-    gap: 15px;
-    background: rgba(243, 5, 195, 0.04);
-    border: 1px solid rgba(40,167,69,0.12);
-    padding: 18px;
-    border-radius: 6px;
-    transition: all 0.3s;
-  }
-  .prep-feature:hover {
-    background: rgba(40,167,69,0.08);
-    border-color: green;
-    transform: translateY(5px);
-  }
-  .prep-feature-icon {
-    width: 36px; height: 36px; border-radius: 50%;
-    background: rgba(40,167,69,0.15);
-    display: inline-flex; align-items: center; justify-content: center;
-    color: var(--gold-light); font-size: 14px; flex-shrink: 0;
-  }
-  .prep-feature-title { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; color: var(--white); margin-bottom: 4px; }
-  .prep-feature-desc { font-size: 13px; color: var(--muted); line-height: 1.6; font-weight: 300; }
-  
-  .prep-card-side {
-    background: rgba(26,122,26,0.08);
-    border: 2px solid goldenrod;
-    border-radius: 12px;
-    padding: 40px;
-    text-align: center;
-    position: relative;
-    box-shadow: 0 15px 40px rgba(9, 78, 24, 0.966);
-  }
-  .prep-card-side::before {
-    content: 'POPULAR'; position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
-    background: var(--gold); color: var(--bg); font-size: 10px; font-weight: 800;
-    letter-spacing: 2px; padding: 4px 16px; border-radius: 50px;
-  }
-  .prep-price-tag { margin: 24px 0; }
-  .prep-price-old { font-size: 16px; color: #eb0a0a; text-decoration: line-through; display: block; margin-bottom: 2px; }
-  .prep-price-new { font-family: 'Rajdhani', sans-serif; font-size: 48px; font-weight: 700; color: var(--gold-light); line-height: 1; }
-  .prep-price-new span { font-size: 14px; color: var(--off-white); font-weight: 400; }
-  
-  .prep-points { list-style: none; text-align: left; margin: 30px 0; display: flex; flex-direction: column; gap: 8px; }
-  .prep-points li { font-size: 14px; color: var(--off-white); display: flex; align-items: center; gap: 10px; }
-  .prep-points li i { color: var(--gold); font-size: 12px; }
-  
-  .prep-btn {
-    display: flex; align-items: center; justify-content: center; gap: 10px;
-    background: linear-gradient(135deg, rgb(191, 144, 24), rgb(191, 144, 24));
-    border: none; color: var(--white); font-family: 'Rajdhani', sans-serif;
-    font-size: 16px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
-    width: 100%; padding: 14px; border-radius: 6px; cursor: pointer; transition: all 0.3s;
-    text-decoration: none;
-  }
-  .prep-btn:hover { background: rgb(240, 184, 44); box-shadow: 0 6px 24px var(--gold-glow); transform: translateY(-2px); color: var(--bg); }
-
-  /* ══ UPCOMING BANNER ══ */
-  .upcoming-banner {
-    background:linear-gradient(135deg,rgba(26,122,26,.15),rgba(40,167,69,.08));
-    border:1px solid var(--gold); border-radius:8px; padding:40px;
-    display:flex; gap:40px; align-items:center; flex-wrap:wrap;
-    position:relative; overflow:hidden; margin-top:40px;
-  }
-  .upcoming-banner::after {
-    content:'★'; position:absolute; right:-15px; top:-20px;
-    font-size:160px; color:rgba(40,167,69,.05); line-height:1; pointer-events:none;
-  }
-  .ub-badge {
-    display:inline-block; background:var(--gold); color:#090909;
-    font-size:10px; font-weight:700; letter-spacing:3px; text-transform:uppercase;
-    padding:5px 14px; border-radius:2px; margin-bottom:12px;
-  }
-  .ub-title { font-family:'Rajdhani',sans-serif; font-size:30px; font-weight:700; color:var(--white); line-height:1.1; margin-bottom:10px; }
-  .ub-desc  { font-size:14px; color:var(--muted); line-height:1.8; font-weight:300; max-width:480px; }
-  .ub-link  {
-    display:inline-flex; align-items:center; gap:8px; margin-top:20px;
-    background:var(--gold); color:#090909;
-    font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
-    padding:10px 20px; border-radius:4px; text-decoration:none; transition:all .3s;
-  }
-  .ub-link:hover { background:var(--gold-light); box-shadow:0 4px 18px var(--gold-glow); transform:translateY(-2px); }
-
-  .countdown-wrap { flex-shrink:0; }
-  .cd-label { font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:14px; }
-  .cd-boxes { display:flex; gap:10px; flex-wrap:wrap; }
-  .cd-box { background:rgba(0, 0, 0, .4); border:1px solid var(--border-g); border-radius:5px; padding:14px 18px; text-align:center; min-width:70px; }
-  .cd-num { font-family:'Rajdhani',sans-serif; font-size:34px; font-weight:700; color:var(--gold); line-height:1; display:block; }
-  .cd-unit { font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--muted); display:block; margin-top:3px; }
-
-  /* ══ FAQ (No JS Fallback) ══ */
-  .faq-list { display:flex; flex-direction:column; gap:10px; margin-top:52px; }
-  .faq-item { background:rgba(15,15,15,.9); border:1px solid rgba(26,122,26,.3); border-radius:6px; overflow:hidden; transition:all .3s; }
-  
-  /* Open FAQ on Hover instead of Click since JS is removed */
-  .faq-item:hover { border-color:var(--gold); }
-  .faq-q {
-    width:100%; background:none; border:none; cursor:pointer;
-    color:var(--white); font-family:'Exo 2',sans-serif;
-    font-size:15px; font-weight:600;
-    text-align:left; padding:20px 26px;
-    display:flex; justify-content:space-between; align-items:center; gap:20px;
-    transition:color .3s;
-  }
-  .faq-item:hover .faq-q { color:var(--gold); }
-  .faq-ico {
-    width:26px; height:26px; border-radius:50%; flex-shrink:0;
-    background:rgba(26,122,26,.2); border:1px solid var(--border-gr);
-    display:flex; align-items:center; justify-content:center;
-    color:var(--green-light); font-size:12px;
-    transition:transform .35s, background .3s;
-  }
-  .faq-item:hover .faq-ico { transform:rotate(45deg); background:var(--gold); color:#090909; border-color:var(--gold); }
-  .faq-a { max-height:0; overflow:hidden; transition:max-height .5s ease; }
-  .faq-a-inner { padding:0 26px 22px; font-size:14px; color:var(--muted); line-height:1.85; font-weight:300; }
-  .faq-item:hover .faq-a { max-height:280px; }
-
-  /* ══ SOCIAL ══ */
-  .social-section { background:rgba(0,0,0,.5); border-top:1px solid var(--border-g); padding:80px 40px; text-align:center; }
-  .social-h { font-family:'Rajdhani',sans-serif; font-size:34px; font-weight:700; color:var(--white); margin-bottom:8px; }
-  .social-sub { font-size:13px; color:var(--muted); letter-spacing:.5px; margin-bottom:40px; }
-  .social-row { display:flex; gap:22px; justify-content:center; flex-wrap:wrap; }
-  .soc-link { display:flex; flex-direction:column; align-items:center; gap:10px; text-decoration:none; position:relative; }
-  .soc-icon { 
-    width:40px; height:40px; border-radius:25px; display:flex; align-items:center; justify-content:center; font-size:24px; color:#fff; 
-    transition:all .4s cubic-bezier(.34,1.56,.64,1);
-    animation: iconPulse 2s infinite; 
-  }
-  @keyframes iconPulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.05); }
-  }
-  .soc-fb  { background:linear-gradient(135deg,#1877f2,#0d5dbf); box-shadow:0 6px 24px rgba(24,119,242,.3); }
-  .soc-ig  { background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); box-shadow:0 6px 24px rgba(220,39,67,.3); }
-  .soc-li  { background:linear-gradient(135deg,#0077b5,#005885); box-shadow:0 6px 24px rgba(0,119,181,.3); }
-  .soc-fb:hover  { transform:translateY(-8px) scale(1.1); box-shadow:0 14px 40px rgba(24,119,242,.55); }
-  .soc-ig:hover  { transform:translateY(-8px) scale(1.1); box-shadow:0 14px 40px rgba(220,39,67,.55); }
-  .soc-li:hover  { transform:translateY(-8px) scale(1.1); box-shadow:0 14px 40px rgba(0,119,181,.55); }
-  .soc-ring { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:62px; height:62px; border-radius:14px; border:2px solid transparent; transition:all .4s; pointer-events:none; }
-  .soc-link:hover .soc-ring { width:82px; height:82px; border-radius:18px; border-color:rgba(40,167,69,.5); animation:ringPop 1s ease-out infinite; }
-  @keyframes ringPop { 0%{opacity:1;transform:translate(-50%,-50%) scale(1)} 100%{opacity:0;transform:translate(-50%,-50%) scale(1.45)} }
-  .soc-label { font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--muted); transition:color .3s; }
-  .soc-link:hover .soc-label { color:var(--gold); }
-
-  /* ══ FOOTER ══ */
-  footer { background:rgba(3,3,3,.95); border-top:1px solid var(--border-g); padding:28px 40px; text-align:center; font-size:12px; color:rgba(240,237,232,.3); letter-spacing:.5px; }
-  footer .g { color:var(--gold); }
-
-  /* ══ REVEAL - Override to show by default since JS is removed ══ */
-  .reveal { opacity:1; transform:translateY(0); transition:opacity .75s ease, transform .75s ease; }
-
-  /* ══ ANY OTHER QUESTIONS ══ */
-  .question-section {
-    background: rgba(10, 10, 10, 0.8);
-    border-top: 1px solid var(--border-g);
-    text-align: center;
-  }
-  .question-form {
-    max-width: 400px;
-    margin: 90px auto 0;
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-  }
-
-  .question-input {
-    width: 100%;
-    min-height: 120px;
-    background: rgba(0, 0, 0, 0.6);
-    border: 2px solid rgb(17, 199, 17);
-    border-radius: 6px;
-    padding: 15px;
-    color: var(--white);
-    font-family: 'Exo 2', sans-serif;
-    font-size: 15px;
-    resize: vertical;
-    transition: border-color 0.3s;
-  }
-  .question-input:focus {
-    outline: none;
-    border-color: none;
-  }
-  .question-submit {
-    background: linear-gradient(135deg, var(--green), var(--green-light));
-    border: none;
-    color: var(--white);
-    font-family: 'Rajdhani', sans-serif;
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    padding: 12px 24px;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: all 0.3s;
-    align-self: flex-start;
-  }
-  .question-submit:hover {
-    background: var(--green-light);
-    box-shadow: 0 4px 18px var(--green-glow);
-    transform: translateY(-2px);
-  }
-  .main-page-link-wrap {
-    margin-top: 30px;
-  }
-  .main-page-link {
-    color: var(--gold);
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 600;
-    transition: color 0.3s;
-  }
-  .main-page-link:hover {
-    color: var(--gold-light);
-    text-decoration: underline;
-  }
-
-  /*Back to home*/
-  /* ══ BACK TO HOME TEXT BUTTON ══ */
-  .back-to-home {
-    position: fixed;
-    bottom: 30px;
-    right: 30px;
-    z-index: 999;
-    padding: 10px 20px; 
-    background: linear-gradient(135deg, var(--green), var(--green-light));
-    border: 1px solid var(--gold);
-    border-radius: 50px; /* Capsule shape design */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--white);
-    text-decoration: none;
-    font-family: 'Rajdhani', sans-serif;
-    font-weight: 700;
-    font-size: 14px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    box-shadow: 0 4px 16px var(--green-glow);
-    transition: all .3s cubic-bezier(.34,1.56,.64,1);
-  }
-  .back-to-home:hover {
-    background: var(--green-light);
-    transform: translateY(-5px);
-    box-shadow: 0 8px 28px rgba(40, 167, 69, .6);
-    color: #f8f6f6;
-  }
-
-  /* ══ MOBILE ══ */
-  @media(max-width:768px){
-    nav { padding:0 20px; }
-    .nav-links { display:none; flex-direction:column; position:fixed; top:68px; left:0; right:0; background:rgba(0,0,0,.98); border-bottom:1px solid var(--border-g); padding:18px; gap:4px; }
-    
-    /* CSS only mobile menu reveal on hover */
-    nav:hover .nav-links { display:flex; }
-    
-    .hamburger { display:flex; }
-    .section-wrap { padding:60px 20px; }
-    .hero { padding:110px 20px 70px; }
-    .hero-stats { gap:28px; }
-    .official-bar { padding:18px 20px; }
-    .prep-grid { grid-template-columns: 1fr; gap:30px; }
-    .prep-card-side { padding: 25px; }
-    .upcoming-banner { flex-direction:column; padding:28px; }
-    .social-section { padding:60px 20px; }
-    footer { padding:22px 20px; }
-  }
-/* ══ BACKGROUND WATERMARK FLAG ══ */
-  .watermark-flag {
-    position: fixed;            
-    top: 50%;                  
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 42vw;                
-    height: 60vw;               
-  
-    background-image: url('https://upload.wikimedia.org/wikipedia/commons/3/32/Flag_of_Pakistan.svg');
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position: center;
-
-
-    opacity: 0.1;             
-    z-index: -1;                
-    pointer-events: none;       
-  }
-
-</style>
-{% endblock %}'
-
-{% block content %}'
-<div class="watermark-flag"></div>
-
+<link rel="stylesheet" href="{{ url_for('static', path='css/pages-content.css') }}">
+{% endblock %}
+{% block body_class %}content-page updates-page{% endblock %}
+{% block content %}
+<div class="content-page-inner">
 <div class="hero">
   <div class="hero-star">★</div>
   <div>
@@ -745,10 +33,24 @@ html {
   <a href="https://www.joinpaknavy.gov.pk"   target="_blank" class="official-btn"><i class="fa fa-anchor"></i> Join Pak Navy</a>
 </div>
 
+<nav class="cp-nav" aria-label="On this page">
+  <a href="#schedule">Schedule</a>
+  <a href="#open">Open courses</a>
+  <a href="#prep">Premium prep</a>
+  <a href="#upcoming">Upcoming</a>
+  <a href="#faq">FAQ</a>
+  <a href="#ask-questions">Ask us</a>
+</nav>
+
 <div class="section-wrap" id="schedule">
   <div class="section-tag">Annual Course Calendar</div>
   <h2 class="section-h">ISSB Course <span class="g">Schedule</span></h2>
   <p class="section-p">ISSB conducts selection tests multiple times per year for Army, Navy, and Air Force. Here is a complete breakdown of how often each course opens and when to expect it.</p>
+
+  <div class="cp-callout" role="note">
+    <i class="fas fa-circle-info" aria-hidden="true"></i>
+    <span>Dates below are typical windows based on past cycles. Always confirm exact opening and closing dates on the official service websites before you apply.</span>
+  </div>
 
   <div class="cards-grid">
 
@@ -1050,7 +352,7 @@ html {
 <div class="prep-section" id="prep">
   <div class="section-wrap">
     <div class="section-tag">Elite Training Program</div>
-    <h2 class="section-h" style="color: rgb(1, 167, 1)">Prep With Us <span style="color: goldenrod;">(Premium Course)</span></h2>
+    <h2 class="section-h" >Prep With Us <span class="g">(Premium Course)</span></h2>
     <p class="section-p">Don't leave your selection to chance. Join our most comprehensive premium preparation program led by expert mentors to clear your initial and ISSB tests.</p>
     
     <div class="prep-grid">
@@ -1082,11 +384,11 @@ html {
       
       <div class="prep-card-side">
         <h3 class="brand-name" style="font-size: 26px; margin-bottom: 10px;">ISSB Success Pack</h3>
-        <p style="font-size: 13px; color: var(--muted);">Full Access Lifetime Membership</p>
+        <p class="section-p" style="margin: 0 auto 1rem;">Full access lifetime membership</p>
         
         <div class="prep-price-tag">
           <span class="prep-price-old">PKR 12,000</span>
-          <span class="prep-price-new">PKR 4,999<span style="color: var(--gold-light);"> / Total</span></span>
+          <span class="prep-price-new">PKR 4,999 <small>/ total</small></span>
         </div>
         
         <ul class="prep-points">
@@ -1096,7 +398,7 @@ html {
           <li><i class="fa fa-circle-check"></i> 2026 Solved ISSB Academic Files</li>
         </ul>
         
-        <a href="/premiumcourse " class="prep-btn">Enroll In Course <i class="fa fa-unlock-keyhole"></i></a>
+        <a href="/premiumcourse" class="prep-btn">Enroll In Course <i class="fa fa-unlock-keyhole"></i></a>
       </div>
     </div>
   </div>
@@ -1232,7 +534,8 @@ html {
     <textarea class="question-input" maxlength="200" placeholder="Type your question here...(Max character 200)"></textarea>
     <button class="question-submit">Submit Question <i class="fa fa-paper-plane"></i></button>
   </div>
-  
+</div>
+
 <div class="social-section">
   <div class="section-tag" style="justify-content:center">Connect With Us</div>
   <div class="social-h">Follow for Updates</div>
@@ -1257,19 +560,10 @@ html {
   </div>
 </div>
 
-<footer>
-  <p>© 2026 <span class="g">ISSB Pakistan Info</span> — Unofficial Information Portal &nbsp;|&nbsp; 🇵🇰 Pakistan Zindabad</p>
-  <p style="margin-top:10px;">
-    Always verify from official sources:
-    <a href="https://www.issb.gov.pk"        target="_blank" style="color:#22a022;text-decoration:none"> issb.gov.pk</a> &nbsp;|&nbsp;
-    <a href="https://www.joinpakarmy.gov.pk" target="_blank" style="color:#22a022;text-decoration:none"> joinpakarmy.gov.pk</a> &nbsp;|&nbsp;
-    <a href="https://www.joinpaf.gov.pk"     target="_blank" style="color:#22a022;text-decoration:none"> joinpaf.gov.pk</a> &nbsp;|&nbsp;
-    <a href="https://www.joinpaknavy.gov.pk" target="_blank" style="color:#22a022;text-decoration:none"> joinpaknavy.gov.pk</a>
-  </p>
-</footer>
+</div>
+{% endblock %}
 
-
-
+{% block extra_js %}
 <script>
     const targetDate = new Date("September 15, 2026 00:00:00").getTime();
 
@@ -1299,5 +593,15 @@ html {
     }
   }, 1000); 
 
+</script>
+<script>
+document.querySelectorAll('.faq-q').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    var item = btn.closest('.faq-item');
+    var wasOpen = item.classList.contains('is-open');
+    document.querySelectorAll('.faq-item.is-open').forEach(function(el) { el.classList.remove('is-open'); });
+    if (!wasOpen) item.classList.add('is-open');
+  });
+});
 </script>
 {% endblock %}
