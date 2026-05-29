@@ -1,0 +1,141 @@
+/* Quiz UI - Dark but readable + animations */
+
+.quiz-container{
+  max-width: 980px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* Dark backdrop layer (helps readability over black body) */
+.quiz-container::before{
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(900px 500px at 50% 0%, rgba(34,197,94,0.14), transparent 60%),
+    radial-gradient(700px 400px at 15% 40%, rgba(158,255,172,0.08), transparent 55%),
+    radial-gradient(600px 350px at 85% 50%, rgba(34,197,94,0.06), transparent 60%),
+    linear-gradient(180deg, rgba(0,0,0,0.80), rgba(0,0,0,0.95));
+  pointer-events: none;
+  z-index: -1;
+}
+
+.quiz-card{
+  background: rgba(6, 10, 9, 0.86);
+  border: 1px solid rgba(78, 255, 80, 0.22);
+  border-radius: 18px;
+  box-shadow:
+    0 10px 35px rgba(0,0,0,0.55),
+    0 0 0 1px rgba(0,0,0,0.25) inset,
+    0 0 30px rgba(34,197,94,0.08);
+  backdrop-filter: blur(8px);
+}
+
+.quiz-card * { transition: background-color .18s ease, border-color .18s ease, transform .18s ease; }
+
+/* Screen transitions */
+#quiz-screen-start,
+#quiz-screen-run,
+#quiz-screen-result{
+  animation: screenIn .35s ease both;
+}
+
+@keyframes screenIn{
+  from{ opacity:0; transform: translateY(8px); }
+  to{ opacity:1; transform: translateY(0); }
+}
+
+/* Pulsing accent border for active card */
+.quiz-card{
+  position: relative;
+  overflow: hidden;
+}
+
+.quiz-card::after{
+  content: "";
+  position: absolute;
+  inset: -2px;
+  background: linear-gradient(120deg, transparent, rgba(158,255,172,0.25), transparent);
+  transform: translateX(-60%);
+  animation: sheen 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes sheen{
+  0%, 60%{ transform: translateX(-60%); opacity:0; }
+  70%{ opacity:1; }
+  100%{ transform: translateX(60%); opacity:0; }
+}
+
+.quiz-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 14px;
+  border-radius:14px;
+  border:1px solid rgba(78, 255, 80, 0.20);
+  background: rgba(0,0,0,0.18);
+}
+
+.quiz-option-label{
+  display:block;
+  cursor:pointer;
+  padding:12px 14px;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,0.10);
+  background: rgba(255,255,255,0.035);
+  color: rgba(255,255,255,0.92);
+  box-shadow: 0 0 0 rgba(0,0,0,0);
+  position: relative;
+}
+
+.quiz-option-label:hover{
+  border-color: rgba(158, 255, 172, 0.45);
+  transform: translateY(-1px);
+  background: rgba(158,255,172,0.06);
+}
+
+/* Visible focus for keyboard users */
+.quiz-option-label:has(input[type="radio"]:focus-visible){
+  outline: 2px solid rgba(158,255,172,0.65);
+  outline-offset: 2px;
+}
+
+/* Selected animation */
+.quiz-option-label:has(input[type="radio"]:checked){
+  border-color: rgba(158, 255, 172, 0.70);
+  background: linear-gradient(180deg, rgba(158,255,172,0.12), rgba(34,197,94,0.06));
+  box-shadow: 0 0 0 3px rgba(158,255,172,0.10);
+  transform: scale(1.01);
+}
+
+/* Make radio inputs clearly visible */
+.quiz-option-label input[type="radio"]{
+  width: 16px;
+  height: 16px;
+  accent-color: #9effac;
+}
+
+/* Timer emphasis classes (toggled by JS) */
+#timer-wrap{
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+@keyframes dangerPulse{
+  0%{ transform: scale(1); }
+  50%{ transform: scale(1.02); }
+  100%{ transform: scale(1); }
+}
+
+#timer-wrap.bg-red-900\/30{
+  border-color: rgba(239,68,68,0.7) !important;
+  animation: dangerPulse 0.9s ease-in-out infinite;
+}
+
+/* Small helper for text readability */
+.text-gray-300,
+.text-gray-400,
+.text-gray-200{
+  text-shadow: 0 1px 0 rgba(0,0,0,0.35);
+}
+

@@ -1,0 +1,1303 @@
+{% extends "base.html" %}
+{% block title %}Updates & Oppurtunities | ISSB{% endblock %}
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #000000;
+    --bg2:       #050505;
+    --bg3:       #0a0a0a;
+    --green:     #1a7a1a;
+    --green-light:#22a022;
+    --green-glow: rgba(26,122,26,0.35);
+    --gold:      #28a745;
+    --gold-light:#4cd137;
+    --gold-glow: rgba(40,167,69,0.3);
+    --white:     #ffffff;
+    --off-white: #f0ede8;
+    --muted:     rgba(240,237,232,0.55);
+    --border-g:  rgba(40,167,69,0.25);
+    --border-gr: rgba(26,122,26,0.4);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+
+  body {
+    font-family:'Exo 2', sans-serif;
+    background: var(--bg);
+    color: var(--off-white);
+    overflow-x: hidden;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    background: var(--bg);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--green), var(--gold));
+    border-radius: 5px;
+    border: 2px solid var(--bg);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--gold-light);
+  }
+
+  .page-navbar {
+    position:fixed; top:0; left:0; right:0; z-index:1000;
+    height:68px;
+    background:rgba(0,0,0,0.95);
+    backdrop-filter:blur(18px);
+    border-bottom:1px solid var(--border-g);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 40px;
+    animation:slideDown .7s ease both;
+  }
+  @keyframes slideDown { from{transform:translateY(-100%);opacity:0} to{transform:translateY(0);opacity:1} }
+
+  .brand { display:flex; align-items:center; gap:12px; text-decoration:none; }
+  .brand-icon {
+    width:44px; height:44px; border-radius:50%;
+    background:linear-gradient(135deg,#1a7a1a,#28a745);
+    border:2px solid var(--gold);
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px;
+    box-shadow:0 0 14px var(--gold-glow);
+    animation:advancePulse 3s ease-in-out infinite;
+  }
+  @keyframes advancePulse {
+    0%,100%{box-shadow:0 0 14px var(--gold-glow); transform: scale(1) rotate(0deg);}
+    50%{box-shadow:0 0 28px rgba(40,167,69,.6); transform: scale(1.1) rotate(5deg);}
+  }
+  .brand-name {
+    font-family:'Rajdhani',sans-serif;
+    font-size:21px; font-weight:700; letter-spacing:2px;
+    color:var(--gold);
+  }
+  .brand-name span { color:var(--white); }
+
+  .nav-links { display:flex; list-style:none; align-items:center; gap:4px; }
+  .nav-links a {
+    color:var(--off-white); text-decoration:none;
+    font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase;
+    padding:7px 14px; border-radius:4px;
+    transition:all .3s; position:relative;
+  }
+  .nav-links a::after {
+    content:''; position:absolute; bottom:2px; left:14px; right:14px; height:1px;
+    background:var(--gold); transform:scaleX(0); transition:transform .3s;
+  }
+  .nav-links a:hover { color:var(--gold); }
+  .nav-links a:hover::after { transform:scaleX(1); }
+  .nav-official {
+    background:var(--green) !important; color:var(--white) !important;
+    border:1px solid var(--green-light) !important; border-radius:4px;
+    padding:7px 16px; font-weight:700;
+    transition:all .3s !important;
+  }
+  .nav-official:hover { background:var(--green-light) !important; box-shadow:0 4px 16px var(--green-glow); transform:translateY(-2px); }
+  .nav-official::after { display:none !important; }
+
+  .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; padding: 10px; }
+  .hamburger span { display:block; width:24px; height:2px; background:var(--gold); transition:.3s; }
+
+  /* ══ HERO ══ */
+  .hero {
+    position: relative;
+    padding: 140px 20px 80px 20px;
+    text-align: center;
+    overflow: hidden;
+  }
+
+html {
+    scroll-behavior: smooth;
+}
+
+@keyframes displayOnScroll {
+    0% {
+        opacity: 0;
+        pointer-events: none; 
+    }
+    100% {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+#backToTopBtn {
+    position: fixed; 
+    bottom: 15px; 
+    left: 50%; 
+    transform: translateX(-50%); 
+    z-index: 99; 
+    width: 30px;
+    height: 30px;
+    background-color: #101211; 
+    color: #53ef53; 
+    border: 2px solid #4fea70; 
+    border-radius: 50%;
+    
+    display: flex; 
+    align-items: center;
+    justify-content: center;
+    
+    font-size: 20px;
+    font-weight: bold;
+    text-decoration: none; 
+    transition: 0.3s ease;
+    box-shadow: 0 0 15px rgba(22, 163, 74, 0.4);
+
+    animation: displayOnScroll linear both;
+    animation-timeline: scroll(); 
+    animation-range: 0px 1px;  
+}
+
+#backToTopBtn:hover {
+    background-color: #14b72f; 
+    color: #181616; 
+    box-shadow: #14b72f 0 0 15px;
+    transform: translateX(-50%) translateY(-10px); 
+}
+
+  .hero-star {
+    position:absolute; font-size:340px; opacity:.03; color:var(--green-light);
+    top:50%; left:50%; transform:translate(-50%,-50%);
+    animation:spin 40s linear infinite; pointer-events:none;
+  }
+  @keyframes spin { to{transform:translate(-50%,-50%) rotate(360deg)} }
+
+  .hero-badge {
+    display:inline-block;
+    background:rgba(40,167,69,.12); border:1px solid var(--gold);
+    color:var(--gold); font-size:11px; font-weight:700;
+    letter-spacing:3px; text-transform:uppercase;
+    padding:6px 20px; border-radius:2px; margin-bottom:28px;
+    animation:fadeUp .8s .2s both;
+  }
+  .hero h1 {
+    font-family:'Rajdhani',sans-serif;
+    font-size:clamp(40px,8vw,88px); font-weight:700; line-height:1.05;
+    color:var(--white); animation:fadeUp .8s .4s both;
+    background: #093d15;
+    border-radius: 8px;
+    box-shadow: 10px;
+    padding: 10px 20px;
+    display: inline-block;
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
+
+  }
+  .hero h1 .gold-text { color:var(--gold); display:block; text-shadow:0 0 40px rgba(40,167,69,.35); }
+  .hero-sub {
+    font-size:16px; color:var(--muted); max-width:580px;
+    margin:22px auto 0; line-height:1.85; font-weight:300;
+    animation:fadeUp .8s .6s both;
+  }
+  .hero-stats {
+    display:flex; gap:50px; justify-content:center;
+    margin-top:56px; flex-wrap:wrap;
+    animation:fadeUp .8s .8s both;
+  }
+  .stat { text-align:center; }
+  .stat-n {
+    font-family:'Rajdhani',sans-serif; font-size:46px; font-weight:700;
+    color:var(--gold); line-height:1; display:block;
+  }
+  .stat-l {
+    font-size:10px; font-weight:700; letter-spacing:2.5px;
+    text-transform:uppercase; color:var(--muted); margin-top:5px; display:block;
+  }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ══ ADVANCED ICON ANIMATION ══ */
+  @keyframes floatIcon {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+  .official-btn i, .card-tag i, .row-icon i, .opp-meta-item i, .ub-link i, .prep-feature i {
+    animation: floatIcon 2.5s ease-in-out infinite;
+  }
+
+  /* ══ OFFICIAL LINKS BAR ══ */
+  .official-bar {
+    background:rgba(26,122,26,.12);
+    border-top:1px solid var(--border-gr);
+    border-bottom:1px solid var(--border-gr);
+    padding:22px 40px;
+    display:flex; align-items:center; justify-content:center;
+    gap:16px; flex-wrap:wrap;
+  }
+  .official-bar-label {
+    font-size:11px; font-weight:700; letter-spacing:2px;
+    text-transform:uppercase; color:var(--gold); margin-right:8px;
+  }
+  .official-btn {
+    display:inline-flex; align-items:center; gap:8px;
+    background:rgba(26,122,26,.2); border:1px solid var(--green-light);
+    color:var(--white); text-decoration:none;
+    font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase;
+    padding:9px 18px; border-radius:4px;
+    transition:all .3s;
+  }
+  .official-btn i { color:var(--green-light); }
+  .official-btn:hover {
+    background:var(--green); border-color:var(--green-light);
+    box-shadow:0 4px 18px var(--green-glow); transform:translateY(-2px);
+    color:#fff;
+  }
+
+  /* ══ SECTION BASE ══ */
+  .section-wrap { padding:90px 40px; max-width:1200px; margin:0 auto; }
+  .section-tag {
+    display:flex; align-items:center; gap:10px;
+    font-size:10px; font-weight:700; letter-spacing:4px;
+    text-transform:uppercase; color:var(--gold); margin-bottom:14px;;
+  }
+  .section-tag::before { content:''; display:block; width:28px; height:1px; background:var(--gold); }
+  .section-h {
+    font-family:'Rajdhani',sans-serif;
+    font-size:clamp(28px,4vw,48px); font-weight:700;
+    color:var(--white); line-height:1.1; margin-bottom:14px;
+    background: rgb(10, 67, 10);
+    display: inline-block;
+    padding: 6px 20px;
+    border-radius: 20px;
+    
+  }
+  .section-h .g { color:var(--gold); }
+  .section-p { font-size:15px; color:var(--muted); line-height:1.85; font-weight:300; max-width:600px; }
+
+  .full-divider { height:1px; background:linear-gradient(90deg,transparent,var(--border-g),transparent); }
+
+  /* ══ SCHEDULE CARDS ══ */
+  .cards-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:22px; margin-top:52px; }
+
+  .course-card {
+    background:rgba(26,122,26,.1);
+    border:1px solid var(--border-gr);
+    border-radius:8px; padding:30px;
+    position:relative; overflow:hidden;
+    transition:all .4s;
+  }
+  .course-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg,var(--green),var(--gold),var(--green));
+    background-size:200% 100%;
+    animation:barShimmer 4s ease-in-out infinite;
+  }
+  @keyframes barShimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+  .course-card:hover {
+    border-color:var(--green-light);
+    background:rgba(26,122,26,.18);
+    transform:translateY(-6px);
+    box-shadow:0 18px 50px rgba(0,0,0,.5), 0 0 30px var(--green-glow);
+  }
+
+  .card-tag {
+    display:inline-flex; align-items:center; gap:6px;
+    background:rgba(40,167,69,.12); border:1px solid var(--border-g);
+    color:var(--gold); font-size:10px; font-weight:700;
+    letter-spacing:2px; text-transform:uppercase;
+    padding:4px 12px; border-radius:2px; margin-bottom:18px;
+  }
+  .card-title {
+    font-family:'Rajdhani',sans-serif;
+    font-size:22px; font-weight:700; color:var(--white);
+    margin-bottom:20px; line-height:1.25;
+  }
+  .card-rows { display:flex; flex-direction:column; gap:13px; }
+  .card-row { display:flex; align-items:flex-start; gap:12px; }
+  .row-icon {
+    width:28px; height:28px; flex-shrink:0;
+    background:rgba(40,167,69,.13); border-radius:4px;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--gold); font-size:11px;
+  }
+  .row-label {
+    font-size:10px; font-weight:700; letter-spacing:1.5px;
+    text-transform:uppercase; color:var(--muted); display:block; margin-bottom:2px;
+  }
+  .row-val { font-size:14px; color:var(--off-white); line-height:1.55; }
+
+  .deadline-start {
+    margin-top:18px;
+    background:rgba(40,167,69,.1);
+    border:1px solid rgba(40,167,69,.4);
+    border-radius:5px; padding:12px 16px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .ds-icon { color:var(--gold); font-size:14px; }
+  .ds-label { font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); display:block; }
+  .ds-val { font-family:'Rajdhani',sans-serif; font-size:17px; font-weight:700; color:var(--gold); }
+  .deadline-end {
+    margin-top:10px;
+    background:rgba(26,122,26,.12);
+    border:1px solid var(--border-gr);
+    border-radius:5px; padding:12px 16px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .de-icon { color:var(--green-light); font-size:14px; }
+  .de-label { font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); display:block; }
+  .de-val { font-family:'Rajdhani',sans-serif; font-size:17px; font-weight:700; color:var(--green-light); }
+
+  .card-link {
+    display:inline-flex; align-items:center; gap:8px;
+    margin-top:18px;
+    background:linear-gradient(135deg,var(--green),var(--green-light));
+    color:var(--white); text-decoration:none;
+    font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
+    padding:9px 18px; border-radius:4px;
+    transition:all .3s;
+  }
+  .card-link:hover { background:var(--green-light); box-shadow:0 4px 18px var(--green-glow); transform:translateX(4px); }
+
+  /* ══ OPEN COURSES ══ */
+  .open-bg {
+    background:rgba(255,255,255,.02);
+    border-top:1px solid var(--border-g);
+    border-bottom:1px solid var(--border-g);
+  }
+  .opp-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:20px; margin-top:52px; }
+
+  .opp-card {
+    background:rgba(15,15,15,.8);
+    border:1px solid rgba(26,122,26,.3);
+    border-radius:7px; padding:26px;
+    display:flex; flex-direction:column; gap:14px;
+    transition:all .4s;
+  }
+  .opp-card.is-open   { border-color:var(--green-light); background:rgba(26,122,26,.1); }
+  .opp-card.is-soon   { border-color:rgba(40,167,69,.5); background:rgba(40,167,69,.06); }
+  .opp-card.is-closed { border-color:rgba(80,80,80,.5);  background:rgba(20,20,20,.6); }
+  .opp-card:hover { transform:translateY(-5px); box-shadow:0 14px 40px rgba(0,0,0,.4); }
+
+  .status-pill {
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase;
+    padding:4px 12px; border-radius:100px; align-self:flex-start;
+  }
+  .pill-open   { background:rgba(26,122,26,.25); color:#4caf50; border:1px solid rgba(76,175,80,.5); }
+  .pill-soon   { background:rgba(40,167,69,.2);  color:var(--gold); border:1px solid var(--border-g); }
+  .pill-closed { background:rgba(60,60,60,.4);    color:#888;        border:1px solid rgba(100,100,100,.4); }
+
+  .dot { width:6px; height:6px; border-radius:50%; background:currentColor; }
+  .pill-open .dot { animation:blink 1.4s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.25} }
+
+  .opp-title { font-family:'Rajdhani',sans-serif; font-size:21px; font-weight:700; color:var(--white); line-height:1.25; }
+  .opp-meta { display:flex; flex-wrap:wrap; gap:14px; }
+  .opp-meta-item { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted); }
+  .opp-meta-item i { color:var(--gold); font-size:11px; }
+
+  .opp-dates { display:flex; flex-direction:column; gap:8px; }
+  .date-box { border-radius:4px; padding:10px 14px; display:flex; flex-direction:column; gap:2px; }
+  .db-start { background:rgba(40,167,69,.1); border:1px solid rgba(40,167,69,.35); }
+  .db-end   { background:rgba(26,122,26,.12); border:1px solid var(--border-gr); }
+  .db-label { font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--muted); }
+  .db-date  { font-family:'Rajdhani',sans-serif; font-size:17px; font-weight:700; }
+  .db-start .db-date { color:var(--gold); }
+  .db-end   .db-date { color:var(--green-light); }
+
+  .opp-link {
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--green); border:1px solid var(--green-light);
+    color:var(--white); text-decoration:none;
+    font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
+    padding:9px 18px; border-radius:4px; align-self:flex-start;
+    transition:all .3s; margin-top:auto;
+  }
+  .opp-link:hover { background:var(--green-light); box-shadow:0 4px 18px var(--green-glow); transform:translateX(4px); }
+  .opp-link.grey { background:rgba(50,50,50,.6); border-color:rgba(80,80,80,.5); color:#888; }
+  .opp-link.grey:hover { background:rgba(70,70,70,.8); box-shadow:none; }
+
+  /* ══ PREP WITH US (PREMIUM COURSE) ══ */
+  .prep-section {
+    background: linear-gradient(180deg, var(--bg) 0%, var(--bg3) 100%);
+    border-top: 1px solid var(--border-g);
+    border-bottom: 1px solid var(--border-g);
+  }
+  .prep-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-top: 50px;
+    align-items: center;
+  }
+  .prep-info-side { display: flex; flex-direction: column; gap: 20px; }
+  .prep-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    background: rgba(243, 5, 195, 0.04);
+    border: 1px solid rgba(40,167,69,0.12);
+    padding: 18px;
+    border-radius: 6px;
+    transition: all 0.3s;
+  }
+  .prep-feature:hover {
+    background: rgba(40,167,69,0.08);
+    border-color: green;
+    transform: translateY(5px);
+  }
+  .prep-feature-icon {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(40,167,69,0.15);
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--gold-light); font-size: 14px; flex-shrink: 0;
+  }
+  .prep-feature-title { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; color: var(--white); margin-bottom: 4px; }
+  .prep-feature-desc { font-size: 13px; color: var(--muted); line-height: 1.6; font-weight: 300; }
+  
+  .prep-card-side {
+    background: rgba(26,122,26,0.08);
+    border: 2px solid goldenrod;
+    border-radius: 12px;
+    padding: 40px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 15px 40px rgba(9, 78, 24, 0.966);
+  }
+  .prep-card-side::before {
+    content: 'POPULAR'; position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    background: var(--gold); color: var(--bg); font-size: 10px; font-weight: 800;
+    letter-spacing: 2px; padding: 4px 16px; border-radius: 50px;
+  }
+  .prep-price-tag { margin: 24px 0; }
+  .prep-price-old { font-size: 16px; color: #eb0a0a; text-decoration: line-through; display: block; margin-bottom: 2px; }
+  .prep-price-new { font-family: 'Rajdhani', sans-serif; font-size: 48px; font-weight: 700; color: var(--gold-light); line-height: 1; }
+  .prep-price-new span { font-size: 14px; color: var(--off-white); font-weight: 400; }
+  
+  .prep-points { list-style: none; text-align: left; margin: 30px 0; display: flex; flex-direction: column; gap: 8px; }
+  .prep-points li { font-size: 14px; color: var(--off-white); display: flex; align-items: center; gap: 10px; }
+  .prep-points li i { color: var(--gold); font-size: 12px; }
+  
+  .prep-btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: linear-gradient(135deg, rgb(191, 144, 24), rgb(191, 144, 24));
+    border: none; color: var(--white); font-family: 'Rajdhani', sans-serif;
+    font-size: 16px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    width: 100%; padding: 14px; border-radius: 6px; cursor: pointer; transition: all 0.3s;
+    text-decoration: none;
+  }
+  .prep-btn:hover { background: rgb(240, 184, 44); box-shadow: 0 6px 24px var(--gold-glow); transform: translateY(-2px); color: var(--bg); }
+
+  /* ══ UPCOMING BANNER ══ */
+  .upcoming-banner {
+    background:linear-gradient(135deg,rgba(26,122,26,.15),rgba(40,167,69,.08));
+    border:1px solid var(--gold); border-radius:8px; padding:40px;
+    display:flex; gap:40px; align-items:center; flex-wrap:wrap;
+    position:relative; overflow:hidden; margin-top:40px;
+  }
+  .upcoming-banner::after {
+    content:'★'; position:absolute; right:-15px; top:-20px;
+    font-size:160px; color:rgba(40,167,69,.05); line-height:1; pointer-events:none;
+  }
+  .ub-badge {
+    display:inline-block; background:var(--gold); color:#090909;
+    font-size:10px; font-weight:700; letter-spacing:3px; text-transform:uppercase;
+    padding:5px 14px; border-radius:2px; margin-bottom:12px;
+  }
+  .ub-title { font-family:'Rajdhani',sans-serif; font-size:30px; font-weight:700; color:var(--white); line-height:1.1; margin-bottom:10px; }
+  .ub-desc  { font-size:14px; color:var(--muted); line-height:1.8; font-weight:300; max-width:480px; }
+  .ub-link  {
+    display:inline-flex; align-items:center; gap:8px; margin-top:20px;
+    background:var(--gold); color:#090909;
+    font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
+    padding:10px 20px; border-radius:4px; text-decoration:none; transition:all .3s;
+  }
+  .ub-link:hover { background:var(--gold-light); box-shadow:0 4px 18px var(--gold-glow); transform:translateY(-2px); }
+
+  .countdown-wrap { flex-shrink:0; }
+  .cd-label { font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:14px; }
+  .cd-boxes { display:flex; gap:10px; flex-wrap:wrap; }
+  .cd-box { background:rgba(0, 0, 0, .4); border:1px solid var(--border-g); border-radius:5px; padding:14px 18px; text-align:center; min-width:70px; }
+  .cd-num { font-family:'Rajdhani',sans-serif; font-size:34px; font-weight:700; color:var(--gold); line-height:1; display:block; }
+  .cd-unit { font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--muted); display:block; margin-top:3px; }
+
+  /* ══ FAQ (No JS Fallback) ══ */
+  .faq-list { display:flex; flex-direction:column; gap:10px; margin-top:52px; }
+  .faq-item { background:rgba(15,15,15,.9); border:1px solid rgba(26,122,26,.3); border-radius:6px; overflow:hidden; transition:all .3s; }
+  
+  /* Open FAQ on Hover instead of Click since JS is removed */
+  .faq-item:hover { border-color:var(--gold); }
+  .faq-q {
+    width:100%; background:none; border:none; cursor:pointer;
+    color:var(--white); font-family:'Exo 2',sans-serif;
+    font-size:15px; font-weight:600;
+    text-align:left; padding:20px 26px;
+    display:flex; justify-content:space-between; align-items:center; gap:20px;
+    transition:color .3s;
+  }
+  .faq-item:hover .faq-q { color:var(--gold); }
+  .faq-ico {
+    width:26px; height:26px; border-radius:50%; flex-shrink:0;
+    background:rgba(26,122,26,.2); border:1px solid var(--border-gr);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--green-light); font-size:12px;
+    transition:transform .35s, background .3s;
+  }
+  .faq-item:hover .faq-ico { transform:rotate(45deg); background:var(--gold); color:#090909; border-color:var(--gold); }
+  .faq-a { max-height:0; overflow:hidden; transition:max-height .5s ease; }
+  .faq-a-inner { padding:0 26px 22px; font-size:14px; color:var(--muted); line-height:1.85; font-weight:300; }
+  .faq-item:hover .faq-a { max-height:280px; }
+
+  /* ══ SOCIAL ══ */
+  .social-section { background:rgba(0,0,0,.5); border-top:1px solid var(--border-g); padding:80px 40px; text-align:center; }
+  .social-h { font-family:'Rajdhani',sans-serif; font-size:34px; font-weight:700; color:var(--white); margin-bottom:8px; }
+  .social-sub { font-size:13px; color:var(--muted); letter-spacing:.5px; margin-bottom:40px; }
+  .social-row { display:flex; gap:22px; justify-content:center; flex-wrap:wrap; }
+  .soc-link { display:flex; flex-direction:column; align-items:center; gap:10px; text-decoration:none; position:relative; }
+  .soc-icon { 
+    width:40px; height:40px; border-radius:25px; display:flex; align-items:center; justify-content:center; font-size:24px; color:#fff; 
+    transition:all .4s cubic-bezier(.34,1.56,.64,1);
+    animation: iconPulse 2s infinite; 
+  }
+  @keyframes iconPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  .soc-fb  { background:linear-gradient(135deg,#1877f2,#0d5dbf); box-shadow:0 6px 24px rgba(24,119,242,.3); }
+  .soc-ig  { background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); box-shadow:0 6px 24px rgba(220,39,67,.3); }
+  .soc-li  { background:linear-gradient(135deg,#0077b5,#005885); box-shadow:0 6px 24px rgba(0,119,181,.3); }
+  .soc-fb:hover  { transform:translateY(-8px) scale(1.1); box-shadow:0 14px 40px rgba(24,119,242,.55); }
+  .soc-ig:hover  { transform:translateY(-8px) scale(1.1); box-shadow:0 14px 40px rgba(220,39,67,.55); }
+  .soc-li:hover  { transform:translateY(-8px) scale(1.1); box-shadow:0 14px 40px rgba(0,119,181,.55); }
+  .soc-ring { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:62px; height:62px; border-radius:14px; border:2px solid transparent; transition:all .4s; pointer-events:none; }
+  .soc-link:hover .soc-ring { width:82px; height:82px; border-radius:18px; border-color:rgba(40,167,69,.5); animation:ringPop 1s ease-out infinite; }
+  @keyframes ringPop { 0%{opacity:1;transform:translate(-50%,-50%) scale(1)} 100%{opacity:0;transform:translate(-50%,-50%) scale(1.45)} }
+  .soc-label { font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--muted); transition:color .3s; }
+  .soc-link:hover .soc-label { color:var(--gold); }
+
+  /* ══ FOOTER ══ */
+  footer { background:rgba(3,3,3,.95); border-top:1px solid var(--border-g); padding:28px 40px; text-align:center; font-size:12px; color:rgba(240,237,232,.3); letter-spacing:.5px; }
+  footer .g { color:var(--gold); }
+
+  /* ══ REVEAL - Override to show by default since JS is removed ══ */
+  .reveal { opacity:1; transform:translateY(0); transition:opacity .75s ease, transform .75s ease; }
+
+  /* ══ ANY OTHER QUESTIONS ══ */
+  .question-section {
+    background: rgba(10, 10, 10, 0.8);
+    border-top: 1px solid var(--border-g);
+    text-align: center;
+  }
+  .question-form {
+    max-width: 400px;
+    margin: 90px auto 0;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .question-input {
+    width: 100%;
+    min-height: 120px;
+    background: rgba(0, 0, 0, 0.6);
+    border: 2px solid rgb(17, 199, 17);
+    border-radius: 6px;
+    padding: 15px;
+    color: var(--white);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 15px;
+    resize: vertical;
+    transition: border-color 0.3s;
+  }
+  .question-input:focus {
+    outline: none;
+    border-color: none;
+  }
+  .question-submit {
+    background: linear-gradient(135deg, var(--green), var(--green-light));
+    border: none;
+    color: var(--white);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 12px 24px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s;
+    align-self: flex-start;
+  }
+  .question-submit:hover {
+    background: var(--green-light);
+    box-shadow: 0 4px 18px var(--green-glow);
+    transform: translateY(-2px);
+  }
+  .main-page-link-wrap {
+    margin-top: 30px;
+  }
+  .main-page-link {
+    color: var(--gold);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: color 0.3s;
+  }
+  .main-page-link:hover {
+    color: var(--gold-light);
+    text-decoration: underline;
+  }
+
+  /*Back to home*/
+  /* ══ BACK TO HOME TEXT BUTTON ══ */
+  .back-to-home {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 999;
+    padding: 10px 20px; 
+    background: linear-gradient(135deg, var(--green), var(--green-light));
+    border: 1px solid var(--gold);
+    border-radius: 50px; /* Capsule shape design */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);
+    text-decoration: none;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    box-shadow: 0 4px 16px var(--green-glow);
+    transition: all .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .back-to-home:hover {
+    background: var(--green-light);
+    transform: translateY(-5px);
+    box-shadow: 0 8px 28px rgba(40, 167, 69, .6);
+    color: #f8f6f6;
+  }
+
+  /* ══ MOBILE ══ */
+  @media(max-width:768px){
+    nav { padding:0 20px; }
+    .nav-links { display:none; flex-direction:column; position:fixed; top:68px; left:0; right:0; background:rgba(0,0,0,.98); border-bottom:1px solid var(--border-g); padding:18px; gap:4px; }
+    
+    /* CSS only mobile menu reveal on hover */
+    nav:hover .nav-links { display:flex; }
+    
+    .hamburger { display:flex; }
+    .section-wrap { padding:60px 20px; }
+    .hero { padding:110px 20px 70px; }
+    .hero-stats { gap:28px; }
+    .official-bar { padding:18px 20px; }
+    .prep-grid { grid-template-columns: 1fr; gap:30px; }
+    .prep-card-side { padding: 25px; }
+    .upcoming-banner { flex-direction:column; padding:28px; }
+    .social-section { padding:60px 20px; }
+    footer { padding:22px 20px; }
+  }
+/* ══ BACKGROUND WATERMARK FLAG ══ */
+  .watermark-flag {
+    position: fixed;            
+    top: 50%;                  
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 42vw;                
+    height: 60vw;               
+  
+    background-image: url('https://upload.wikimedia.org/wikipedia/commons/3/32/Flag_of_Pakistan.svg');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+
+
+    opacity: 0.1;             
+    z-index: -1;                
+    pointer-events: none;       
+  }
+
+</style>
+{% endblock %}'
+
+{% block content %}'
+<div class="watermark-flag"></div>
+
+<div class="hero">
+  <div class="hero-star">★</div>
+  <div>
+    <div class="hero-badge">🇵🇰 Pakistan Armed Forces</div>
+    <h1>
+      ISSB Pakistan
+      <span class="gold-text">Updates &amp; Opportunities</span>
+    </h1>
+    <p class="hero-sub">
+      Your complete guide to ISSB course schedules, open registrations, deadlines, and official selection information — all in one place.
+    </p>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-n">3</span><span class="stat-l">Armed Services</span></div>
+      <div class="stat"><span class="stat-n">12+</span><span class="stat-l">Courses Per Year</span></div>
+      <div class="stat"><span class="stat-n">Free</span><span class="stat-l">Registration</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="official-bar">
+  <span class="official-bar-label">Official Websites</span>
+  <a href="https://www.issb.gov.pk"          target="_blank" class="official-btn"><i class="fa fa-shield-halved"></i> ISSB Official</a>
+  <a href="https://www.joinpakarmy.gov.pk"   target="_blank" class="official-btn"><i class="fa fa-star"></i> Join Pak Army</a>
+  <a href="https://www.joinpaf.gov.pk"       target="_blank" class="official-btn"><i class="fa fa-plane"></i> Join PAF</a>
+  <a href="https://www.joinpaknavy.gov.pk"   target="_blank" class="official-btn"><i class="fa fa-anchor"></i> Join Pak Navy</a>
+</div>
+
+<div class="section-wrap" id="schedule">
+  <div class="section-tag">Annual Course Calendar</div>
+  <h2 class="section-h">ISSB Course <span class="g">Schedule</span></h2>
+  <p class="section-p">ISSB conducts selection tests multiple times per year for Army, Navy, and Air Force. Here is a complete breakdown of how often each course opens and when to expect it.</p>
+
+  <div class="cards-grid">
+
+    <div class="course-card reveal">
+      <div class="card-tag">🪖 Pakistan Army</div>
+      <div class="card-title">PMA Long Course (Regular Commission)</div>
+      <div class="card-rows">
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-rotate"></i></div>
+          <div><span class="row-label">How Many Times Per Year</span><span class="row-val">2 times per year</span></div>
+        </div>
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-calendar-days"></i></div>
+          <div><span class="row-label">Open Period</span><span class="row-val">March – April &nbsp;&amp;&nbsp; September – October</span></div>
+        </div>
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-users"></i></div>
+          <div><span class="row-label">Eligibility</span><span class="row-val">Age 17–22 &nbsp;|&nbsp; FSc Pre-Eng / Pre-Med / CS</span></div>
+        </div>
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-map-pin"></i></div>
+          <div><span class="row-label">Test Centers</span><span class="row-val">Gujrat, Kohat, Quetta</span></div>
+        </div>
+      </div>
+      <div class="deadline-start">
+        <i class="fa fa-calendar-plus ds-icon"></i>
+        <div><span class="ds-label">Applications Start</span><span class="ds-val">Mid-March &amp; Mid-September</span></div>
+      </div>
+      <div class="deadline-end">
+        <i class="fa fa-calendar-xmark de-icon"></i>
+        <div><span class="de-label">Applications Close (Approx.)</span><span class="de-val">4 – 6 weeks after opening</span></div>
+      </div>
+      <a href="https://www.joinpakarmy.gov.pk" target="_blank" class="card-link">Apply at joinpakarmy.gov.pk <i class="fa fa-arrow-right"></i></a>
+    </div>
+
+    <div class="course-card reveal">
+      <div class="card-tag">✈️ Pakistan Air Force</div>
+      <div class="card-title">PAF Initial Flying &amp; Engineering Course</div>
+      <div class="card-rows">
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-rotate"></i></div>
+          <div><span class="row-label">How Many Times Per Year</span><span class="row-val">2 – 3 times per year</span></div>
+        </div>
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-calendar-days"></i></div>
+          <div><span class="row-label">Open Period</span><span class="row-val">Jan – Feb &nbsp;|&nbsp; May – Jun &nbsp;|&nbsp; Aug – Sep</span></div>
+        </div>
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-users"></i></div>
+          <div><span class="row-label">Eligibility</span><span class="row-val">Age 16–22 &nbsp;|&nbsp; FSc Pre-Engineering (for Pilot)</span></div>
+        </div>
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-map-pin"></i></div>
+          <div><span class="row-label">Training Base</span><span class="row-val">PAF Academy Risalpur</span></div>
+        </div>
+      </div>
+      <div class="deadline-start">
+        <i class="fa fa-calendar-plus ds-icon"></i>
+        <div><span class="ds-label">Applications Start</span><span class="ds-val">January, May, and August</span></div>
+      </div>
+      <div class="deadline-end">
+        <i class="fa fa-calendar-xmark de-icon"></i>
+        <div><span class="de-label">Applications Close (Approx.)</span><span class="de-val">3 – 5 weeks after opening</span></div>
+      </div>
+      <a href="https://www.joinpaf.gov.pk" target="_blank" class="card-link">Apply at joinpaf.gov.pk <i class="fa fa-arrow-right"></i></a>
+    </div>
+
+    <div class="course-card reveal">
+      <div class="card-tag">⚓ Pakistan Navy</div>
+      <div class="card-title">PN Cadet Course (Regular &amp; Special Duty)</div>
+      <div class="card-rows">
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-rotate"></i></div>
+          <div><span class="row-label">How Many Times Per Year</span><span class="row-val">2 times per year</span></div>
+        </div>
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-calendar-days"></i></div>
+          <div><span class="row-label">Open Period</span><span class="row-val">February – March &nbsp;&amp;&nbsp; August – September</span></div>
+        </div>
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-users"></i></div>
+          <div><span class="row-label">Eligibility</span><span class="row-val">Age 17–22 &nbsp;|&nbsp; FSc or equivalent</span></div>
+        </div>
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-map-pin"></i></div>
+          <div><span class="row-label">Training Base</span><span class="row-val">PNS Rahbar, Karachi</span></div>
+        </div>
+      </div>
+      <div class="deadline-start">
+        <i class="fa fa-calendar-plus ds-icon"></i>
+        <div><span class="ds-label">Applications Start</span><span class="ds-val">February and August</span></div>
+      </div>
+      <div class="deadline-end">
+        <i class="fa fa-calendar-xmark de-icon"></i>
+        <div><span class="de-label">Applications Close (Approx.)</span><span class="de-val">3 – 4 weeks after opening</span></div>
+      </div>
+      <a href="https://www.joinpaknavy.gov.pk" target="_blank" class="card-link">Apply at joinpaknavy.gov.pk <i class="fa fa-arrow-right"></i></a>
+    </div>
+
+    <div class="course-card reveal">
+      <div class="card-tag">🎓 Graduate Commission</div>
+      <div class="card-title">Graduate Course &amp; Lady Cadet Course (LC)</div>
+      <div class="card-rows">
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-rotate"></i></div>
+          <div><span class="row-label">How Many Times Per Year</span><span class="row-val">1 – 2 times per year</span></div>
+        </div>
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-calendar-days"></i></div>
+          <div><span class="row-label">Open Period</span><span class="row-val">April – May &nbsp;&amp;&nbsp; October – November</span></div>
+        </div>
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-users"></i></div>
+          <div><span class="row-label">Eligibility</span><span class="row-val">16 years education / Graduation (BA / BSc)</span></div>
+        </div>
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-map-pin"></i></div>
+          <div><span class="row-label">Training Base</span><span class="row-val">PMA Kakul, Abbottabad</span></div>
+        </div>
+      </div>
+      <div class="deadline-start">
+        <i class="fa fa-calendar-plus ds-icon"></i>
+        <div><span class="ds-label">Applications Start</span><span class="ds-val">April and October</span></div>
+      </div>
+      <div class="deadline-end">
+        <i class="fa fa-calendar-xmark de-icon"></i>
+        <div><span class="de-label">Applications Close (Approx.)</span><span class="de-val">4 – 6 weeks after announcement</span></div>
+      </div>
+      <a href="https://www.joinpakarmy.gov.pk" target="_blank" class="card-link">Apply at joinpakarmy.gov.pk <i class="fa fa-arrow-right"></i></a>
+    </div>
+
+    <div class="course-card reveal">
+      <div class="card-tag">💻 Engineering / Tech Branch</div>
+      <div class="card-title">Army / PAF Engineering, Signals &amp; EME</div>
+      <div class="card-rows">
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-rotate"></i></div>
+          <div><span class="row-label">How Many Times Per Year</span><span class="row-val">1 – 2 times per year</span></div>
+        </div>
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-calendar-days"></i></div>
+          <div><span class="row-label">Open Period</span><span class="row-val">March – May (varies by corps/branch)</span></div>
+        </div>
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-users"></i></div>
+          <div><span class="row-label">BE / BSc Engineering from HEC recognized university</span></div>
+        </div>
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-map-pin"></i></div>
+          <div><span class="row-label">Test Centers</span><span class="row-val">Gujrat, Kohat, Quetta</span></div>
+        </div>
+      </div>
+      <div class="deadline-start">
+        <i class="fa fa-calendar-plus ds-icon"></i>
+        <div><span class="ds-label">Applications Start</span><span class="ds-val">March (varies by corps)</span></div>
+      </div>
+      <div class="deadline-end">
+        <i class="fa fa-calendar-xmark de-icon"></i>
+        <div><span class="de-label">Applications Close (Approx.)</span><span class="de-val">3 – 5 weeks after opening</span></div>
+      </div>
+      <a href="https://www.joinpakarmy.gov.pk" target="_blank" class="card-link">Apply at joinpakarmy.gov.pk <i class="fa fa-arrow-right"></i></a>
+    </div>
+
+    <div class="course-card reveal">
+      <div class="card-tag">⚕️ Medical / Nursing</div>
+      <div class="card-title">Army Medical Corps (AMC) &amp; Nursing Service</div>
+      <div class="card-rows">
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-rotate"></i></div>
+          <div><span class="row-label">How Many Times Per Year</span><span class="row-val">1 time per year</span></div>
+        </div>
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-calendar-days"></i></div>
+          <div><span class="row-label">Open Period</span><span class="row-val">June – July (after MBBS/BDS annual results)</span></div>
+        </div>
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-users"></i></div>
+          <div><span class="row-label">Eligibility</span><span class="row-val">MBBS / BDS from PMDC recognized institute</span></div>
+        </div>
+        <div class="card-row">
+          <div class="row-icon"><i class="fa fa-map-pin"></i></div>
+          <div><span class="row-label">Training Base</span><span class="row-val">Army Medical College, Rawalpindi</span></div>
+        </div>
+      </div>
+      <div class="deadline-start">
+        <i class="fa fa-calendar-plus ds-icon"></i>
+        <div><span class="ds-label">Applications Start</span><span class="ds-val">June (after annual MBBS results)</span></div>
+      </div>
+      <div class="deadline-end">
+        <i class="fa fa-calendar-xmark de-icon"></i>
+        <div><span class="de-label">Applications Close (Approx.)</span><span class="de-val">4 – 6 weeks after opening</span></div>
+      </div>
+      <a href="https://www.joinpakarmy.gov.pk" target="_blank" class="card-link">Apply at joinpakarmy.gov.pk <i class="fa fa-arrow-right"></i></a>
+    </div>
+
+  </div>
+</div>
+
+<div class="full-divider"></div>
+
+<div class="open-bg" id="open">
+  <div class="section-wrap">
+    <div class="section-tag">Live Registrations</div>
+    <h2 class="section-h">Currently <span class="g">Open</span> Courses</h2>
+    <p class="section-p">These courses are currently open or opening very soon. Check the application start date and last date to apply — seats fill up fast.</p>
+
+    <div class="opp-grid">
+
+      <div class="opp-card is-open   reveal">
+        <div class="status-pill pill-open"><span class="dot"></span> Open Now</div>
+        <div class="opp-title">PMA 158th Long Course — Pakistan Army</div>
+        <div class="opp-meta">
+          <div class="opp-meta-item"><i class="fa fa-map-pin"></i> ISSB Gujrat / Kohat</div>
+          <div class="opp-meta-item"><i class="fa fa-graduation-cap"></i> FSc Required</div>
+        </div>
+        <div class="opp-dates">
+          <div class="date-box db-start"><span class="db-label">Applications Start</span><span class="db-date">April 6, 2026</span></div>
+          <div class="date-box db-end"><span class="db-label">Last Date to Apply</span><span class="db-date">June 14, 2026</span></div>
+        </div>
+        <a href="https://www.joinpakarmy.gov.pk" target="_blank" class="opp-link">Apply Now <i class="fa fa-arrow-right"></i></a>
+      </div>
+
+      <div class="opp-card is-open   reveal">
+        <div class="status-pill pill-open"><span class="dot"></span> Open Now</div>
+        <div class="opp-title">PAF Initial Flying &amp; Engineering Course 2026</div>
+        <div class="opp-meta">
+          <div class="opp-meta-item"><i class="fa fa-map-pin"></i> PAF Academy Risalpur</div>
+          <div class="opp-meta-item"><i class="fa fa-graduation-cap"></i> FSc Pre-Eng</div>
+        </div>
+        <div class="opp-dates">
+          <div class="date-box db-start"><span class="db-label">Applications Start</span><span class="db-date">May 3, 2026</span></div>
+          <div class="date-box db-end"><span class="db-label">Last Date to Apply</span><span class="db-date">June 28, 2026</span></div>
+        </div>
+        <a href="https://www.joinpaf.gov.pk" target="_blank" class="opp-link">Apply Now <i class="fa fa-arrow-right"></i></a>
+      </div>
+
+      <div class="opp-card is-soon reveal">
+        <div class="status-pill pill-soon"><span class="dot"></span> Opening Soon</div>
+        <div class="opp-title">Army Medical Corps (AMC) Commission 2026</div>
+        <div class="opp-meta">
+          <div class="opp-meta-item"><i class="fa fa-map-pin"></i> Army Medical College, RWP</div>
+          <div class="opp-meta-item"><i class="fa fa-graduation-cap"></i> MBBS / BDS</div>
+        </div>
+        <div class="opp-dates">
+          <div class="date-box db-start"><span class="db-label">Expected Applications Start</span><span class="db-date">June 2026</span></div>
+          <div class="date-box db-end"><span class="db-label">Expected Last Date</span><span class="db-date">July – August 2026</span></div>
+        </div>
+        <a href="https://www.joinpakarmy.gov.pk" target="_blank" class="opp-link">Check Official Site <i class="fa fa-arrow-right"></i></a>
+      </div>
+
+      <div class="opp-card is-soon reveal">
+        <div class="status-pill pill-soon"><span class="dot"></span> Opening Soon</div>
+        <div class="opp-title">Pakistan Navy Cadet Course 2026-B</div>
+        <div class="opp-meta">
+          <div class="opp-meta-item"><i class="fa fa-map-pin"></i> PNS Rahbar, Karachi</div>
+          <div class="opp-meta-item"><i class="fa fa-graduation-cap"></i> FSc Required</div>
+        </div>
+        <div class="opp-dates">
+          <div class="date-box db-start"><span class="db-label">Expected Applications Start</span><span class="db-date">August 2026</span></div>
+          <div class="date-box db-end"><span class="db-label">Expected Last Date</span><span class="db-date">September 2026</span></div>
+        </div>
+        <a href="https://www.joinpaknavy.gov.pk" target="_blank" class="opp-link">Check Official Site <i class="fa fa-arrow-right"></i></a>
+      </div>
+
+      <div class="opp-card is-soon reveal">
+        <div class="status-pill pill-soon"><span class="dot"></span> Opening Soon</div>
+        <div class="opp-title">Graduate Course — Tech Branch (Army)</div>
+        <div class="opp-meta">
+          <div class="opp-meta-item"><i class="fa fa-map-pin"></i> ISSB Gujrat</div>
+          <div class="opp-meta-item"><i class="fa fa-graduation-cap"></i> BE / BSc Engineering</div>
+        </div>
+        <div class="opp-dates">
+          <div class="date-box db-start"><span class="db-label">Expected Applications Start</span><span class="db-date">October 2026</span></div>
+          <div class="date-box db-end"><span class="db-label">Expected Last Date</span><span class="db-date">November 2026</span></div>
+        </div>
+        <a href="https://www.joinpakarmy.gov.pk" target="_blank" class="opp-link">Check Official Site <i class="fa fa-arrow-right"></i></a>
+      </div>
+
+      <div class="opp-card is-closed reveal">
+        <div class="status-pill pill-closed"><span class="dot"></span> Closed</div>
+        <div class="opp-title">Lady Cadet Course — 24th LC (Army)</div>
+        <div class="opp-meta">
+          <div class="opp-meta-item"><i class="fa fa-map-pin"></i> PMA Kakul, Abbottabad</div>
+          <div class="opp-meta-item"><i class="fa fa-graduation-cap"></i> Graduation Required</div>
+        </div>
+        <div class="opp-dates">
+          <div class="date-box db-start"><span class="db-label">Applications Opened</span><span class="db-date">January 26, 2026</span></div>
+          <div class="date-box db-end"><span class="db-label">Closed On</span><span class="db-date">February 22, 2026</span></div>
+        </div>
+        <a href="https://www.joinpakarmy.gov.pk" target="_blank" class="opp-link grey">View Details <i class="fa fa-arrow-right"></i></a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="full-divider"></div>
+
+<div class="prep-section" id="prep">
+  <div class="section-wrap">
+    <div class="section-tag">Elite Training Program</div>
+    <h2 class="section-h" style="color: rgb(1, 167, 1)">Prep With Us <span style="color: goldenrod;">(Premium Course)</span></h2>
+    <p class="section-p">Don't leave your selection to chance. Join our most comprehensive premium preparation program led by expert mentors to clear your initial and ISSB tests.</p>
+    
+    <div class="prep-grid">
+      <div class="prep-info-side">
+        <div class="prep-feature">
+          <div class="prep-feature-icon"><i class="fa fa-brain"></i></div>
+          <div>
+            <h3 class="prep-feature-title">Complete Intelligence Screening</h3>
+            <p class="prep-feature-desc">Master verbal and non-verbal reasoning modules with shortcut tricks and timed mock practice simulators.</p>
+          </div>
+        </div>
+        
+        <div class="prep-feature">
+          <div class="prep-feature-icon"><i class="fa fa-comments"></i></div>
+          <div>
+            <h3 class="prep-feature-title">Psychological Test Dossier</h3>
+            <p class="prep-feature-desc">Deep-dive structural coaching for WAT (Word Association Test), TAT (Thematic Apperception Test), and SCT.</p>
+          </div>
+        </div>
+        
+        <div class="prep-feature">
+          <div class="prep-feature-icon"><i class="fa fa-person-running"></i></div>
+          <div>
+            <h3 class="prep-feature-title">GTO &amp; Interview Simulation</h3>
+            <p class="prep-feature-desc">Video tutorials for structural outdoor tracking, group planning layouts, and personalized 1-on-1 mock evaluation interviews.</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="prep-card-side">
+        <h3 class="brand-name" style="font-size: 26px; margin-bottom: 10px;">ISSB Success Pack</h3>
+        <p style="font-size: 13px; color: var(--muted);">Full Access Lifetime Membership</p>
+        
+        <div class="prep-price-tag">
+          <span class="prep-price-old">PKR 12,000</span>
+          <span class="prep-price-new">PKR 4,999<span style="color: var(--gold-light);"> / Total</span></span>
+        </div>
+        
+        <ul class="prep-points">
+          <li><i class="fa fa-circle-check"></i> 150+ Interactive Video Lectures</li>
+          <li><i class="fa fa-circle-check"></i> 5 Full-Length Simulated Mock Tests</li>
+          <li><i class="fa fa-circle-check"></i> Premium WhatsApp Support Group Access</li>
+          <li><i class="fa fa-circle-check"></i> 2026 Solved ISSB Academic Files</li>
+        </ul>
+        
+        <a href="/premiumcourse " class="prep-btn">Enroll In Course <i class="fa fa-unlock-keyhole"></i></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="full-divider"></div>
+
+<div class="section-wrap" id="upcoming">
+  <div class="section-tag">Do Not Miss</div>
+  <h2 class="section-h">Most <span class="g">Awaited</span> Course</h2>
+  <p class="section-p">The next PMA Long Course is expected to open in September 2026. Start your preparation now so you are fully ready when applications open.</p>
+
+  <div class="upcoming-banner reveal">
+    <div>
+      <div class="ub-badge">🔔 Coming Next</div>
+      <div class="ub-title">PMA 159th Long Course<br>(Expected September 2026)</div>
+      <p class="ub-desc">Pakistan Military Academy Long Course is the most prestigious commission in the Pakistan Army. Applications open online at joinpakarmy.gov.pk. You must first pass the Initial Test (IT) before getting an ISSB call letter. Start preparing your documents and fitness now.</p>
+      <a href="https://www.joinpakarmy.gov.pk" target="_blank" class="ub-link">Visit Official Site <i class="fa fa-bell"></i></a>
+    </div>
+    <div class="countdown-wrap">
+      <div class="cd-label">Estimated Opening In</div>
+      <div class="cd-boxes">
+        <div class="cd-box"><span class="cd-num" id="cntD">--</span><span class="cd-unit">Days</span></div>
+        <div class="cd-box"><span class="cd-num" id="cntH">--</span><span class="cd-unit">Hours</span></div>
+        <div class="cd-box"><span class="cd-num" id="cntM">--</span><span class="cd-unit">Mins</span></div>
+        <div class="cd-box"><span class="cd-num" id="cntS">--</span><span class="cd-unit">Secs</span></div>
+      </div>
+      <p style="font-size:11px;color:rgba(240,237,232,.3);margin-top:14px;max-width:200px;">Countdown to September 15, 2026 (estimated)</p>
+    </div>
+  </div>
+</div>
+
+<div class="full-divider"></div>
+
+<div class="section-wrap" id="faq">
+  <div class="section-tag">Common Questions</div>
+  <h2 class="section-h">Frequently Asked <span class="g">Questions</span></h2>
+  <p class="section-p">Everything you need to know about ISSB, the selection process, eligibility, and how to apply.</p>
+
+  <div class="faq-list">
+
+    <div class="faq-item">
+      <button class="faq-q">
+        What is ISSB and what is it used for?
+        <span class="faq-ico"><i class="fa fa-plus"></i></span>
+      </button>
+      <div class="faq-a"><div class="faq-a-inner">
+        ISSB means Inter Services Selection Board. The Army, Navy, and Air Force use it to select officers. The test has physical tasks, mind tests, and interviews. Test centers are in Gujrat, Kohat, and Quetta.
+      </div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q">
+        How many times does ISSB open in one year?
+        <span class="faq-ico"><i class="fa fa-plus"></i></span>
+      </button>
+      <div class="faq-a"><div class="faq-a-inner">
+        Army PMA Long Course opens 2 times a year. PAF and Navy courses open 2 or 3 times a year. Medical courses open 1 time a year.
+      </div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q">
+        When do applications usually start and how long is the window?
+        <span class="faq-ico"><i class="fa fa-plus"></i></span>
+      </button>
+      <div class="faq-a"><div class="faq-a-inner">
+        Usually in March, April, August, or September. You have 3 to 6 weeks to apply. Apply early because seats fill fast. Always check the official website for exact dates.
+      </div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q">
+        How do I apply online and is there any registration fee?
+        <span class="faq-ico"><i class="fa fa-plus"></i></span>
+      </button>
+      <div class="faq-a"><div class="faq-a-inner">
+        It is totally free. Apply online at the official websites of Army, Navy, or PAF. After applying, you will give an Initial Test. If you pass, you will go to ISSB. Do not use fake websites.
+      </div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q">
+        Can I apply again if I fail ISSB?
+        <span class="faq-ico"><i class="fa fa-plus"></i></span>
+      </button>
+      <div class="faq-a"><div class="faq-a-inner">
+        Yes, you can apply again if you fail. You have up to 3 chances. But your age must be under the limit. Prepare well for your next try.
+      </div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q">
+        How many days does the ISSB test take and what happens each day?
+        <span class="faq-ico"><i class="fa fa-plus"></i></span>
+      </button>
+      <div class="faq-a"><div class="faq-a-inner">
+        It takes 4 days. Day 1 has mind and intelligence tests. Day 2 and 3 have group tasks and physical tests outdoors. Day 4 is the final interview. You get the result on Day 4 or 5.
+      </div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q">
+        What is the difference between PMA Long Course and Short Service Commission?
+        <span class="faq-ico"><i class="fa fa-plus"></i></span>
+      </button>
+      <div class="faq-a"><div class="faq-a-inner">
+        PMA Long Course gives you a permanent job in the Army until you retire. Short Service Commission (SSC) is a job for 6 to 8 years, mostly for doctors and engineers.
+      </div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q">
+        What documents do I need to apply for ISSB courses?
+        <span class="faq-ico"><i class="fa fa-plus"></i></span>
+      </button>
+      <div class="faq-a"><div class="faq-a-inner">
+        You need your CNIC or B-Form, domicile, school results (Matric, FSc), character certificate, and fresh photos. Check the official website for the full list.
+      </div></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="full-divider"></div>
+
+<div class="section-wrap question-section" id="ask-questions">
+  <div class="section-tag" style="justify-content:center">Got Queries?</div>
+  <h2 class="section-h">Any Other <span class="g">Questions?</span></h2>
+  <p class="section-p" style="margin: 0 auto;">If you have any specific queries that are not covered in our FAQs, feel free to ask us directly. We are here to help you prepare.</p>
+  
+  <div class="question-form">
+    <textarea class="question-input" maxlength="200" placeholder="Type your question here...(Max character 200)"></textarea>
+    <button class="question-submit">Submit Question <i class="fa fa-paper-plane"></i></button>
+  </div>
+  
+<div class="social-section">
+  <div class="section-tag" style="justify-content:center">Connect With Us</div>
+  <div class="social-h">Follow for Updates</div>
+  <div class="social-sub">Get notified instantly when new courses open, deadlines are announced, or results are declared</div>
+
+  <div class="social-row">
+    <a href="https://www.facebook.com/ispr.official" target="_blank" class="soc-link">
+      <div class="soc-ring"></div>
+      <div class="soc-icon soc-fb"><i class="fab fa-facebook-f"></i></div>
+      <span class="soc-label">Facebook</span>
+    </a>
+    <a href="https://www.instagram.com/ispr_official" target="_blank" class="soc-link">
+      <div class="soc-ring"></div>
+      <div class="soc-icon soc-ig"><i class="fab fa-instagram"></i></div>
+      <span class="soc-label">Instagram</span>
+    </a>
+    <a href="https://www.linkedin.com/company/pakistan-army" target="_blank" class="soc-link">
+      <div class="soc-ring"></div>
+      <div class="soc-icon soc-li"><i class="fab fa-linkedin-in"></i></div>
+      <span class="soc-label">LinkedIn</span>
+    </a>
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 <span class="g">ISSB Pakistan Info</span> — Unofficial Information Portal &nbsp;|&nbsp; 🇵🇰 Pakistan Zindabad</p>
+  <p style="margin-top:10px;">
+    Always verify from official sources:
+    <a href="https://www.issb.gov.pk"        target="_blank" style="color:#22a022;text-decoration:none"> issb.gov.pk</a> &nbsp;|&nbsp;
+    <a href="https://www.joinpakarmy.gov.pk" target="_blank" style="color:#22a022;text-decoration:none"> joinpakarmy.gov.pk</a> &nbsp;|&nbsp;
+    <a href="https://www.joinpaf.gov.pk"     target="_blank" style="color:#22a022;text-decoration:none"> joinpaf.gov.pk</a> &nbsp;|&nbsp;
+    <a href="https://www.joinpaknavy.gov.pk" target="_blank" style="color:#22a022;text-decoration:none"> joinpaknavy.gov.pk</a>
+  </p>
+</footer>
+
+
+
+<script>
+    const targetDate = new Date("September 15, 2026 00:00:00").getTime();
+
+    const countdownTimer = setInterval(function() {
+    const now = new Date().getTime();
+    const difference = targetDate - now;
+
+  
+    const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+ 
+  
+    if (difference > 0) {
+      document.getElementById("cntD").innerHTML = days;
+      document.getElementById("cntH").innerHTML = hours < 10 ? "0" + hours : hours;
+      document.getElementById("cntM").innerHTML = minutes < 10 ? "0" + minutes : minutes;
+      document.getElementById("cntS").innerHTML = seconds < 10 ? "0" + seconds : seconds;
+    } else {
+      // Agar date guzar jaye ya aajaye to timer ko rok dein aur "00" ya "Live" show kar dein
+      clearInterval(countdownTimer);
+      document.getElementById("cntD").innerHTML = "00";
+      document.getElementById("cntH").innerHTML = "00";
+      document.getElementById("cntM").innerHTML = "00";
+      document.getElementById("cntS").innerHTML = "00";
+    }
+  }, 1000); 
+
+</script>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="flex flex-col md:flex-row md:items-start justify-between mb-8 gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-white border-l-4 border-green-600 pl-4">Physical Assessment</h1>
+            <p class="mt-3 text-sm text-gray-300 max-w-2xl">Use this form to record the candidate’s physical preparedness for the ISSB tests. The complete record includes pace, stamina, strength, and recommended training targets.</p>
+        </div>
+        <nav class="flex flex-wrap gap-2">
+            <a href="/analyzer" class="px-4 py-2 bg-[#0f2d12] text-green-200 hover:bg-[#173f1f] rounded-lg text-sm font-medium transition-colors">Summary</a>
+            <a href="/analyzer/physical" class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium shadow-lg">Physical</a>
+            <a href="/analyzer/medical" class="px-4 py-2 bg-[#0f2d12] text-green-200 hover:bg-[#173f1f] rounded-lg text-sm font-medium transition-colors">Medical</a>
+            <a href="/analyzer/academic" class="px-4 py-2 bg-[#0f2d12] text-green-200 hover:bg-[#173f1f] rounded-lg text-sm font-medium transition-colors">Academic</a>
+        </nav>
+    </div>
+
+    <div class="mb-8 focus-panel rounded-3xl px-8 py-6">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-white">Main Physical Focus</h2>
+                <p class="mt-3 text-sm text-gray-300 max-w-2xl">Prioritize the candidate’s endurance, core strength, and upper-body power. This page captures the core physical metrics that matter most for ISSB readiness.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <span class="focus-pill rounded-full px-3 py-1 text-xs font-semibold uppercase">Endurance</span>
+                <span class="focus-pill rounded-full px-3 py-1 text-xs font-semibold uppercase">Strength</span>
+                <span class="focus-pill rounded-full px-3 py-1 text-xs font-semibold uppercase">Consistency</span>
+                <span class="focus-pill rounded-full px-3 py-1 text-xs font-semibold uppercase">Progress</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-[1.4fr_0.9fr]">
+        <div class="army-card rounded-3xl p-8 shadow-2xl">
+            <form action="/analyzer/physical" method="POST" class="space-y-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-400 mb-2">1.6KM Running Time (Minutes)</label>
+                        <input type="number" step="0.1" name="running_time" value="{{ data.running_time or '' }}" 
+                               class="w-full bg-black border border-gray-800 rounded-lg px-4 py-3 text-white focus:border-green-500 outline-none" 
+                               placeholder="e.g. 8.5" required>
+                        <p class="text-xs text-gray-500 mt-1">Standard: Under 8.5 mins is a strong performance for ISSB candidates.</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-400 mb-2">Push-ups (2 Mins)</label>
+                        <input type="number" name="pushups" value="{{ data.pushups or '' }}" 
+                               class="w-full bg-black border border-gray-800 rounded-lg px-4 py-3 text-white focus:border-green-500 outline-none" 
+                               placeholder="e.g. 15" required>
+                        <p class="text-xs text-gray-500 mt-1">Standard: 15 reps or more is a positive sign of upper-body strength.</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-400 mb-2">Sit-ups (2 Mins)</label>
+                        <input type="number" name="situps" value="{{ data.situps or '' }}" 
+                               class="w-full bg-black border border-gray-800 rounded-lg px-4 py-3 text-white focus:border-green-500 outline-none" 
+                               placeholder="e.g. 20" required>
+                        <p class="text-xs text-gray-500 mt-1">Standard: 20 reps or higher helps measure core endurance.</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-400 mb-2">Chin-ups</label>
+                        <input type="number" name="chinups" value="{{ data.chinups or '' }}" 
+                               class="w-full bg-black border border-gray-800 rounded-lg px-4 py-3 text-white focus:border-green-500 outline-none" 
+                               placeholder="e.g. 3" required>
+                        <p class="text-xs text-gray-500 mt-1">Standard: At least 3 reps demonstrates good upper body strength and grip stability.</p>
+                    </div>
+                </div>
+
+                <div class="pt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <a href="/analyzer" class="text-gray-400 hover:text-white transition-colors">Cancel</a>
+                    <button type="submit" class="bg-green-600 hover:bg-green-500 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition-transform active:scale-95">
+                        Save Physical Stats
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="army-card-glow rounded-3xl p-8 shadow-2xl">
+            <h2 class="text-2xl font-bold text-white mb-4">Physical Readiness Guidance</h2>
+            <div class="main-highlight rounded-3xl mb-4 text-sm">
+                <p class="font-semibold text-white">Main Work</p>
+                <ul class="mt-3 space-y-2 text-gray-300">
+                    <li>1. Keep 1.6KM running below 8.5 minutes for strong endurance.</li>
+                    <li>2. Reach at least 15 push-ups, 20 sit-ups, and 3 chin-ups.</li>
+                    <li>3. Update your record every session so progress is visible.</li>
+                </ul>
+            </div>
+            {% if data and data.weak_areas and data.weak_areas|length > 0 %}
+            <div class="mb-4">
+                <h4 class="text-sm font-semibold text-white mb-2">Weak Areas</h4>
+                <div class="flex flex-wrap gap-2">
+                    {% for w in data.weak_areas %}
+                    <span class="px-3 py-1 text-xs bg-red-800 text-red-200 rounded-full">{{ w }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            <p class="text-gray-400 leading-7">Physical assessment is one of the most important sections in ISSB preparation. A complete record must capture endurance, muscular strength, joint stability, and overall stamina.</p>
+            <p class="text-gray-400 leading-7 mt-4">Candidates should train consistently and update their physical profile as they improve. Record each metric accurately so you can compare progress across practice sessions and selection boards.</p>
+            <div class="mt-8 space-y-4 text-sm text-gray-300">
+                <div class="rounded-2xl bg-white/5 p-4">
+                    <span class="font-semibold text-white">Endurance</span>
+                    <p class="mt-2 text-gray-400">Running time reflects cardiovascular fitness. Aim to reduce the 1.6KM time gradually while maintaining proper form.</p>
+                </div>
+                <div class="rounded-2xl bg-white/5 p-4">
+                    <span class="font-semibold text-white">Strength</span>
+                    <p class="mt-2 text-gray-400">Push-ups, sit-ups, and chin-ups measure functional strength. Balanced strength across these exercises supports better performance in the full battery of ISSB physical drills.</p>
+                </div>
+                <div class="rounded-2xl bg-white/5 p-4">
+                    <span class="font-semibold text-white">Record Keeping</span>
+                    <p class="mt-2 text-gray-400">Maintaining a complete record ensures that physical improvement is tracked over time and that each training plan is data-driven.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

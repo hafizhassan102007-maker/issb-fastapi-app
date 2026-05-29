@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Medical Stats{% endblock %}
+{% block content %}
+<div class="container mx-auto px-4 py-10">
+  <div class="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <div>
+      <h1 class="text-4xl font-bold text-white">Your Medical Summary</h1>
+      <p class="mt-3 text-gray-300 max-w-3xl">This page explains your medical readiness and what each measurement means for your ISSB fitness.</p>
+    </div>
+    <a href="/stats" class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-semibold">Back to Overview</a>
+  </div>
+
+  <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+    <div class="rounded-3xl border border-green-800/30 bg-[#081d13] p-6">
+      <h2 class="text-sm font-semibold uppercase tracking-[0.3em] text-green-300">BMI</h2>
+      <p class="mt-4 text-4xl font-bold text-white">{{ stats.bmi }}</p>
+      <p class="mt-2 text-sm text-gray-400">Body Mass Index indicates your weight health.</p>
+    </div>
+    <div class="rounded-3xl border border-green-800/30 bg-[#081d13] p-6">
+      <h2 class="text-sm font-semibold uppercase tracking-[0.3em] text-green-300">BMI Status</h2>
+      <p class="mt-4 text-4xl font-bold text-white">{{ stats.bmi_status }}</p>
+      <p class="mt-2 text-sm text-gray-400">Shows if weight is under, normal, or overweight.</p>
+    </div>
+    <div class="rounded-3xl border border-green-800/30 bg-[#081d13] p-6">
+      <h2 class="text-sm font-semibold uppercase tracking-[0.3em] text-green-300">Medical Status</h2>
+      <p class="mt-4 text-4xl font-bold text-white">{{ stats.medical_status }}</p>
+      <p class="mt-2 text-sm text-gray-400">Indicates whether you are cleared or need review.</p>
+    </div>
+    <div class="rounded-3xl border border-green-800/30 bg-[#081d13] p-6">
+      <h2 class="text-sm font-semibold uppercase tracking-[0.3em] text-green-300">Conditions</h2>
+      <p class="mt-4 text-4xl font-bold text-white">{{ stats.conditions['Color Blind'] | int }} / {{ stats.conditions['Flat Feet'] | int }} / {{ stats.conditions['Knee Knocking'] | int }}</p>
+      <p class="mt-2 text-sm text-gray-400">Color Blind / Flat Feet / Knee Knocking presence.</p>
+    </div>
+  </div>
+
+  <div class="mt-10 grid gap-6 xl:grid-cols-2">
+    <div class="rounded-3xl border border-green-800/30 bg-[#081d13] p-6 shadow-xl">
+      <h2 class="text-lg font-semibold text-white">Medical Status</h2>
+      <p class="mt-2 text-sm text-gray-400">Your current category shows whether you are fit or flagged for review.</p>
+      <div class="mt-6"><canvas id="medicalStatusChart"></canvas></div>
+      <p class="mt-4 text-sm text-gray-300">This chart highlights the single medical outcome that applies to you.</p>
+    </div>
+
+    <div class="rounded-3xl border border-green-800/30 bg-[#081d13] p-6 shadow-xl">
+      <h2 class="text-lg font-semibold text-white">BMI Range</h2>
+      <p class="mt-2 text-sm text-gray-400">Your BMI compared with the healthy range.</p>
+      <div class="mt-6"><canvas id="bmiChart"></canvas></div>
+      <p class="mt-4 text-sm text-gray-300">BMI between {{ stats.targets.bmi_low }} and {{ stats.targets.bmi_high }} is considered ideal.</p>
+    </div>
+  </div>
+
+  <div class="mt-10 rounded-3xl border border-green-800/30 bg-[#081d13] p-6 shadow-xl">
+    <h2 class="text-lg font-semibold text-white">Medical Conditions</h2>
+    <p class="mt-2 text-sm text-gray-400">Detected medical conditions and how they affect clearance.</p>
+    <div class="mt-6"><canvas id="conditionChart"></canvas></div>
+    <p class="mt-4 text-sm text-gray-300">A condition marked yes means the issue should be reviewed before final fitness approval.</p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const stats = {{ stats | tojson | safe }};
+  const statusLabels = ['Fit', 'Color Vision Review', 'Orthopedic Review', 'Vision Review', 'Weight Review', 'Incomplete'];
+  const statusValues = statusLabels.map(label => stats.medical_status === label ? 1 : 0);
+
+  const medicalCtx = document.getElementById('medicalStatusChart');
+  if (medicalCtx) {
+    new Chart(medicalCtx, {
+      type: 'doughnut',
+      data: {
+        labels: statusLabels,
+        datasets: [{
+          data: statusValues,
+          backgroundColor: ['#22c55e','#f97316','#facc15','#38bdf8','#fb7185','#64748b'],
+        }],
+      },
+      options: { plugins: { legend: { labels: { color: '#d1fae5' } } } }
+    });
+  }
+
+  const bmiCtx = document.getElementById('bmiChart');
+  if (bmiCtx) {
+    new Chart(bmiCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Your BMI', 'Healthy Min', 'Healthy Max'],
+        datasets: [{
+          label: 'BMI Values',
+          data: [stats.bmi, stats.targets.bmi_low, stats.targets.bmi_high],
+          backgroundColor: ['#4ade80', '#38bdf8', '#facc15'],
+        }],
+      },
+      options: {
+        scales: {
+          y: { beginAtZero: true, ticks: { color: '#d1fae5' }, grid: { color: '#164e2e' } },
+          x: { ticks: { color: '#d1fae5' }, grid: { color: '#164e2e' } },
+        },
+      },
+    });
+  }
+
+  const conditionCtx = document.getElementById('conditionChart');
+  if (conditionCtx) {
+    new Chart(conditionCtx, {
+      type: 'polarArea',
+      data: {
+        labels: ['Color Blind', 'Flat Feet', 'Knee Knocking'],
+        datasets: [{
+          data: [stats.conditions['Color Blind'] ? 1 : 0, stats.conditions['Flat Feet'] ? 1 : 0, stats.conditions['Knee Knocking'] ? 1 : 0],
+          backgroundColor: ['#fb7185','#38bdf8','#fbbf24'],
+        }],
+      },
+      options: { plugins: { legend: { labels: { color: '#d1fae5' } } } }
+    });
+  }
+</script>
+{% endblock %}

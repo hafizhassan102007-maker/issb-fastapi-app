@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+{% block title %}Quiz{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/quiz.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen px-4 py-10">
+  <div class="quiz-container">
+    <div class="quiz-card p-6 md:p-10 shadow-2xl">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+        <div>
+          <h1 class="text-3xl md:text-4xl font-extrabold text-green-200">Quiz Runner</h1>
+          <p class="text-gray-300 mt-2">Enter your CNIC, select a test, answer all questions, then submit.</p>
+        </div>
+        <div class="quiz-pill text-sm text-gray-100">
+          <span class="h-2 w-2 rounded-full bg-[#9effac] inline-block"></span>
+          <span>Timer included</span>
+        </div>
+      </div>
+
+      {% if flash_message %}
+      <div class="mb-4 px-4 py-3 rounded-xl border text-sm font-bold {{ 'bg-green-900/30 border-green-500/40 text-green-200' if flash_type == 'success' else 'bg-red-900/30 border-red-500/40 text-red-300' }}">
+        {{ flash_message }}
+      </div>
+      {% endif %}
+
+      {% if mode == 'start' %}
+      <!-- START SCREEN -->
+      <section>
+        <form method="post" action="/quiz/start">
+          <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label class="block text-sm text-gray-300 mb-2" for="cnic">CNIC</label>
+              <input
+                id="cnic"
+                name="cnic"
+                type="text"
+                inputmode="numeric"
+                placeholder="Enter your CNIC"
+                class="w-full rounded-xl border border-gray-700 bg-black/40 text-white p-3"
+              />
+              <p class="text-xs text-gray-400 mt-2">No dashes required.</p>
+            </div>
+
+            <div>
+              <label class="block text-sm text-gray-300 mb-2" for="test_id">Select Test</label>
+              <select id="test_id" name="test_id" class="w-full rounded-xl border border-gray-700 bg-black/40 text-white p-3">
+                <option value="1">Test 1 (Verbal)</option>
+                <option value="2">Test 2 (Non-Verbal)</option>
+                <option value="3">Test 3 (Academic)</option>
+              </select>
+              <p class="text-xs text-gray-400 mt-2">Each test uses questions from its category.</p>
+            </div>
+          </div>
+
+          <div class="mt-8 flex items-center justify-end">
+            <button type="submit" class="px-8 py-3 bg-green-700 hover:bg-green-800 text-white font-bold rounded-xl transition shadow-lg shadow-green-950/40">
+              Start Quiz
+            </button>
+          </div>
+        </form>
+      </section>
+
+      {% elif mode == 'run' %}
+      <!-- RUN SCREEN -->
+      <section>
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
+          <div class="flex items-center gap-4">
+            <div class="quiz-pill bg-black/20">
+              <span class="text-gray-300">Category:</span>
+              <span class="text-green-200 font-bold">{{ quiz_category or '-' }}</span>
+            </div>
+            <div class="quiz-pill bg-black/20">
+              <span class="text-gray-300">Time:</span>
+              <span
+                id="quiz-timer"
+                class="text-red-200 font-mono font-bold"
+                data-started-at-ms="{{ started_at_epoch_ms }}"
+                data-duration-seconds="{{ duration_seconds }}"
+              >
+                {{ timer_mmss or '00:00' }}
+              </span>
+            </div>
+          </div>
+
+          <div class="text-sm text-gray-300">
+            <span>{{ current_index_plus_1 or 1 }} / {{ total_questions or 1 }}</span>
+            <span class="mx-2">|</span>
+            <span>Answered: {{ answered_count or 0 }}</span>
+          </div>
+        </div>
+
+        <form method="post" action="/quiz/answer" id="quiz-answer-form">
+          <input type="hidden" name="attempt_id" value="{{ attempt_id }}">
+          <input type="hidden" name="question_id" value="{{ question.id }}">
+
+          <div class="border border-gray-800 rounded-2xl p-5 bg-black/20">
+            {% if question.image_path %}
+            <div class="mb-4">
+              <img src="{{ question.image_path }}" class="max-h-64 w-auto mx-auto rounded-xl border border-gray-700" alt="Question image" />
+            </div>
+            {% endif %}
+
+            <p class="text-xl font-bold text-white mb-5">{{ question.question }}</p>
+
+            <div class="grid grid-cols-1 gap-3">
+              {% for opt in ['A','B','C','D'] %}
+              {% set val = question['option_' ~ opt|lower] %}
+              <label class="quiz-option-label">
+                <input
+                  type="radio"
+                  name="option_key"
+                  value="{{ opt }}"
+                  class="mr-2"
+                  {% if question.selected_option == opt %}checked{% endif %}
+                />
+                <span class="font-bold text-green-200 mr-3">{{ opt }}</span>
+                <span class="text-white">{{ val }}</span>
+              </label>
+              {% endfor %}
+            </div>
+
+            <div class="mt-6">
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex gap-3">
+                  <button
+                    formaction="/quiz/navigate"
+                    type="submit"
+                    name="direction"
+                    value="prev"
+                    class="px-5 py-2 rounded-xl border border-gray-700 bg-black/30 text-gray-200 hover:bg-black/50 font-bold transition"
+                  >
+                    Prev
+                  </button>
+
+                  <button
+                    formaction="/quiz/navigate"
+                    type="submit"
+                    name="direction"
+                    value="next"
+                    class="px-5 py-2 rounded-xl border border-gray-700 bg-black/30 text-gray-200 hover:bg-black/50 font-bold transition"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <!-- Submit (server computes score using stored answers) -->
+        <form method="post" action="/quiz/submit" id="quiz-submit-form">
+          <input type="hidden" name="attempt_id" value="{{ attempt_id }}">
+          <input type="hidden" name="is_timeout" value="false">
+
+          <div class="mt-4 flex justify-end">
+            <button type="submit" class="px-6 py-2 rounded-xl bg-green-700 hover:bg-green-800 text-white font-bold transition shadow-lg shadow-green-950/40">
+              Submit
+            </button>
+          </div>
+        </form>
+
+        <div class="mt-4 text-xs text-gray-400">
+          Timer ends the quiz automatically.
+        </div>
+
+        <script>
+          (function () {
+            const timerEl = document.getElementById('quiz-timer');
+            if (!timerEl) return;
+
+            const startedAtMs = Number(timerEl.dataset.startedAtMs || 0);
+            const durationSeconds = Number(timerEl.dataset.durationSeconds || 0);
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function tick() {
+              const now = Date.now();
+              const elapsedSeconds = durationSeconds > 0 && startedAtMs > 0
+                ? Math.floor((now - startedAtMs) / 1000)
+                : 0;
+
+              const remaining = Math.max(0, durationSeconds - elapsedSeconds);
+              const mm = Math.floor(remaining / 60);
+              const ss = remaining % 60;
+              timerEl.textContent = pad(mm) + ':' + pad(ss);
+            }
+
+            tick();
+            setInterval(tick, 1000);
+          })();
+        </script>
+      </section>
+
+      {% elif mode == 'result' %}
+      <!-- RESULT SCREEN -->
+      <section>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-2xl font-extrabold text-green-200">Quiz Result</h2>
+          <div class="text-sm text-gray-300">Finished</div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-5 rounded-2xl border border-gray-800 bg-black/20">
+            <div class="text-gray-400 text-sm">Score</div>
+            <div class="text-3xl font-extrabold text-white mt-2">{{ score }} / {{ total }}</div>
+          </div>
+          <div class="p-5 rounded-2xl border border-gray-800 bg-black/20">
+            <div class="text-gray-400 text-sm">Status</div>
+            <div class="text-xl font-bold {{ 'text-green-200' if is_passed else 'text-red-300' }} mt-2">
+              {{ 'PASSED ✅' if is_passed else 'FAILED ❌' }}
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl border border-gray-800 bg-black/20">
+            <div class="text-gray-400 text-sm">Elapsed</div>
+            <div class="text-xl font-bold text-white mt-2">
+              {% if elapsed_seconds %}{{ elapsed_seconds }}s{% else %}-{% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6">
+          <div class="mt-2 text-sm text-gray-300">
+            {{ message }}
+          </div>
+        </div>
+
+        <div class="mt-8 flex justify-end gap-3">
+          <a href="/quiz" class="px-6 py-3 rounded-xl border border-gray-700 bg-black/30 text-gray-200 hover:bg-black/50 font-bold transition text-center">Start Again</a>
+        </div>
+      </section>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

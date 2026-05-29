@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>About Us / Our Team</title>
+  <style>
+    :root{
+      --bg0: #03120a; /* deep army green / near-black */
+      --bg1: #0b2a18; /* dark forest gradient */
+      --card-bg1: #f7f4e9; /* light khaki card */
+      --card-bg2: #efe7cf;
+      --card-text: #0b1a10; /* dark text inside cards */
+      --text: #e8f3ea; /* light headings and page text */
+      --muted: rgba(232,243,234,.78);
+      --accent: #9a8b4a; /* khaki/gold accent */
+      --accent2: #6b8e23; /* olive accent */
+      --accent3: #2f4f2f; /* deep green */
+      --shadow: 0 18px 60px rgba(2,6,3,.6);
+      --radius: 14px;
+    }
+
+    *{ box-sizing: border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Noto Sans", sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x:hidden;
+      background:
+        radial-gradient(1000px 700px at 10% 5%, rgba(107,142,35,.12), transparent 55%),
+        radial-gradient(800px 600px at 85% 30%, rgba(154,139,74,.09), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* Animated background blobs - toned army colors */
+    .blob{
+      position: fixed;
+      width: 480px;
+      height: 480px;
+      border-radius: 50%;
+      filter: blur(36px) saturate(.9);
+      opacity: .26;
+      pointer-events: none;
+      transform: translate3d(0,0,0);
+      animation: floaty 11s ease-in-out infinite;
+      mix-blend-mode: screen;
+    }
+    .blob.b1{ background: rgba(107,142,35,.95); top: -150px; left: -160px; animation-duration: 12s; }
+    .blob.b2{ background: rgba(154,139,74,.95); top: 140px; right: -200px; animation-duration: 13.5s; }
+    .blob.b3{ background: rgba(47,79,47,.95); bottom: -200px; left: 16%; animation-duration: 15s; }
+
+    @keyframes floaty{ 0%,100%{ transform: translate(0,0) scale(1); } 50%{ transform: translate(-16px,14px) scale(1.04); } }
+
+    .wrap{ max-width: 1100px; margin: 0 auto; padding: 48px 18px 80px; }
+
+    /* Header */
+    .hero{ display:flex; flex-direction: column; gap: 16px; align-items:flex-start; margin-bottom: 26px; }
+
+    .kicker{ display:inline-flex; align-items:center; gap:10px; padding: 8px 12px; border-radius:999px; color: var(--muted); background: rgba(255,255,255,.02); border:1px solid rgba(255,255,255,.04); letter-spacing:.3px; opacity:0; transform: translateY(8px); animation: rise .6s ease forwards; animation-delay:.05s; }
+    .dot{ width:10px; height:10px; border-radius:50%; background: linear-gradient(135deg,var(--accent2),var(--accent)); box-shadow: 0 6px 30px rgba(107,142,35,.18); }
+
+    @keyframes rise{ from{ opacity:0; transform: translateY(10px); } to{ opacity:1; transform: translateY(0); } }
+
+    h1{ margin:0; font-size: clamp(28px, 3.3vw, 44px); line-height:1.02; letter-spacing:-.6px; color:var(--text); opacity:0; transform: translateY(10px); animation: rise .75s ease forwards; animation-delay:.12s; }
+    .subtitle{ margin:0; max-width:720px; color: rgba(232,243,234,.78); opacity:0; transform: translateY(10px); animation: rise .85s ease forwards; animation-delay:.18s; }
+
+    .actions{ display:flex; gap:12px; margin-top:6px; opacity:0; transform: translateY(10px); animation: rise .95s ease forwards; animation-delay:.24s; }
+    .btn{ text-decoration:none; color: var(--text); padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.04); background: rgba(255,255,255,.02); display:inline-flex; align-items:center; gap:10px; font-weight:650; cursor:pointer; }
+    .btn.primary{ background: linear-gradient(135deg, rgba(154,139,74,.12), rgba(107,142,35,.06)); border-color: rgba(154,139,74,.12); }
+    .btn:hover{ transform: translateY(-2px); }
+    .spark{ width:14px; height:14px; border-radius:3px; background: linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+
+    .section{ margin-top: 28px; }
+    .section h2{ margin:0 0 14px; font-size:16px; color: rgba(232,243,234,.92); letter-spacing:.2px; opacity:0; transform: translateY(10px); animation: rise .85s ease forwards; }
+
+    /* Cards grid */
+    .grid{ display:grid; grid-template-columns: repeat(12,1fr); gap:14px; }
+
+    .card{ grid-column: span 6; background: linear-gradient(180deg, var(--card-bg1), var(--card-bg2)); color: var(--card-text); border-radius: var(--radius); padding: 18px 18px 16px; box-shadow: 0 12px 40px rgba(3,6,3,.45); position: relative; overflow:hidden; opacity:0; transform: translateY(18px) rotate(-.6deg); animation: rise .8s ease forwards; animation-delay: var(--d,0ms); min-height: 170px; border: 1px solid rgba(15,25,15,.06); }
+
+    .card.revealed{ opacity:1 !important; transform: translateY(0) rotate(0) scale(1) !important; transition: opacity .6s ease, transform .65s cubic-bezier(.2,.9,.2,1); }
+
+    /* subtle camo texture within cards */
+    .card::before{ content: ""; position:absolute; inset:0; z-index:0; opacity:.14; pointer-events:none; background-image: radial-gradient(ellipse at 10% 20%, rgba(47,79,47,.22) 0%, transparent 20%), radial-gradient(ellipse at 80% 40%, rgba(154,139,74,.16) 0%, transparent 18%), radial-gradient(ellipse at 40% 80%, rgba(107,142,35,.12) 0%, transparent 22%); mix-blend-mode: multiply; transform: scale(1.06); }
+    .card > *{ position: relative; z-index:1; }
+
+    .card-head{ display:flex; align-items:flex-start; justify-content: space-between; gap:10px; margin-bottom:10px; }
+
+    .avatar{ width:54px; height:54px; border-radius:10px; background: linear-gradient(180deg,var(--accent2),var(--accent3)); color: #f7f4e9; display:flex; align-items:center; justify-content:center; font-weight:900; letter-spacing:.6px; box-shadow: 0 10px 30px rgba(15,25,15,.36); border: 1px solid rgba(0,0,0,.12); }
+
+    .card h3{ margin:0; font-size:16px; color: var(--card-text); }
+    .tag{ font-size:12px; color: var(--card-text); background: rgba(255,255,255,.02); padding:6px 10px; border-radius:999px; }
+
+    .list{ margin:0; padding-left:16px; color: rgba(11,26,16,.88); line-height:1.6; font-size:13px; }
+    .list li{ margin:6px 0; }
+
+    .field{ margin-top:10px; padding-top:10px; border-top:1px dashed rgba(11,26,16,.06); color: rgba(11,26,16,.9); font-size:13px; line-height:1.5; }
+    .field strong{ color: rgba(11,26,16,.96); font-weight:800; }
+
+    .foot{ margin-top:22px; color: rgba(232,243,234,.6); font-size:12.5px; opacity:0; transform: translateY(10px); animation: rise 1s ease forwards; animation-delay:.35s; }
+
+    @media (max-width:900px){ .card{ grid-column: span 12; } .blob{ display:none; } }
+    @media (prefers-reduced-motion: reduce){ .blob{ animation:none; } .kicker,h1,.subtitle,.actions,.section h2,.card,.foot{ animation:none!important; opacity:1!important; transform:none!important; } }
+  </style>
+</head>
+<body>
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+
+  <div class="wrap">
+    <div class="hero">
+      <div class="kicker"><span class="dot"></span>ISSB-Smart-Study • Who Are We ?</div>
+      <h1>Meet the Team Behind ISSB Smart Study</h1>
+      <p class="subtitle">
+        We are a team of five passionate Data Science students currently in our first semester at UET Lahore. Combining our foundational knowledge of data management and modern web development, we built Study Smart as our semester final project. Our goal was to bridge the gap between traditional military selection board preparation and modern, data-driven learning. By structuring complex syllabus modules into an intuitive platform, we designed a smarter, more efficient way for candidates to prepare for their ISSB exams.
+      </p>
+
+      <div class="actions">
+        <a class="btn primary" href="/"><span class="spark"></span> Go to Home</a>
+        <a class="btn" href="/login"><span class="spark" style="background:linear-gradient(135deg,var(--accent3),var(--accent2));"></span> Login</a>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>WE FIVE</h2>
+      <div class="grid">
+        <!-- Card 1 -->
+        <article class="card" style="--d: 0ms;">
+          <div class="card-head">
+            <div>
+              <h3>Huzaifa Waqas</h3>
+              <div class="field" style="border-top:none; padding-top:0; margin-top:6px;">
+                <strong>Skills:</strong> Frontend Developer, MS-Office Expert, Python Developer
+              </div>
+            </div>
+            <div class="avatar">HW</div>
+          </div>
+
+          <ul class="list">
+            <li><strong>University:</strong>University of Engineering and Technology Lahore</li>
+            <li><strong>Education:</strong> Bachelor of Data Science</li>
+            <li><strong>About:</strong> A UET freshman data scientist who managed data workflow testing and handled system integration logic for the team project.</li>
+          </ul>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="card" style="--d: 120ms;">
+          <div class="card-head">
+            <div>
+              <h3>Hafiz Ahmad Hassan</h3>
+              <div class="field" style="border-top:none; padding-top:0; margin-top:6px;">
+                <strong>Skills:</strong> Backend Developer, MS-Office Expert, Python Developer
+              </div>
+            </div>
+            <div class="avatar">AH</div>
+          </div>
+
+          <ul class="list">
+            <li><strong>University:</strong> University of Engineering and Technology Lahore </li>
+            <li><strong>Education:</strong> Bachelor of Data Science</li>
+            <li><strong>About:</strong>A first-semester Data Science student at UET specializing in full-stack MERN, WordPress, and Python framework backend development.</li>
+          </ul>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="card" style="--d: 240ms;">
+          <div class="card-head">
+            <div>
+              <h3>Syed Hammad Raza</h3>
+              <div class="field" style="border-top:none; padding-top:0; margin-top:6px;">
+                <strong>Skills:</strong> Word-Press Expert, Python Developer, MS-Office Expert
+              </div>
+            </div>
+            <div class="avatar">SH</div>
+          </div>
+
+          <ul class="list">
+            <li><strong>University:</strong> University of Engineering and Technology Lahore </li>
+            <li><strong>Education:</strong> Bachelor of Data Science</li>
+            <li><strong>About:</strong> A first-semester Data Science student responsible for gathering ISSB curriculum data and implementing user-flow modules.</li>
+          </ul>
+        </article>
+
+        <!-- Card 4 -->
+        <article class="card" style="--d: 360ms;">
+          <div class="card-head">
+            <div>
+              <h3>Sultan Ali</h3>
+              <div class="field" style="border-top:none; padding-top:0; margin-top:6px;">
+                <strong>Skills:</strong> Frontend Developer, MS-Office Expert, Python Developer
+              </div>
+            </div>
+            <div class="avatar">SA</div>
+          </div>
+
+          <ul class="list">
+            <li><strong>University:</strong> University of Engineering and Technology Lahore </li>
+            <li><strong>Education:</strong> Bachelor of Data Science</li>
+            <li><strong>About:</strong> A first-semester Data Science student handling frontend module compilation and responsive user interface layout design.</li>
+          </ul>
+        </article>
+
+        <!-- Card 5 -->
+        <article class="card" style="--d: 480ms;">
+          <div class="card-head">
+            <div>
+              <h3>Hasnat Rasool</h3>
+              <div class="field" style="border-top:none; padding-top:0; margin-top:6px;">
+                <strong>Skills:</strong> Frontend Developer, MS-Office Expert, Python Developer
+              </div>
+            </div>
+            <div class="avatar">HR</div>
+          </div>
+
+          <ul class="list">
+            <li><strong>University:</strong> University of Engineering and Technology Lahore </li>
+            <li><strong>Education:</strong> Bachelor of Data Science</li>
+            <li><strong>About:</strong> A first-semester Data Science student with practical frontend experience, known for bringing strong communication and collaboration to the team.</li>
+          </ul>
+        </article>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Army page smooth reveal: ensure cards animate nicely when they appear
+    (function(){
+      const cards = document.querySelectorAll('.card');
+      if (!('IntersectionObserver' in window)) {
+        cards.forEach((c) => c.classList.add('revealed'));
+        return;
+      }
+
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add('revealed');
+            io.unobserve(e.target);
+          }
+        }
+      }, { threshold: 0.18 });
+
+      cards.forEach(c => io.observe(c));
+    })();
+  </script>
+</body>
+</html>

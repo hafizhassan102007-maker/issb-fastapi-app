@@ -1,0 +1,424 @@
+{% extends "base.html" %}
+
+{% block title %}Chronicles of Valor | Military History{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    /* =============================
+       Legacy - Advanced Animated CSS
+       ============================= */
+
+
+    :root{
+        --lg-bg: #041a10;
+        --lg-panel: rgba(4, 34, 18, 0.65);
+        --lg-border: rgba(22, 163, 74, 0.45);
+        --lg-green: #16a34a;
+        --lg-green-2: #22c55e;
+        --lg-text: #cbd5e1;
+        --lg-muted: #64748b;
+        --lg-glow: rgba(22, 163, 74, 0.55);
+    }
+
+    /* Hero Section Specific Style */
+    .hero {
+        height: 60vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 0 20px;
+        margin-left: 10px;
+        margin-top: 10px;
+        border-radius: 16px;
+        background: linear-gradient(180deg, rgba(8, 71, 23, 0.85), rgba(4, 34, 18, 0.75));
+        box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+
+        border: 1px solid rgba(22, 163, 74, 0.35);
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Animated background layers for the whole page section */
+    .hero::before{
+        content: "";
+        position: absolute;
+        inset: -40px;
+        background:
+            radial-gradient(1200px 600px at 20% 10%, rgba(34,197,94,0.25), transparent 60%),
+            radial-gradient(900px 450px at 80% 20%, rgba(22,163,74,0.20), transparent 60%),
+            radial-gradient(700px 420px at 50% 90%, rgba(34,197,94,0.12), transparent 62%);
+        animation: heroGlow 5.5s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    .hero::after{
+        /* Scanlines + moving grid */
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+            linear-gradient(to bottom, rgba(255,255,255,0.03), rgba(255,255,255,0.00) 55%),
+            repeating-linear-gradient(
+                to bottom,
+                rgba(255,255,255,0.06) 0px,
+                rgba(255,255,255,0.00) 2px,
+                rgba(0,0,0,0.00) 6px
+            ),
+            repeating-linear-gradient(
+                to right,
+                rgba(34,197,94,0.09) 0px,
+                rgba(34,197,94,0.00) 1px,
+                rgba(0,0,0,0.00) 26px
+            );
+        mix-blend-mode: overlay;
+        opacity: 0.55;
+        transform: translateY(0);
+        animation: scanMove 3.6s linear infinite;
+        pointer-events: none;
+    }
+
+    @keyframes heroGlow{
+        0%, 100%{ filter: hue-rotate(0deg); transform: translate3d(0,0,0) scale(1); }
+        50%{ filter: hue-rotate(12deg); transform: translate3d(0,-6px,0) scale(1.02); }
+    }
+
+    @keyframes scanMove{
+        0%{ transform: translateY(-8px); }
+        100%{ transform: translateY(8px); }
+    }
+
+    .hero h2 {
+        font-family: 'Orbitron', sans-serif !important;
+        font-size: clamp(2.5rem, 8vw, 5rem);
+        color: #fff;
+        margin-bottom: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        position: relative;
+        z-index: 1;
+        text-shadow: 0 0 18px rgba(22,163,74,0.25);
+
+        animation: titleFloat 4.2s ease-in-out infinite;
+    }
+
+    .hero h2 span { color:rgba(22, 163, 74, 0.55);  }
+
+    @keyframes titleFloat{
+        0%,100%{ transform: translateY(0); }
+        50%{ transform: translateY(-6px); }
+    }
+
+    /* Small glitch accents */
+    .hero h2::after{
+        content: attr(data-text);
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        color: rgba(34,197,94,0.35);
+        transform: translate(0,0);
+        z-index: -1;
+        opacity: 0.9;
+        pointer-events: none;
+        animation: glitch 2.8s infinite;
+    }
+
+    @keyframes glitch{
+        0%, 87%, 100%{ clip-path: inset(0 0 0 0); transform: translate(0,0); }
+        88%{ clip-path: inset(10% 0 65% 0); transform: translate(2px,-2px); }
+        91%{ clip-path: inset(55% 0 12% 0); transform: translate(-2px,1px); }
+        94%{ clip-path: inset(30% 0 40% 0); transform: translate(3px,2px); }
+    }
+
+    .hero p{
+        position: relative;
+        z-index: 1;
+        letter-spacing: 3px;
+        font-size: 0.8rem;
+        color: var(--lg-muted);
+        text-transform: uppercase;
+    }
+
+    /* Container */
+    .container { max-width: 1100px; margin: 0 auto; padding: 55px 20px 70px; position: relative; }
+
+    /* Subtle page background behind content */
+    .container::before{
+        content:"";
+        position:absolute;
+        inset: -80px -20px -30px -20px;
+        background:
+            radial-gradient(650px 420px at 10% 10%, rgba(34,197,94,0.10), transparent 58%),
+            radial-gradient(650px 420px at 90% 40%, rgba(22,163,74,0.10), transparent 58%),
+            radial-gradient(550px 380px at 50% 100%, rgba(34,197,94,0.07), transparent 62%);
+        pointer-events:none;
+        z-index: 0;
+    }
+
+    .container > *{ position: relative; z-index: 1; }
+
+    /* Layout Structure for War Timeline Sections */
+    .war-section {
+        display: flex;
+        align-items: center;
+        gap: 40px;
+        margin-bottom: 120px;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: enter 900ms ease forwards;
+    }
+
+    /* Staggered animation without JS: delay via section class */
+    .war-section.section-1948 { animation-delay: 60ms; }
+    .war-section.section-1965 { animation-delay: 170ms; }
+    .war-section.section-1971 { animation-delay: 280ms; }
+    .war-section.section-1998 { animation-delay: 390ms; }
+    .war-section.section-1999 { animation-delay: 500ms; }
+    .war-section.section-2025 { animation-delay: 610ms; }
+
+    @keyframes enter{
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .war-section.reverse { flex-direction: row-reverse; text-align: right; }
+
+    .war-image {
+        flex: 1;
+        border: 1px solid rgba(22, 163, 74, 0.35);
+        border-radius: 16px;
+        overflow: hidden;
+        transition: transform 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
+        position: relative;
+        background: rgba(0,0,0,0.25);
+    }
+
+    .war-image img { width: 100%; display: block; filter: grayscale(100%); transition: filter 0.55s ease, transform 0.55s ease; transform: scale(1.02); }
+
+    /* Continuous shimmer overlay */
+    .war-image .img-shimmer{
+        position:absolute;
+        inset:0;
+        background: linear-gradient(120deg, transparent 0%, rgba(34,197,94,0.10) 35%, rgba(34,197,94,0.22) 50%, rgba(34,197,94,0.10) 65%, transparent 100%);
+        transform: translateX(-120%);
+        opacity: 0.75;
+        pointer-events:none;
+        animation: shimmer 2.8s ease-in-out infinite;
+    }
+
+    @keyframes shimmer{
+        0%, 100%{ transform: translateX(-120%); }
+        50%{ transform: translateX(120%); }
+    }
+
+    /* Top/bottom glow */
+    .war-image .img-overlay{
+        position:absolute;
+        inset: -2px;
+        background: radial-gradient(600px 220px at 50% 0%, rgba(34,197,94,0.22), transparent 55%);
+        opacity: 0.7;
+        pointer-events:none;
+        transition: opacity 0.35s ease;
+    }
+
+    .war-image::after{
+        /* Edge glow */
+        content:"";
+        position:absolute;
+        inset:0;
+        border-radius: 16px;
+        box-shadow: inset 0 0 0 1px rgba(34,197,94,0.18);
+        opacity: 0;
+        transition: opacity 0.35s ease;
+        pointer-events:none;
+    }
+
+    .war-info { flex: 1; }
+
+    .war-info .year {
+        color: var(--primary-green);
+        font-family: 'Orbitron';
+        font-size: 2.6rem;
+        line-height: 1.05;
+        position: relative;
+        text-shadow: 0 0 14px rgba(22,163,74,0.25);
+    }
+
+    .war-info h3 { font-size: 2.2rem; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .war-info p { color: var(--text-gray); font-size: 1.1rem; line-height: 1.7; }
+
+    /* Animated underline accent */
+    .war-info h3::after{
+        content:"";
+        display:block;
+        width: 120px;
+        height: 3px;
+        margin-top: 10px;
+        background: linear-gradient(90deg, rgba(34,197,94,0), rgba(34,197,94,0.95), rgba(34,197,94,0));
+        transform-origin: left;
+        transform: scaleX(0.15);
+        animation: underline 1.2s ease forwards;
+    }
+
+    @keyframes underline{
+        to { transform: scaleX(1); }
+    }
+
+    /* Interactive States */
+    .war-image:hover {
+        box-shadow: 0 0 45px var(--lg-glow);
+        transform: translateY(-4px) scale(1.01);
+        border-color: rgba(34,197,94,0.7);
+    }
+
+    .war-image:hover img {
+        filter: grayscale(0%);
+        transform: scale(1.06);
+    }
+
+    .war-image:hover .img-overlay{ opacity: 1; }
+
+    .war-image:hover::after{ opacity: 1; }
+
+    /* Individual War Section Overrides */
+    .section-1948 h3 { color: #ffffff; }
+    .section-1948 .year { text-shadow: 0 0 14px rgba(22, 163, 74, 0.35); }
+
+    .section-1965 h3 { color: #fcfaf8; }
+    .section-1965 .war-image { border-style: dashed; }
+
+    .section-1971 h3 { color: #e1e9e5; }
+    .section-1999 h3 { color: #ffffff; }
+
+    .section-2025 { margin-top: 40px; padding-top: 50px; border-top: 1px solid rgba(30, 41, 59, 0.9); }
+    .section-2025 .year { color: #15c541; }
+    .section-2025 .war-image { border: 2px solid var(--primary-green); }
+
+    /* =============================
+       Responsive
+       ============================= */
+    @media (max-width: 768px) {
+        .hero{ height: 52vh; }
+        .war-section, .war-section.reverse { flex-direction: column; text-align: left; gap: 18px; margin-bottom: 70px; }
+        .war-info h3{ font-size: 1.6rem; }
+        .war-info .year{ font-size: 2.2rem; }
+        .war-image{ width: 100%; }
+        .container{ padding: 35px 16px 55px; }
+    }
+
+    /* =============================
+       Reduced Motion
+       ============================= */
+    @media (prefers-reduced-motion: reduce) {
+        .hero::before, .hero::after,
+        .hero h2,
+        .war-section,
+        .war-image .img-shimmer,
+        .war-info h3::after{
+            animation: none !important;
+            transform: none !important;
+        }
+        .war-image img{ transition: none !important; }
+    }
+</style>
+{% endblock %}
+
+{% block body_class %} text-gray-200{% endblock %}
+{% block content %}
+<section class="hero" aria-label="Legacy hero">
+    <h2 data-text="Chronicles of Valor">Chronicles <span>of Valor</span></h2>
+    <p style="letter-spacing: 3px; font-size: 0.8rem; color: #64748b;">MAPPING PAKISTAN'S MILITARY DEFENSE LEGACY</p>
+</section>
+
+<div class="container">
+    <!-- 1948 Section -->
+    <div class="war-section reverse section-1948">
+        <div class="war-image" role="img" aria-label="1948 War image">
+            <div class="img-overlay" aria-hidden="true"></div>
+            <div class="img-shimmer" aria-hidden="true"></div>
+            <img src="{{ url_for('static', path='0.jpeg') }}" alt="1948 War">
+        </div>
+        <div class="war-info">
+            <div class="year">1947 - 1948</div>
+            <h3>The Kashmir Conflict</h3>
+            <p style="font-family: cursive;">The first major engagement for the sovereign state of Pakistan. This war established the Line of Control and secured the strategic foundations of the Northern Areas text</p>
+        </div>
+    </div>
+
+    <!-- 1965 Section -->
+    <div class="war-section section-1965">
+        <div class="war-image" role="img" aria-label="1965 War image">
+            <div class="img-overlay" aria-hidden="true"></div>
+            <div class="img-shimmer" aria-hidden="true"></div>
+            <img src="{{ url_for('static', path='1.png.jpeg') }}" alt="1965 War">
+        </div>
+        <div class="war-info">
+            <div class="year">1965</div>
+            <h3>Indo-Pak War</h3>
+            <p>A seventeen-day conflict involving the largest tank battles since WWII. Recognized for the bravery shown at the Chawinda front and the strategic air superiority of the PAF.</p>
+        </div>
+    </div>
+
+    <!-- 1971 Section -->
+    <div class="war-section reverse section-1971">
+        <div class="war-image" role="img" aria-label="1971 War image">
+            <div class="img-overlay" aria-hidden="true"></div>
+            <div class="img-shimmer" aria-hidden="true"></div>
+            <img src="{{ url_for('static', path='2.jpeg') }}" alt="1971 War">
+        </div>
+        <div class="war-info">
+            <div class="year">1971</div>
+            <h3>The Naval Struggle</h3>
+            <p>Known for intense naval operations and significant land battles in the Eastern and Western sectors, leading to a major geopolitical shift in South Asia.</p>
+        </div>
+    </div>
+
+    <!-- 1998 Section -->
+    <div class="war-section section-1998">
+        <div class="war-image" role="img" aria-label="1998 War image">
+            <div class="img-overlay" aria-hidden="true"></div>
+            <div class="img-shimmer" aria-hidden="true"></div>
+            <img src="{{ url_for('static', path='3.jpeg') }}" alt="1998 War">
+        </div>
+        <div class="war-info">
+            <div class="year">1998</div>
+            <h3>Pakistan as Nuclear State</h3>
+            <p>May 28,1998 was the day which changed history of pakistan. Pakistan did five atomic test in response of india atomic test which got successed. Pakistan, now is only world's first Muslim recognized Nuclear state.</p>
+        </div>
+    </div>
+
+    <!-- 1999 Section -->
+    <div class="war-section reverse section-1999">
+        <div class="war-image" role="img" aria-label="1999 Kargil image">
+            <div class="img-overlay" aria-hidden="true"></div>
+            <div class="img-shimmer" aria-hidden="true"></div>
+            <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600" alt="1999 Kargil">
+        </div>
+        <div class="war-info">
+            <div class="year">1999</div>
+            <h3>Kargil Conflict</h3>
+            <p>High-altitude warfare fought in the Dras-Kargil sector. Showcased the extreme endurance of Pakistani troops in one of the highest battlefields on Earth.</p>
+        </div>
+    </div>
+
+    <!-- 2025 Section -->
+    <div class="war-section section-2025">
+        <div class="war-image" role="img" aria-label="2025 Operation image">
+            <div class="img-overlay" aria-hidden="true"></div>
+            <div class="img-shimmer" aria-hidden="true"></div>
+            <img src="{{ url_for('static', path='5.jpeg') }}" alt="2025 Operation">
+        </div>
+        <div class="war-info">
+            <div class="year">MAY 2025</div>
+            <h3>BUNYAN-UN-MARSOOS</h3>
+            <p>On 10th May, 2025 Pakistan showed its power to world and world recognized that it was biggest mistake of enemy. With the help of Allah Almighty, Pakistan army launched a successful operation named "BUNYAN-UN-MARSOOS" in which Pakistan army shot down eight planes of India.</p>
+            <div style="display: flex; gap: 15px; margin-top: 15px; font-size: 0.7rem; font-weight: bold; color: var(--primary-green);"></div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
