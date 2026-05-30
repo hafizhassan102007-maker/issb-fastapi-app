@@ -6,6 +6,7 @@
 
   const timerEl = document.getElementById('quiz-timer');
   const submitForm = document.getElementById('quiz-submit-form');
+  const submitOptionKeyInput = document.getElementById('submit-option-key');
   const timeoutInput = document.getElementById('quiz-is-timeout');
   if (!timerEl || !submitForm) return;
 
@@ -15,6 +16,15 @@
 
   function pad(n) {
     return String(n).padStart(2, '0');
+  }
+
+  function captureCurrentAnswer() {
+    const answerForm = document.getElementById('quiz-answer-form');
+    if (!answerForm) return;
+    const selectedRadio = answerForm.querySelector('input[name="option_key"]:checked');
+    if (selectedRadio && submitOptionKeyInput) {
+      submitOptionKeyInput.value = selectedRadio.value;
+    }
   }
 
   function tick() {
@@ -27,9 +37,17 @@
 
     if (remaining <= 0 && !submitted) {
       submitted = true;
+      captureCurrentAnswer();
       if (timeoutInput) timeoutInput.value = 'true';
       submitForm.requestSubmit();
     }
+  }
+
+  // Capture answer before manual submit
+  if (submitForm) {
+    submitForm.addEventListener('submit', function (e) {
+      captureCurrentAnswer();
+    });
   }
 
   tick();
