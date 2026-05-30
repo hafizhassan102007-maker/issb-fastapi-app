@@ -113,7 +113,7 @@
           <button formaction="/quiz/navigate" type="submit" name="direction" value="prev" class="app-btn app-btn--ghost" {% if (current_index_plus_1 or 1) <= 1 %}disabled{% endif %}>
             <i class="fas fa-arrow-left"></i> Previous
           </button>
-          <button formaction="/quiz/navigate" type="submit" name="direction" value="next" class="app-btn app-btn--ghost" {% if (current_index_plus_1 or 1) >= (total_questions or 1) %}disabled{% endif %}>
+          <button formaction="/quiz/navigate" type="submit" name="direction" value="next" class="app-btn app-btn--ghost" {% if (current_index_plus_1 or 1) >= (total_questions or 1) %}style="display:none"{% endif %}>
             Next <i class="fas fa-arrow-right"></i>
           </button>
         </div>
