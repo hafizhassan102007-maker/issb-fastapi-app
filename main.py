@@ -27,7 +27,7 @@ from models import AnalyzerData, Feedback, QuizAttempt, QuizQuestion, User
 
 # Constants and configuration
 ADMIN_KEY = os.environ.get("ADMIN_KEY", "wefour")
-ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "irfannaqvi216@gmail.com")
+ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@issb.edu.pk")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 client = genai.Client(api_key=GEMINI_API_KEY) if genai and GEMINI_API_KEY else None
 
