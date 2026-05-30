@@ -26,7 +26,7 @@ from models import AnalyzerData, Feedback, PaymentSubmission, QuizAttempt, QuizQ
 
 # Constants and configuration
 ADMIN_KEY = os.environ.get("ADMIN_KEY", "wefour")
-ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "irfannaqvi216@gmail.com")
+ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@issb.edu.pk")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 client = genai.Client(api_key=GEMINI_API_KEY) if genai and GEMINI_API_KEY else None
 
@@ -64,6 +64,13 @@ MODULE_NAMES = {
     "gto": "GTO Preparation Package",
     "deputy": "Deputy President Interview Coaching",
 }
+JAZZCASH_MERCHANT_ID = os.environ.get("JAZZCASH_MERCHANT_ID", "")
+JAZZCASH_PASSWORD = os.environ.get("JAZZCASH_PASSWORD", "")
+JAZZCASH_INTEGRITY_SALT = os.environ.get("JAZZCASH_INTEGRITY_SALT", "")
+JAZZCASH_PAYMENT_URL = "https://payments.jazzcash.com.pk/ApplicationAPI/API/2.0/Purchase/DoMWalletTransaction"
+JAZZCASH_RETURN_URL = os.environ.get("JAZZCASH_RETURN_URL", "https://issb-fastapi-app.onrender.com/payment")
+JAZZCASH_AMOUNT_PKR = "1200.00"
+JAZZCASH_AMOUNT_PAISE = "120000"
 
 # FastAPI app and template setup
 @asynccontextmanager
