@@ -44,7 +44,7 @@ JAZZCASH_MERCHANT_ID = os.environ.get("JAZZCASH_MERCHANT_ID", "")
 JAZZCASH_PASSWORD = os.environ.get("JAZZCASH_PASSWORD", "")
 JAZZCASH_INTEGRITY_SALT = os.environ.get("JAZZCASH_INTEGRITY_SALT", "")
 JAZZCASH_PAYMENT_URL = "https://payments.jazzcash.com.pk/ApplicationAPI/API/2.0/Purchase/DoMWalletTransaction"
-JAZZCASH_RETURN_URL = os.environ.get("JAZZCASH_RETURN_URL", "")
+JAZZCASH_RETURN_URL = os.environ.get("JAZZCASH_RETURN_URL", "https://issb-fastapi-app.onrender.com/payment")
 JAZZCASH_AMOUNT_PKR = "1200.00"
 JAZZCASH_AMOUNT_PAISE = "120000"
 
