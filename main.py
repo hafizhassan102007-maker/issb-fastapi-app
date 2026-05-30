@@ -1,5 +1,6 @@
 import json
 import os
+from collections import Counter
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -12,6 +13,7 @@ from fastapi import Depends, FastAPI, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+from sqlalchemy import func
 from sqlmodel import Session, select
 
 try:
@@ -25,7 +27,7 @@ from models import AnalyzerData, Feedback, QuizAttempt, QuizQuestion, User
 
 # Constants and configuration
 ADMIN_KEY = os.environ.get("ADMIN_KEY", "wefour")
-ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@issb.edu.pk")
+ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "irfannaqvi216@gmail.com")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 client = genai.Client(api_key=GEMINI_API_KEY) if genai and GEMINI_API_KEY else None
 
@@ -65,6 +67,10 @@ def parse_cnic(cnic_raw: str | None) -> int | None:
         return int(str(cnic_raw).replace("-", "").strip())
     except (ValueError, TypeError):
         return None
+
+
+def normalize_email(email: str | None) -> str:
+    return (email or "").strip().lower()
 
 
 def render_template(request: Request, template_name: str, **context) -> HTMLResponse:
@@ -475,8 +481,8 @@ def _load_attempt_runtime(session: Session, attempt: QuizAttempt) -> dict:
     }
 
 
-def _render_quiz_page(request: Request, **kwargs) -> HTMLResponse:
-    return render_template(request, "quiz.html", **kwargs)
+def _render_quiz_page(request: Request, session: Session, **kwargs) -> HTMLResponse:
+    return render_template(request, "quiz.html", **page_auth_context(request, session), **kwargs)
 
 # --- Public pages ---
 
@@ -501,7 +507,7 @@ async def create_user(request: Request, session: Session = Depends(get_session))
     firstname = form.get("firstname")
     lastname = form.get("lastname")
     username = form.get("username")
-    email = form.get("email")
+    email = normalize_email(form.get("email"))
     cnic_raw = form.get("cnic")
     password = form.get("password")
 
@@ -514,7 +520,7 @@ async def create_user(request: Request, session: Session = Depends(get_session))
 
     if session.exec(select(User).where(User.username == username)).first():
         return RedirectResponse(url=f"/signup?{urlencode({'error': 'Username already registered'})}", status_code=303)
-    if session.exec(select(User).where(User.email == email)).first():
+    if session.exec(select(User).where(func.lower(User.email) == email)).first():
         return RedirectResponse(url=f"/signup?{urlencode({'error': 'Email already registered'})}", status_code=303)
     if session.exec(select(User).where(User.cnic == cnic)).first():
         return RedirectResponse(url=f"/signup?{urlencode({'error': 'CNIC already registered'})}", status_code=303)
@@ -555,25 +561,44 @@ async def login_user(request: Request, response: Response, session: Session = De
         return RedirectResponse(url=f"/login?{urlencode({'error': 'You are already logged in'})}", status_code=303)
 
     form = await request.form()
-    email = form.get("email")
+    email = normalize_email(form.get("email"))
     cnic_raw = form.get("cnic")
-    password = form.get("password")
-
-    if not (email and cnic_raw and password):
-        return RedirectResponse(url=f"/login?{urlencode({'error': 'Missing required fields'})}", status_code=303)
-
-    cnic = parse_cnic(cnic_raw)
-    if cnic is None:
-        return RedirectResponse(url=f"/login?{urlencode({'error': 'Invalid CNIC'})}", status_code=303)
-
-    user = session.exec(select(User).where(User.email == email, User.cnic == cnic)).first()
-    if not user or not auth.verify_password(password, user.hashed_password):
-        return RedirectResponse(url=f"/login?{urlencode({'error': 'Incorrect email, CNIC, or password'})}", status_code=303)
-
-    access_token = auth.create_access_token(data={"sub": user.username})
+    password = form.get("password") or ""
     next_page = form.get("next") or "/"
     if not next_page.startswith("/"):
         next_page = "/"
+
+    if not (email and cnic_raw and password):
+        return RedirectResponse(
+            url=f"/login?{urlencode({'error': 'Please enter email, CNIC, and password.', 'next': next_page})}",
+            status_code=303,
+        )
+
+    cnic = parse_cnic(cnic_raw)
+    if cnic is None:
+        return RedirectResponse(
+            url=f"/login?{urlencode({'error': 'CNIC format is invalid. Use 12345-1234567-1 or digits only.', 'next': next_page})}",
+            status_code=303,
+        )
+
+    user = session.exec(select(User).where(func.lower(User.email) == email)).first()
+    if not user:
+        return RedirectResponse(
+            url=f"/login?{urlencode({'error': 'No account found with this email. Sign up first or check spelling.', 'next': next_page})}",
+            status_code=303,
+        )
+    if user.cnic != cnic:
+        return RedirectResponse(
+            url=f"/login?{urlencode({'error': 'CNIC does not match this email. Use the CNIC from signup (dashes optional).', 'next': next_page})}",
+            status_code=303,
+        )
+    if not auth.verify_password(password, user.hashed_password):
+        return RedirectResponse(
+            url=f"/login?{urlencode({'error': 'Password is incorrect.', 'next': next_page})}",
+            status_code=303,
+        )
+
+    access_token = auth.create_access_token(data={"sub": user.username})
 
     redirect_resp = RedirectResponse(url=next_page, status_code=303)
     redirect_resp.set_cookie(
@@ -1108,8 +1133,7 @@ async def payment_page(request: Request, session: Session = Depends(get_session)
     return render_template(
         request,
         "payment.html",
-        is_authenticated=True,
-        current_user=current_user,
+        **page_auth_context(request, session),
         amount_display=JAZZCASH_AMOUNT_PKR,
         amount_value=JAZZCASH_AMOUNT_PAISE,
         module_id=module_id,
@@ -1143,8 +1167,7 @@ async def submit_payment(request: Request, session: Session = Depends(get_sessio
         return render_template(
             request,
             "payment.html",
-            is_authenticated=True,
-            current_user=current_user,
+            **page_auth_context(request, session),
             amount_display=JAZZCASH_AMOUNT_PKR,
             amount_value=JAZZCASH_AMOUNT_PAISE,
             module_id=module_id,
@@ -1183,8 +1206,7 @@ async def submit_payment(request: Request, session: Session = Depends(get_sessio
     return render_template(
         request,
         "payment_redirect.html",
-        is_authenticated=True,
-        current_user=current_user,
+        **page_auth_context(request, session),
         payment_url=JAZZCASH_PAYMENT_URL,
         params=params,
     )
@@ -1255,12 +1277,24 @@ async def admin_panel(request: Request, session: Session = Depends(get_session))
 
     questions = session.exec(select(QuizQuestion)).all()
     users = session.exec(select(User)).all()
+    feedbacks = session.exec(select(Feedback).order_by(Feedback.created_at.desc())).all()
+    quiz_attempt_count = session.exec(select(func.count()).select_from(QuizAttempt)).one()
+    analyzer_count = session.exec(select(func.count()).select_from(AnalyzerData)).one()
+    category_counts = Counter((q.category or "verbal").lower() for q in questions)
+    premium_count = sum(1 for u in users if u.premium_access)
+
     edit_question = None
     if edit_question_id:
         try:
             edit_question = session.get(QuizQuestion, int(edit_question_id))
         except Exception:
             edit_question = None
+
+    section = request.query_params.get("section", "overview")
+    if section not in {"overview", "users", "quiz", "feedback"}:
+        section = "overview"
+    if edit_question:
+        section = "quiz"
 
     return render_template(
         request,
@@ -1270,8 +1304,21 @@ async def admin_panel(request: Request, session: Session = Depends(get_session))
         admin_user=current_user,
         users=users,
         questions=questions,
+        feedbacks=feedbacks,
         edit_question=edit_question,
         admin_key=ADMIN_KEY,
+        active_section=section,
+        stats={
+            "users": len(users),
+            "questions": len(questions),
+            "verbal": category_counts.get("verbal", 0),
+            "nonverbal": category_counts.get("nonverbal", 0),
+            "academic": category_counts.get("academic", 0),
+            "premium": premium_count,
+            "feedbacks": len(feedbacks),
+            "quiz_attempts": quiz_attempt_count or 0,
+            "analyzer_profiles": analyzer_count or 0,
+        },
         error_message=request.query_params.get("error"),
         success_message=request.query_params.get("success"),
     )
@@ -1294,7 +1341,43 @@ async def delete_user_form(request: Request, session: Session = Depends(get_sess
 
     session.delete(user_to_delete)
     session.commit()
-    return RedirectResponse(url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'success': 'User deleted successfully'})}", status_code=303)
+    return RedirectResponse(
+        url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'users', 'success': 'User deleted successfully'})}",
+        status_code=303,
+    )
+
+
+@app.post("/admin/toggle-premium")
+async def admin_toggle_premium(request: Request, session: Session = Depends(get_session)):
+    """Grant or revoke premium course access for a user."""
+    form = await request.form()
+    if form.get("admin_key") != ADMIN_KEY or not _require_admin_user_email(request, session):
+        return RedirectResponse(url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'error': 'Not authorized'})}", status_code=303)
+
+    username = form.get("username")
+    if not username:
+        return RedirectResponse(
+            url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'users', 'error': 'Invalid user selection'})}",
+            status_code=303,
+        )
+
+    target = session.exec(select(User).where(User.username == username)).first()
+    if not target:
+        return RedirectResponse(
+            url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'users', 'error': 'User not found'})}",
+            status_code=303,
+        )
+
+    target.premium_access = not target.premium_access
+    target.premium_activated_at = datetime.now(timezone.utc) if target.premium_access else None
+    session.add(target)
+    session.commit()
+
+    status = "granted" if target.premium_access else "revoked"
+    return RedirectResponse(
+        url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'users', 'success': f'Premium access {status} for {target.username}'})}",
+        status_code=303,
+    )
 
 
 @app.post("/admin/delete-question")
@@ -1322,7 +1405,10 @@ async def delete_question_form(request: Request, session: Session = Depends(get_
 
     session.delete(question)
     session.commit()
-    return RedirectResponse(url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'success': 'Quiz question deleted successfully'})}", status_code=303)
+    return RedirectResponse(
+        url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'quiz', 'success': 'Quiz question deleted successfully'})}",
+        status_code=303,
+    )
 
 
 @app.post("/admin/quiz")
@@ -1378,7 +1464,10 @@ async def create_quiz_question(request: Request, session: Session = Depends(get_
             existing.image_path = image_path
         session.add(existing)
         session.commit()
-        return RedirectResponse(url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'success': 'Quiz question updated successfully.'})}", status_code=303)
+        return RedirectResponse(
+            url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'quiz', 'success': 'Quiz question updated successfully.'})}",
+            status_code=303,
+        )
 
     quiz_question = QuizQuestion(
         category=category,
@@ -1393,7 +1482,10 @@ async def create_quiz_question(request: Request, session: Session = Depends(get_
     )
     session.add(quiz_question)
     session.commit()
-    return RedirectResponse(url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'success': 'Quiz question saved successfully.'})}", status_code=303)
+    return RedirectResponse(
+        url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'quiz', 'success': 'Quiz question saved successfully.'})}",
+        status_code=303,
+    )
 
 
 @app.get("/about-team")
@@ -1571,11 +1663,10 @@ async def quiz_page(request: Request, session: Session = Depends(get_session)):
         return redirect_response
     return _render_quiz_page(
         request,
+        session,
         mode="start",
         flash_message=None,
         flash_type="success",
-        is_authenticated=True,
-        current_user=current_user,
     )
 
 
@@ -1595,11 +1686,10 @@ async def quiz_start(request: Request, session: Session = Depends(get_session)):
     if not questions:
         return _render_quiz_page(
             request,
+            session,
             mode="start",
             flash_message=f"No questions found for {quiz_category}",
             flash_type="error",
-            is_authenticated=True,
-            current_user=current_user,
         )
 
     questions = questions[:5]
@@ -1617,7 +1707,7 @@ async def quiz_start(request: Request, session: Session = Depends(get_session)):
     session.refresh(attempt)
 
     runtime = _load_attempt_runtime(session, attempt)
-    return _render_quiz_page(request, mode="run", attempt_id=attempt.id, **runtime)
+    return _render_quiz_page(request, session, mode="run", attempt_id=attempt.id, **runtime)
 
 
 @app.post("/quiz/answer")
@@ -1630,11 +1720,11 @@ async def quiz_answer(request: Request, session: Session = Depends(get_session))
     form = await request.form()
     attempt_id = safe_int(form.get("attempt_id"))
     if not attempt_id:
-        return _render_quiz_page(request, mode="start", flash_message="Invalid quiz attempt", flash_type="error")
+        return _render_quiz_page(request, session, mode="start", flash_message="Invalid quiz attempt", flash_type="error")
 
     attempt = session.get(QuizAttempt, attempt_id)
     if not attempt:
-        return _render_quiz_page(request, mode="start", flash_message="Attempt not found", flash_type="error")
+        return _render_quiz_page(request, session, mode="start", flash_message="Attempt not found", flash_type="error")
 
     option_key = form.get("option_key")
     question_id = form.get("question_id")
@@ -1653,7 +1743,7 @@ async def quiz_answer(request: Request, session: Session = Depends(get_session))
         session.commit()
 
     runtime = _load_attempt_runtime(session, attempt)
-    return _render_quiz_page(request, mode="run", attempt_id=attempt.id, **runtime)
+    return _render_quiz_page(request, session, mode="run", attempt_id=attempt.id, **runtime)
 
 
 @app.post("/quiz/navigate")
@@ -1666,11 +1756,11 @@ async def quiz_navigate(request: Request, session: Session = Depends(get_session
     form = await request.form()
     attempt_id = safe_int(form.get("attempt_id"))
     if not attempt_id:
-        return _render_quiz_page(request, mode="start", flash_message="Invalid quiz attempt", flash_type="error")
+        return _render_quiz_page(request, session, mode="start", flash_message="Invalid quiz attempt", flash_type="error")
 
     attempt = session.get(QuizAttempt, attempt_id)
     if not attempt:
-        return _render_quiz_page(request, mode="start", flash_message="Attempt not found", flash_type="error")
+        return _render_quiz_page(request, session, mode="start", flash_message="Attempt not found", flash_type="error")
 
     option_key = form.get("option_key")
     question_id = form.get("question_id")
@@ -1704,7 +1794,7 @@ async def quiz_navigate(request: Request, session: Session = Depends(get_session
     session.commit()
 
     runtime = _load_attempt_runtime(session, attempt)
-    return _render_quiz_page(request, mode="run", attempt_id=attempt.id, **runtime)
+    return _render_quiz_page(request, session, mode="run", attempt_id=attempt.id, **runtime)
 
 
 @app.post("/quiz/submit")
@@ -1717,11 +1807,11 @@ async def quiz_submit(request: Request, session: Session = Depends(get_session))
     form = await request.form()
     attempt_id = safe_int(form.get("attempt_id"))
     if not attempt_id:
-        return _render_quiz_page(request, mode="start", flash_message="Invalid attempt id", flash_type="error")
+        return _render_quiz_page(request, session, mode="start", flash_message="Invalid attempt id", flash_type="error")
 
     attempt = session.get(QuizAttempt, attempt_id)
     if not attempt:
-        return _render_quiz_page(request, mode="start", flash_message="Attempt not found", flash_type="error")
+        return _render_quiz_page(request, session, mode="start", flash_message="Attempt not found", flash_type="error")
 
     is_timeout = str(form.get("is_timeout") or "").strip().lower() in {"1", "true", "yes", "on"}
     answers = {}
@@ -1755,13 +1845,16 @@ async def quiz_submit(request: Request, session: Session = Depends(get_session))
     ratio = score / total if total else 0
     return _render_quiz_page(
         request,
+        session,
         mode="result",
         attempt_id=attempt.id,
         score=score,
         total=total,
+        score_percent=round(ratio * 100) if total else 0,
         is_passed=ratio >= 0.5,
         elapsed_seconds=elapsed_seconds,
-        message="Quiz submitted successfully!" if ratio >= 0.5 else "Quiz submitted. Try again soon!",
+        quiz_category=attempt.quiz_category,
+        message="Great work — you passed this practice test!" if ratio >= 0.5 else "Keep practicing — review your weak areas and try again.",
     )
 
 

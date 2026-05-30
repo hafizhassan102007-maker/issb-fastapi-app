@@ -1,0 +1,290 @@
+/* JazzCash checkout — M3 light (theme.css tokens) */
+
+.payment-page .app-content,
+.payment-redirect-page .app-content {
+  max-width: 52rem;
+  padding-bottom: 3.5rem;
+}
+
+.payment-layout {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 900px) {
+  .payment-layout {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+.payment-panel {
+  border-radius: 1rem;
+  border: 1px solid rgb(var(--color-border-rgb));
+  background: rgb(var(--color-surface-rgb));
+  box-shadow: var(--shadow-elevation-1);
+  padding: 1.35rem;
+}
+
+@media (min-width: 640px) {
+  .payment-panel {
+    padding: 1.5rem 1.75rem;
+  }
+}
+
+.payment-panel__head {
+  margin-bottom: 1.15rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgb(var(--color-border-rgb));
+}
+
+.payment-panel__eyebrow {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgb(var(--color-ink-soft-rgb));
+}
+
+.payment-panel__title {
+  margin: 0.35rem 0 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: rgb(var(--color-ink-rgb));
+}
+
+.payment-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: rgb(var(--color-tertiary-dark-rgb));
+  background: rgb(var(--color-tertiary-light-rgb) / 0.6);
+  border: 1px solid rgb(var(--color-tertiary-rgb) / 0.3);
+}
+
+.payment-brand i {
+  font-size: 1rem;
+}
+
+.payment-amount-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.payment-amount-card {
+  flex: 1;
+  min-width: 8rem;
+  padding: 1rem 1.1rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(var(--color-border-rgb));
+  background: rgb(var(--color-bg-rgb));
+}
+
+.payment-amount-card__label {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgb(var(--color-ink-soft-rgb));
+}
+
+.payment-amount-card__value {
+  margin: 0.35rem 0 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: rgb(var(--color-primary-rgb));
+}
+
+.payment-amount-card__value--status {
+  font-size: 1rem;
+  color: rgb(var(--color-success-rgb));
+}
+
+.payment-note {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: rgb(var(--color-ink-muted-rgb));
+}
+
+.payment-note-list {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.payment-note-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: rgb(var(--color-ink-muted-rgb));
+}
+
+.payment-note-list i {
+  margin-top: 0.15rem;
+  color: rgb(var(--color-primary-rgb));
+  font-size: 0.75rem;
+}
+
+.payment-form .app-field {
+  margin-bottom: 1rem;
+}
+
+.payment-form .app-field label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: rgb(var(--color-ink-rgb));
+}
+
+.payment-form .app-input,
+.payment-form .app-select,
+.payment-form input[readonly] {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgb(var(--color-border-rgb));
+  background: rgb(var(--color-bg-rgb));
+  color: rgb(var(--color-ink-rgb));
+  font-size: 0.875rem;
+}
+
+.payment-form input[readonly] {
+  background: rgb(var(--color-surface-2-rgb));
+  color: rgb(var(--color-ink-muted-rgb));
+}
+
+.payment-form input:focus,
+.payment-form select:focus {
+  outline: 2px solid rgb(var(--color-primary-rgb) / 0.4);
+  outline-offset: 1px;
+}
+
+.payment-field-hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  color: rgb(var(--color-ink-soft-rgb));
+}
+
+.payment-method-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgb(var(--color-tertiary-rgb) / 0.35);
+  background: rgb(var(--color-tertiary-light-rgb) / 0.35);
+}
+
+.payment-method-badge__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  background: rgb(var(--color-tertiary-rgb));
+  color: rgb(var(--color-ink-inverse-rgb));
+  font-size: 1rem;
+}
+
+.payment-method-badge__text strong {
+  display: block;
+  font-size: 0.875rem;
+  color: rgb(var(--color-ink-rgb));
+}
+
+.payment-method-badge__text span {
+  font-size: 0.75rem;
+  color: rgb(var(--color-ink-muted-rgb));
+}
+
+.payment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1.25rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid rgb(var(--color-border-rgb));
+}
+
+.payment-submit-btn {
+  width: 100%;
+}
+
+@media (min-width: 480px) {
+  .payment-submit-btn {
+    width: auto;
+    min-width: 14rem;
+  }
+}
+
+/* Redirect screen */
+.payment-redirect-card {
+  max-width: 28rem;
+  margin: 0 auto;
+  text-align: center;
+  padding: 2rem 1.5rem;
+  border-radius: 1rem;
+  border: 1px solid rgb(var(--color-border-rgb));
+  background: rgb(var(--color-surface-rgb));
+  box-shadow: var(--shadow-elevation-1);
+}
+
+.payment-redirect-spinner {
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0 auto 1.25rem;
+  border: 3px solid rgb(var(--color-border-rgb));
+  border-top-color: rgb(var(--color-primary-rgb));
+  border-radius: 50%;
+  animation: payment-spin 0.8s linear infinite;
+}
+
+@keyframes payment-spin {
+  to { transform: rotate(360deg); }
+}
+
+.payment-redirect-card h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: rgb(var(--color-ink-rgb));
+}
+
+.payment-redirect-card p {
+  margin: 0.65rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: rgb(var(--color-ink-muted-rgb));
+}
+
+.payment-redirect-secure {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgb(var(--color-success-rgb));
+}
+
+.payment-redirect-form {
+  margin-top: 1.5rem;
+}

@@ -7,11 +7,10 @@
   {{ super() }}
 
   {% if is_authenticated %}
-  <section class="app-shell">
+  <section class="app-shell home-dashboard">
     <header class="app-hero app-hero--split app-page-header">
       <div class="app-hero-split">
         <div>
-          <p class="app-page-header__label">Dashboard</p>
           <h1>Welcome back, {{ current_user.username }}</h1>
           <p>Quick access to your profile, analyzer, quizzes, preparation plan, and leaderboard.</p>
         </div>

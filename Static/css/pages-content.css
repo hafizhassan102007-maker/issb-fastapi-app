@@ -286,7 +286,244 @@
   margin-top: 0.15rem;
 }
 
-/* ── Course / schedule cards ─────────────────────────────────────────────── */
+/* ── ISSB course schedule (updates page) ─────────────────────────────────── */
+.schedule-grid {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+}
+
+@media (min-width: 768px) {
+  .schedule-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1200px) {
+  .schedule-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.schedule-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 1rem;
+  border: 1px solid rgb(var(--color-border-rgb));
+  background: rgb(var(--color-surface-rgb));
+  box-shadow: var(--shadow-elevation-1);
+  overflow: hidden;
+  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.schedule-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-elevation-2);
+}
+
+.schedule-card__head {
+  padding: 1.15rem 1.25rem 1rem;
+  border-bottom: 1px solid rgb(var(--color-border-rgb));
+}
+
+.schedule-card--army .schedule-card__head {
+  background: linear-gradient(165deg, rgb(var(--color-primary-light-rgb) / 0.65), rgb(var(--color-surface-rgb)));
+  border-bottom-color: rgb(var(--color-primary-rgb) / 0.2);
+}
+
+.schedule-card--paf .schedule-card__head {
+  background: linear-gradient(165deg, rgb(var(--color-info-rgb) / 0.1), rgb(var(--color-surface-rgb)));
+  border-bottom-color: rgb(var(--color-info-rgb) / 0.2);
+}
+
+.schedule-card--navy .schedule-card__head {
+  background: linear-gradient(165deg, rgb(30 58 95 / 0.12), rgb(var(--color-surface-rgb)));
+  border-bottom-color: rgb(30 58 95 / 0.25);
+}
+
+.schedule-card--graduate .schedule-card__head {
+  background: linear-gradient(165deg, rgb(var(--color-tertiary-light-rgb) / 0.5), rgb(var(--color-surface-rgb)));
+  border-bottom-color: rgb(var(--color-tertiary-rgb) / 0.25);
+}
+
+.schedule-card--tech .schedule-card__head {
+  background: linear-gradient(165deg, rgb(var(--color-surface-2-rgb)), rgb(var(--color-surface-rgb)));
+}
+
+.schedule-card--medical .schedule-card__head {
+  background: linear-gradient(165deg, rgb(var(--color-success-rgb) / 0.1), rgb(var(--color-surface-rgb)));
+  border-bottom-color: rgb(var(--color-success-rgb) / 0.2);
+}
+
+.schedule-card__service {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.schedule-card--army .schedule-card__service { color: rgb(var(--color-primary-dark-rgb)); }
+.schedule-card--paf .schedule-card__service { color: rgb(var(--color-info-rgb)); }
+.schedule-card--navy .schedule-card__service { color: rgb(30 64 110); }
+.schedule-card--graduate .schedule-card__service { color: rgb(var(--color-tertiary-dark-rgb)); }
+.schedule-card--tech .schedule-card__service { color: rgb(var(--color-ink-muted-rgb)); }
+.schedule-card--medical .schedule-card__service { color: rgb(var(--color-success-rgb)); }
+
+.schedule-card__title {
+  margin: 0.5rem 0 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: rgb(var(--color-ink-rgb));
+}
+
+.schedule-card__subtitle {
+  margin: 0.2rem 0 0;
+  font-size: 0.8125rem;
+  color: rgb(var(--color-ink-muted-rgb));
+}
+
+.schedule-card__body {
+  padding: 1rem 1.25rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.schedule-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.schedule-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  background: rgb(var(--color-bg-rgb));
+  border: 1px solid rgb(var(--color-border-rgb));
+  color: rgb(var(--color-ink-muted-rgb));
+}
+
+.schedule-chip i {
+  font-size: 0.65rem;
+  opacity: 0.85;
+}
+
+.schedule-card--army .schedule-chip--accent { border-color: rgb(var(--color-primary-rgb) / 0.3); color: rgb(var(--color-primary-dark-rgb)); background: rgb(var(--color-primary-light-rgb) / 0.5); }
+.schedule-card--paf .schedule-chip--accent { border-color: rgb(var(--color-info-rgb) / 0.3); color: rgb(var(--color-info-rgb)); background: rgb(var(--color-info-rgb) / 0.08); }
+.schedule-card--navy .schedule-chip--accent { border-color: rgb(30 58 95 / 0.3); color: rgb(30 64 110); background: rgb(30 58 95 / 0.08); }
+
+.schedule-facts {
+  margin: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.schedule-facts div {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.schedule-facts dt {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgb(var(--color-ink-soft-rgb));
+}
+
+.schedule-facts dd {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: rgb(var(--color-ink-rgb));
+}
+
+.schedule-deadlines {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.schedule-deadline {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.6rem;
+  font-size: 0.8125rem;
+}
+
+.schedule-deadline i {
+  margin-top: 0.1rem;
+  font-size: 0.85rem;
+}
+
+.schedule-deadline--open {
+  background: rgb(var(--color-primary-light-rgb) / 0.45);
+  border: 1px solid rgb(var(--color-primary-rgb) / 0.2);
+  color: rgb(var(--color-ink-rgb));
+}
+
+.schedule-deadline--open i { color: rgb(var(--color-primary-rgb)); }
+
+.schedule-deadline--close {
+  background: rgb(var(--color-bg-rgb));
+  border: 1px solid rgb(var(--color-border-rgb));
+  color: rgb(var(--color-ink-muted-rgb));
+}
+
+.schedule-deadline--close i { color: rgb(var(--color-warning-rgb)); }
+
+.schedule-deadline strong {
+  display: block;
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgb(var(--color-ink-soft-rgb));
+  margin-bottom: 0.1rem;
+}
+
+.schedule-card__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: auto;
+  padding: 0.65rem 1rem;
+  border-radius: 0.65rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: rgb(var(--color-ink-inverse-rgb));
+  background: rgb(var(--color-primary-rgb));
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.schedule-card--paf .schedule-card__cta { background: rgb(var(--color-info-rgb)); }
+.schedule-card--navy .schedule-card__cta { background: rgb(30 64 110); }
+.schedule-card--graduate .schedule-card__cta { background: rgb(var(--color-tertiary-rgb)); }
+.schedule-card--medical .schedule-card__cta { background: rgb(var(--color-success-rgb)); }
+
+.schedule-card__cta:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.schedule-card__cta i {
+  font-size: 0.7rem;
+}
+
+/* Legacy course cards (other sections if used) */
 .cp-cards-grid,
 .cards-grid {
   display: grid;

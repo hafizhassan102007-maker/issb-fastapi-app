@@ -6,90 +6,145 @@
 <link rel="stylesheet" href="{{ url_for('static', path='css/leaderboard.css') }}">
 {% endblock %}
 
-{% block body_class %}app-page leaderboard-page{% endblock %}
+{% block body_class %}content-page leaderboard-page{% endblock %}
 
 {% block content %}
-<section class="app-shell lb-shell">
-  <header class="app-hero app-hero--split app-page-header">
-    <div class="app-hero-split">
-      <div>
-        <p class="app-page-header__label">Performance arena</p>
-        <h1>ISSB leaderboard</h1>
-        <p>
-          Rankings combine quiz, academic, physical, and medical scores. Log in to highlight your row and see your personal rank.
-        </p>
+<header class="app-hero app-page-header app-page-header--center">
+  <p class="app-page-header__label">Compare your progress</p>
+  <h1>Student leaderboard</h1>
+  <p>
+    See where you stand among other ISSB candidates. Rankings use your quiz results, academic scores,
+    and analyzer data (physical &amp; medical).
+  </p>
+</header>
+
+<div class="app-content">
+  <div class="lb-main">
+    <section class="lb-you-banner" aria-label="Your ranking">
+      <div class="lb-you-banner__icon" aria-hidden="true"><i class="fas fa-user-graduate"></i></div>
+      <div class="lb-you-banner__body">
+        <p class="lb-you-banner__label">Your position</p>
+        {% if user_entry %}
+        <p class="lb-you-banner__rank">#{{ user_entry.rank }}</p>
+        <p class="lb-you-banner__name">{{ user_entry.firstname }} {{ user_entry.lastname }}</p>
+        {% elif is_authenticated %}
+        <p class="lb-you-banner__rank">Not ranked yet</p>
+        <p class="lb-you-banner__name">Complete your analyzer and take a quiz to get a score</p>
+        {% else %}
+        <p class="lb-you-banner__rank">—</p>
+        <p class="lb-you-banner__name">Log in to see your rank on the board</p>
+        {% endif %}
       </div>
-      <aside class="lb-aside">
-        <div class="lb-aside__head">
-          <span>Elite squad</span>
-          <span id="leaderboard-top3-count">Top 3</span>
-        </div>
-        <div id="leaderboard-summary" class="lb-summary-grid"></div>
-      </aside>
-    </div>
-  </header>
+      <div class="lb-you-banner__score">
+        <p class="lb-you-banner__label">Overall score</p>
+        <p class="lb-you-banner__value">{% if user_entry %}{{ user_entry.overall_score }}{% else %}—{% endif %}</p>
+      </div>
+    </section>
 
-  <div class="app-panel lb-panel">
-    <div id="leaderboard-loading" class="lb-loading">
-      Loading leaderboard…
-    </div>
-
-    <div id="leaderboard-content" class="hidden space-y-8">
-      <div class="grid gap-4 sm:grid-cols-3">
-        <div class="lb-stat">
-          <p class="lb-stat__label">Your rank</p>
-          <p id="user-rank" class="lb-stat__value">#0</p>
-          <p id="user-name" class="lb-stat__hint">Loading candidate</p>
-        </div>
-        <div class="lb-stat">
-          <p class="lb-stat__label">Overall score</p>
-          <p id="user-score" class="lb-stat__value">0</p>
-          <p class="lb-stat__hint">Combined performance index</p>
-        </div>
-        <div class="lb-stat">
-          <p class="lb-stat__label">Active entries</p>
-          <p id="entry-count" class="lb-stat__value">0</p>
-          <p class="lb-stat__hint">Users ranked</p>
+    <div class="lb-metrics">
+      <div class="lb-metric">
+        <span class="lb-metric__icon" aria-hidden="true"><i class="fas fa-users"></i></span>
+        <div>
+          <p class="lb-metric__label">Students ranked</p>
+          <p class="lb-metric__value">{{ entries|length }}</p>
         </div>
       </div>
-
-      <div class="grid gap-6 xl:grid-cols-[0.7fr_1.3fr]">
-        <div class="lb-block">
-          <h2 class="lb-block__title">Top 3 commanders</h2>
-          <div id="top3-cards" class="space-y-4"></div>
+      <div class="lb-metric">
+        <span class="lb-metric__icon" aria-hidden="true"><i class="fas fa-trophy"></i></span>
+        <div>
+          <p class="lb-metric__label">Highest overall</p>
+          <p class="lb-metric__value">{{ entries[0].overall_score if entries else 0 }}</p>
         </div>
+      </div>
+      <div class="lb-metric">
+        <span class="lb-metric__icon" aria-hidden="true"><i class="fas fa-book-open"></i></span>
+        <div>
+          <p class="lb-metric__label">Best quiz score</p>
+          <p class="lb-metric__value">{{ entries[0].quiz_score if entries else 0 }}</p>
+        </div>
+      </div>
+    </div>
 
-        <div class="lb-block">
-          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p class="lb-block__eyebrow">Full leaderboard</p>
-              <h2 class="lb-block__title lb-block__title--flush">All candidates</h2>
-            </div>
-            <span class="lb-badge">Live data</span>
+    <section class="lb-section" aria-labelledby="lb-top3-title">
+      <div class="lb-section__head">
+        <h2 id="lb-top3-title" class="lb-section__title">Top 3 students</h2>
+        <p class="lb-section__desc">Highest overall scores right now</p>
+      </div>
+      {% if top3 %}
+      <div class="lb-podium">
+        {% for item in top3 %}
+        <article class="lb-podium-card lb-podium-card--{{ loop.index }}">
+          <span class="lb-podium-medal" aria-hidden="true">{% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% else %}🥉{% endif %}</span>
+          <p class="lb-podium-place">{% if loop.index == 1 %}1st place{% elif loop.index == 2 %}2nd place{% else %}3rd place{% endif %}</p>
+          <h3 class="lb-podium-name">{{ item.firstname }} {{ item.lastname }}</h3>
+          <p class="lb-podium-overall">{{ item.overall_score }}<span>overall score</span></p>
+          <div class="lb-score-chips">
+            <span class="lb-score-chip">Quiz {{ item.quiz_score }}</span>
+            <span class="lb-score-chip">Academic {{ item.academic_score }}</span>
+            <span class="lb-score-chip">Physical {{ item.physical_score }}</span>
+            <span class="lb-score-chip">Medical {{ item.medical_score }}</span>
           </div>
-          <div class="lb-table-wrap">
-            <table class="lb-table">
-              <thead>
-                <tr>
-                  <th>Rank</th>
-                  <th>Name</th>
-                  <th>Overall</th>
-                  <th>Quiz</th>
-                  <th>Academic</th>
-                  <th>Physical</th>
-                  <th>Medical</th>
-                </tr>
-              </thead>
-              <tbody id="leaderboard-table"></tbody>
-            </table>
-          </div>
-        </div>
+        </article>
+        {% endfor %}
       </div>
-    </div>
+      {% else %}
+      <p class="lb-empty">No rankings yet. Complete your analyzer and take a quiz to appear here.</p>
+      {% endif %}
+    </section>
+
+    <section class="lb-section" aria-labelledby="lb-table-title">
+      <div class="lb-section__head">
+        <h2 id="lb-table-title" class="lb-section__title">Full rankings</h2>
+        <p class="lb-section__desc">All candidates · your row is highlighted when logged in</p>
+      </div>
+      <div class="lb-table-wrap">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th scope="col">Rank</th>
+              <th scope="col">Name</th>
+              <th scope="col">Overall</th>
+              <th scope="col">Quiz</th>
+              <th scope="col">Academic</th>
+              <th scope="col">Physical</th>
+              <th scope="col">Medical</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if entries %}
+            {% for item in entries %}
+            <tr class="leaderboard-row{% if user_entry and item.user_id == user_entry.user_id %} leaderboard-highlight{% endif %}">
+              <td>
+                {% if item.rank == 1 %}
+                <span class="lb-rank-badge lb-rank-badge--gold">#1</span>
+                {% elif item.rank == 2 %}
+                <span class="lb-rank-badge lb-rank-badge--silver">#2</span>
+                {% elif item.rank == 3 %}
+                <span class="lb-rank-badge lb-rank-badge--bronze">#3</span>
+                {% else %}
+                <span class="lb-rank-badge">#{{ item.rank }}</span>
+                {% endif %}
+              </td>
+              <td class="lb-name-cell">{{ item.firstname }} {{ item.lastname }}</td>
+              <td class="lb-score-cell">{{ item.overall_score }}</td>
+              <td class="lb-score-cell">{{ item.quiz_score }}</td>
+              <td class="lb-score-cell">{{ item.academic_score }}</td>
+              <td class="lb-score-cell">{{ item.physical_score }}</td>
+              <td class="lb-score-cell">{{ item.medical_score }}</td>
+            </tr>
+            {% endfor %}
+            {% else %}
+            <tr class="lb-table-empty">
+              <td colspan="7">
+                No students on the board yet. Be the first — complete your profile and take a quiz.
+              </td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+      <p class="lb-table-hint"><i class="fas fa-arrows-left-right" aria-hidden="true"></i> Swipe sideways on mobile to see all columns</p>
+    </section>
   </div>
-</section>
-{% endblock %}
-
-{% block extra_js %}
-<script src="{{ url_for('static', path='js/leaderboard.js') }}"></script>
+</div>
 {% endblock %}

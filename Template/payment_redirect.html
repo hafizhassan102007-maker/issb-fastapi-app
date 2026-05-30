@@ -1,37 +1,45 @@
 {% extends "base.html" %}
 
-{% block title %}Redirecting to JazzCash | ISSB Smart Study{% endblock %}
-{% block body_class %}payment-redirect-page{% endblock %}
+{% block title %}Connecting to JazzCash | ISSB Smart Study{% endblock %}
+{% block body_class %}content-page payment-redirect-page{% endblock %}
 
 {% block extra_css %}
-<style>
-.payment-redirect-page main { min-height: calc(100vh - 128px); }
-</style>
+<link rel="stylesheet" href="{{ url_for('static', path='css/payment.css') }}">
 {% endblock %}
 
 {% block content %}
-<main class="max-w-4xl mx-auto px-4 py-20 text-center text-white">
-  <div class="rounded-[2rem] border border-[#1f5c2e] bg-[#071b11] p-10 shadow-2xl shadow-[#0f3e18]/40">
-    <p class="text-sm uppercase tracking-[0.35em] text-[#77e4a8]">Redirecting</p>
-    <h1 class="mt-6 text-4xl font-extrabold">Please wait while we redirect you to JazzCash</h1>
-    <p class="mt-4 text-gray-300">Your payment request is being prepared. If you are not redirected automatically, click the button below.</p>
+<header class="app-hero app-page-header app-page-header--center">
+  <p class="app-page-header__label">Secure checkout</p>
+  <h1>Connecting to JazzCash</h1>
+  <p>Please wait — we are sending you to the JazzCash wallet screen to complete your payment.</p>
+</header>
 
-    <form id="paymentRedirectForm" method="post" action="{{ payment_url }}">
+<div class="app-content">
+  <div class="payment-redirect-card">
+    <div class="payment-redirect-spinner" role="status" aria-label="Loading"></div>
+    <span class="payment-brand"><i class="fas fa-wallet"></i> JazzCash</span>
+    <h2>Redirecting you now…</h2>
+    <p>Do not close this tab. You will enter your JazzCash PIN on the next screen.</p>
+    <p class="payment-redirect-secure"><i class="fas fa-shield-halved"></i> Encrypted payment request</p>
+
+    <form id="paymentRedirectForm" method="post" action="{{ payment_url }}" class="payment-redirect-form">
       {% for name, value in params.items() %}
-      <input type="hidden" name="{{ name }}" value="{{ value }}" />
+      <input type="hidden" name="{{ name }}" value="{{ value }}">
       {% endfor %}
-      <button type="submit" class="mt-8 inline-flex rounded-3xl bg-[#22c55e] px-8 py-4 text-sm font-bold uppercase text-black transition hover:bg-[#16a34a]">
-        Continue to JazzCash
+      <button type="submit" class="app-btn app-btn--primary">
+        <i class="fas fa-arrow-right"></i> Continue to JazzCash
       </button>
     </form>
   </div>
-</main>
+</div>
+{% endblock %}
 
+{% block extra_js %}
 <script>
-  window.addEventListener('DOMContentLoaded', function() {
-    const form = document.getElementById('paymentRedirectForm');
+  window.addEventListener('DOMContentLoaded', function () {
+    var form = document.getElementById('paymentRedirectForm');
     if (form) {
-      setTimeout(() => form.submit(), 500);
+      setTimeout(function () { form.submit(); }, 600);
     }
   });
 </script>

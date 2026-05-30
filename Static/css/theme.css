@@ -73,10 +73,15 @@ body.army-ui {
   background-color: rgb(var(--color-bg-rgb));
   color: rgb(var(--color-ink-rgb));
   min-height: 100vh;
+  /* Grid layout: nav | main | footer (auto rows — same flow as legacy / updates) */
+  display: grid;
+  grid-template-rows: auto auto auto;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 main {
   background-color: rgb(var(--color-bg-rgb));
+  min-width: 0;
 }
 
 /* =========================================================================
@@ -556,16 +561,12 @@ main {
 }
 
 #page-loader .animate-pulse {
-  background: linear-gradient(90deg,
-    rgb(var(--color-surface-2-rgb)),
-    rgb(var(--color-border-rgb)),
-    rgb(var(--color-surface-2-rgb));
-  );
+  background: linear-gradient(90deg, var(--color-surface-2) 0%, var(--color-border) 50%, var(--color-surface-2) 100%);
   background-size: 200% 100%;
-  animation: pulse 1.5s infinite;
+  animation: page-loader-shimmer 1.5s infinite;
 }
 
-@keyframes pulse {
+@keyframes page-loader-shimmer {
   0%, 100% { background-position: 0% 0%; }
   50% { background-position: 100% 0%; }
 }
@@ -734,7 +735,7 @@ main {
 
 /* ── Site footer (all pages via base.html) ─────────────────────────────── */
 .site-footer {
-  margin-top: auto;
+  margin-top: 0;
   border-top: 1px solid rgb(var(--color-border-rgb));
   background: rgb(var(--color-surface-rgb));
   color: rgb(var(--color-ink-muted-rgb));

@@ -72,7 +72,7 @@
     <link rel="icon" type="image/png" href="{{ url_for('static', path='logo1.png') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
-<body class="bg-app text-ink army-ui flex min-h-screen flex-col {% block body_class %}{% endblock %}">
+<body class="bg-app text-ink army-ui min-h-screen {% block body_class %}{% endblock %}">
   <div id="page-loader" class="fixed inset-0 z-[9999] flex flex-col">
     <div class="flex h-16 items-center justify-between border-b border-token-border px-6">
       <div class="h-8 w-28 rounded-lg bg-surface-2 animate-pulse"></div>
@@ -225,7 +225,7 @@
 </style>
 <noscript><style>#page-loader{display:none !important;}</style></noscript>
 {% block extra_css %}{% endblock %}
-<main class="flex-1 w-full">
+<main class="w-full">
 {% block content %}
 {% endblock %}
 </main>

@@ -1,7 +1,29 @@
 /* App pages — planner, feedback, courses, analyzer, quiz, stats (M3 light) */
 
-.app-page {
-  padding: 0 0 3rem;
+body.app-page,
+body.content-page {
+  padding: 0;
+}
+
+body.app-page main,
+body.content-page main {
+  padding-bottom: 0;
+}
+
+/* Page body — matches legacy .legacy-timeline bottom spacing */
+.app-content {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 3rem;
+}
+
+.app-content--narrow {
+  max-width: 48rem;
+}
+
+/* Logged-in home (/) — bottom padding on whole shell before footer (matches update page sections) */
+.app-page .home-dashboard {
+  padding-bottom: 3rem;
 }
 
 .landing-hero {
@@ -21,18 +43,19 @@
   }
 }
 
-/* Full-width hero under nav — matches legacy / updates green fade */
-.app-hero {
-  --app-hero-pad-x: clamp(1rem, calc(50vw - 38rem + 1rem), 2rem);
-  width: 100vw;
-  max-width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
-  margin-bottom: 2rem;
-  padding: 2.5rem var(--app-hero-pad-x) 2rem;
+/* Full-width hero — direct child of main (same pattern as legacy .cp-hero) */
+main > .app-hero {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 2.5rem 1.5rem 2rem;
   box-sizing: border-box;
   background: linear-gradient(180deg, rgb(var(--color-primary-light-rgb)) 0%, rgb(var(--color-bg-rgb)) 100%);
   border-bottom: 1px solid rgb(var(--color-border-rgb));
+}
+
+.analyzer-page main > .app-hero {
+  padding-bottom: 2rem;
 }
 
 .app-hero.app-header-row {
@@ -515,6 +538,34 @@
   border-radius: 999px;
   background: rgb(var(--color-primary-rgb));
   transition: width 0.5s ease;
+}
+
+.app-progress-meter {
+  display: block;
+  width: 100%;
+  height: 0.75rem;
+  border: 1px solid rgb(var(--color-border-rgb));
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgb(var(--color-surface-2-rgb));
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.app-progress-meter::-webkit-progress-bar {
+  background: rgb(var(--color-surface-2-rgb));
+  border-radius: 999px;
+}
+
+.app-progress-meter::-webkit-progress-value {
+  background: rgb(var(--color-primary-rgb));
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
+.app-progress-meter::-moz-progress-bar {
+  background: rgb(var(--color-primary-rgb));
+  border-radius: 999px;
 }
 
 .app-detail-row {

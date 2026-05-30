@@ -1,19 +1,16 @@
 {% extends "base.html" %}
-{% block body_class %}app-page{% endblock %}
+{% block body_class %}content-page analyzer-page{% endblock %}
 {% block content %}
-<section class="app-shell">
 {% set analyzer_active = "medical" %}
-  <div class="app-hero app-header-row">
+<div class="app-hero app-header-row">
     <header class="app-page-header">
-      <p class="app-page-header__label">Candidate analyzer</p>
       <h1>Medical assessment</h1>
       <p>Record height, weight, vision, and medical findings.</p>
     </header>
     {% include "partials/analyzer_nav.html" %}
-  </div>
+</div>
 
-    
-
+<div class="app-content">
     <div class="mb-8 focus-panel rounded-3xl px-8 py-6">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
@@ -138,5 +135,5 @@
             </div>
         </div>
     </div>
-</section>
+</div>
 {% endblock %}

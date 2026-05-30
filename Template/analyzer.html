@@ -1,20 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Analyzer | ISSB Smart Study{% endblock %}
-{% block body_class %}app-page{% endblock %}
+{% block body_class %}content-page analyzer-page{% endblock %}
 {% block content %}
 {% set analyzer_active = "summary" %}
-<section class="app-shell">
-  <div class="app-hero app-header-row">
-    <header class="app-page-header">
-      <p class="app-page-header__label">Candidate analyzer</p>
-      <h1>Candidate analyzer</h1>
-      <p>Review physical, medical, and academic readiness in one place.</p>
-    </header>
-    {% include "partials/analyzer_nav.html" %}
-  </div>
+<div class="app-hero app-header-row">
+  <header class="app-page-header">
+    <h1>Candidate analyzer</h1>
+    <p>Review physical, medical, and academic readiness in one place.</p>
+  </header>
+  {% include "partials/analyzer_nav.html" %}
+</div>
 
-    
-
+<div class="app-content">
     <div class="mb-8 focus-panel rounded-3xl px-8 py-6">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
@@ -38,9 +35,12 @@
             </div>
             <span class="text-2xl font-bold text-primary">{{ report.completion_percentage }}%</span>
         </div>
-        <div class="app-progress-track">
-            <div class="app-progress-bar" style="width: {{ report.completion_percentage }}%"></div>
-        </div>
+        <progress
+          class="app-progress-meter"
+          value="{{ report.completion_percentage }}"
+          max="100"
+          aria-label="Profile completion"
+        ></progress>
         {% if report.completion_percentage < 100 %}
         <div class="mt-4 flex flex-wrap gap-2">
             {% if report.physical_grade == 'Pending' %}<span class="app-tag">Physical missing</span>{% endif %}
@@ -218,5 +218,5 @@
             </div>
         </div>
     </div>
-</section>
+</div>
 {% endblock %}

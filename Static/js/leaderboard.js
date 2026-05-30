@@ -1,59 +1,56 @@
 const leaderboardLoading = document.getElementById('leaderboard-loading');
 const leaderboardContent = document.getElementById('leaderboard-content');
 const leaderboardTable = document.getElementById('leaderboard-table');
-const userRankEl = document.getElementById('user-rank');
-const userNameEl = document.getElementById('user-name');
-const userScoreEl = document.getElementById('user-score');
+const youBanner = document.getElementById('lb-you-banner');
+const userRankDisplay = document.getElementById('user-rank-display');
+const userNameDisplay = document.getElementById('user-name-display');
+const userScoreDisplay = document.getElementById('user-score-display');
 const entryCountEl = document.getElementById('entry-count');
-const top3Cards = document.getElementById('top3-cards');
-const leaderboardSummary = document.getElementById('leaderboard-summary');
+const topOverallEl = document.getElementById('top-overall');
+const topQuizEl = document.getElementById('top-quiz');
+const top3Podium = document.getElementById('top3-podium');
+const top3Empty = document.getElementById('lb-top3-empty');
 
-const TOP3_ROLES = ['Commander', 'Lieutenant', 'Captain'];
+const MEDALS = ['🥇', '🥈', '🥉'];
+const PLACES = ['1st place', '2nd place', '3rd place'];
+const PODIUM_CLASS = ['lb-podium-card--1', 'lb-podium-card--2', 'lb-podium-card--3'];
 
-function summaryCard(label, value) {
-  return `
-    <div class="lb-summary-card">
-      <p class="lb-summary-card__label">${label}</p>
-      <p class="lb-summary-card__value">${value}</p>
-    </div>
-  `;
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text ?? '';
+  return div.innerHTML;
 }
 
-function progressRow(label, value) {
-  const width = Math.min(Number(value) || 0, 100);
-  return `
-    <div class="lb-progress-row">
-      <div class="lb-progress-labels">
-        <span>${label}</span>
-        <span>${value}</span>
-      </div>
-      <div class="lb-progress-track">
-        <div class="lb-progress-bar" style="width: ${width}%;"></div>
-      </div>
-    </div>
-  `;
-}
-
-function top3Card(item, index) {
-  const metrics = [
-    ['Overall', item.overall_score],
+function scoreChips(item) {
+  const chips = [
     ['Quiz', item.quiz_score],
     ['Academic', item.academic_score],
     ['Physical', item.physical_score],
     ['Medical', item.medical_score],
   ];
+  return chips
+    .map(([label, val]) => `<span class="lb-score-chip">${label} ${escapeHtml(String(val))}</span>`)
+    .join('');
+}
 
+function podiumCard(item, index) {
+  const placeClass = PODIUM_CLASS[index] || '';
   return `
-    <div class="leaderboard-card">
-      <div class="flex items-center justify-between gap-3">
-        <span class="lb-top3-rank">#${item.rank}</span>
-        <span class="lb-top3-role">${TOP3_ROLES[index] || 'Elite'}</span>
-      </div>
-      <h3 class="lb-top3-name">${item.firstname} ${item.lastname}</h3>
-      <p class="lb-top3-meta">Overall ${item.overall_score} · Quiz ${item.quiz_score} · Acad ${item.academic_score}</p>
-      ${metrics.map(([label, val]) => progressRow(label, val)).join('')}
-    </div>
+    <article class="lb-podium-card ${placeClass}">
+      <span class="lb-podium-medal" aria-hidden="true">${MEDALS[index] || '★'}</span>
+      <p class="lb-podium-place">${PLACES[index] || `Rank ${item.rank}`}</p>
+      <h3 class="lb-podium-name">${escapeHtml(item.firstname)} ${escapeHtml(item.lastname)}</h3>
+      <p class="lb-podium-overall">${escapeHtml(String(item.overall_score))}<span>overall score</span></p>
+      <div class="lb-score-chips">${scoreChips(item)}</div>
+    </article>
   `;
+}
+
+function rankBadge(rank) {
+  if (rank === 1) return `<span class="lb-rank-badge lb-rank-badge--gold">#1</span>`;
+  if (rank === 2) return `<span class="lb-rank-badge lb-rank-badge--silver">#2</span>`;
+  if (rank === 3) return `<span class="lb-rank-badge lb-rank-badge--bronze">#3</span>`;
+  return `<span class="lb-rank-badge">#${rank}</span>`;
 }
 
 function tableRow(item, userEntry) {
@@ -64,15 +61,37 @@ function tableRow(item, userEntry) {
 
   return `
     <tr class="${highlight}">
-      <td class="lb-rank-cell">${item.rank}</td>
-      <td class="lb-name-cell">${item.firstname} ${item.lastname}</td>
-      <td>${item.overall_score}</td>
-      <td>${item.quiz_score}</td>
-      <td>${item.academic_score}</td>
-      <td>${item.physical_score}</td>
-      <td>${item.medical_score}</td>
+      <td>${rankBadge(item.rank)}</td>
+      <td class="lb-name-cell">${escapeHtml(item.firstname)} ${escapeHtml(item.lastname)}</td>
+      <td class="lb-score-cell">${escapeHtml(String(item.overall_score))}</td>
+      <td class="lb-score-cell">${escapeHtml(String(item.quiz_score))}</td>
+      <td class="lb-score-cell">${escapeHtml(String(item.academic_score))}</td>
+      <td class="lb-score-cell">${escapeHtml(String(item.physical_score))}</td>
+      <td class="lb-score-cell">${escapeHtml(String(item.medical_score))}</td>
     </tr>
   `;
+}
+
+function updateYouBanner(userEntry, isAuthenticated) {
+  if (userEntry) {
+    youBanner.classList.remove('hidden');
+    userRankDisplay.textContent = `#${userEntry.rank}`;
+    userNameDisplay.textContent = `${userEntry.firstname} ${userEntry.lastname}`;
+    userScoreDisplay.textContent = String(userEntry.overall_score);
+    return;
+  }
+
+  youBanner.classList.remove('hidden');
+  if (!isAuthenticated) {
+    userRankDisplay.textContent = '—';
+    userNameDisplay.textContent = 'Log in to see your rank on the board';
+    userScoreDisplay.textContent = '—';
+    return;
+  }
+
+  userRankDisplay.textContent = 'Not ranked yet';
+  userNameDisplay.textContent = 'Complete your analyzer and take a quiz to get a score';
+  userScoreDisplay.textContent = '—';
 }
 
 async function loadLeaderboard() {
@@ -89,36 +108,38 @@ async function loadLeaderboard() {
     const { entries, top3, user_entry, is_authenticated } = data;
     const leader = top3[0];
 
-    leaderboardSummary.innerHTML = [
-      summaryCard('Best quiz score', leader ? leader.quiz_score : '0'),
-      summaryCard('Best academic score', leader ? leader.academic_score : '0'),
-      summaryCard('Top overall', leader ? leader.overall_score : '0'),
-    ].join('');
+    entryCountEl.textContent = String(entries.length);
+    topOverallEl.textContent = leader ? String(leader.overall_score) : '0';
+    topQuizEl.textContent = leader ? String(leader.quiz_score) : '0';
 
-    if (user_entry) {
-      userRankEl.textContent = `#${user_entry.rank}`;
-      userNameEl.textContent = `${user_entry.firstname} ${user_entry.lastname}`;
-      userScoreEl.textContent = `${user_entry.overall_score}`;
-    } else if (!is_authenticated) {
-      userRankEl.textContent = '—';
-      userNameEl.textContent = 'Log in to see your rank';
-      userScoreEl.textContent = '—';
+    updateYouBanner(user_entry, is_authenticated);
+
+    if (top3.length === 0) {
+      top3Podium.innerHTML = '';
+      top3Empty.classList.remove('hidden');
     } else {
-      userRankEl.textContent = 'N/A';
-      userNameEl.textContent = 'No record found';
-      userScoreEl.textContent = '0';
+      top3Empty.classList.add('hidden');
+      top3Podium.innerHTML = top3.map(podiumCard).join('');
     }
 
-    entryCountEl.textContent = entries.length;
-    top3Cards.innerHTML = top3.map(top3Card).join('');
-    leaderboardTable.innerHTML = entries.map((item) => tableRow(item, user_entry)).join('');
+    if (entries.length === 0) {
+      leaderboardTable.innerHTML = `
+        <tr class="lb-table-empty">
+          <td colspan="7">
+            No students on the board yet. Be the first — complete your profile and take a quiz.
+          </td>
+        </tr>
+      `;
+    } else {
+      leaderboardTable.innerHTML = entries.map((item) => tableRow(item, user_entry)).join('');
+    }
 
     leaderboardLoading.classList.add('hidden');
     leaderboardContent.classList.remove('hidden');
     leaderboardContent.classList.add('lb-animate-in');
   } catch (error) {
-    leaderboardLoading.textContent =
-      'Unable to load leaderboard data right now. Please refresh the page.';
+    leaderboardLoading.innerHTML =
+      '<p>Could not load rankings. Please refresh the page or try again later.</p>';
     console.error(error);
   }
 }

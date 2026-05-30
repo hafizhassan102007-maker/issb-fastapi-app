@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Feedback | ISSB Smart Study{% endblock %}
-{% block body_class %}app-page{% endblock %}
+{% block body_class %}content-page feedback-page{% endblock %}
 {% block content %}
-<section class="app-shell">
-  <header class="app-hero app-page-header app-page-header--center">
-    <p class="app-page-header__label">Your voice matters</p>
-    <h1>Share your feedback</h1>
-    <p>Rate your experience and tell us how we can improve ISSB Smart Study for candidates.</p>
-  </header>
+<header class="app-hero app-page-header app-page-header--center">
+  <p class="app-page-header__label">Your voice matters</p>
+  <h1>Share your feedback</h1>
+  <p>Rate your experience and tell us how we can improve ISSB Smart Study for candidates.</p>
+</header>
 
-  <div class="app-panel" style="max-width:40rem;margin:0 auto">
+<div class="app-content app-content--narrow">
+  <div class="app-panel">
     {% if success_message %}
     <div class="app-alert app-alert--success" role="alert">{{ success_message }}</div>
     {% endif %}
@@ -43,7 +43,7 @@
 
   <section class="mt-12">
     <h2 class="text-center text-xl font-bold text-ink mb-6">Contact us</h2>
-    <div class="app-contact-grid" style="max-width:48rem;margin:0 auto">
+    <div class="app-contact-grid">
       <div class="app-contact-card">
         <span style="font-size:1.75rem">📞</span>
         <h3>Phone</h3>
@@ -68,7 +68,7 @@
       </div>
     </div>
   </section>
-</section>
+</div>
 
 <script>
   const stars = document.querySelectorAll('.star');
