@@ -113,7 +113,7 @@
           <button formaction="/quiz/navigate" type="submit" name="direction" value="prev" class="app-btn app-btn--ghost" {% if (current_index_plus_1 or 1) <= 1 %}disabled{% endif %}>
             <i class="fas fa-arrow-left"></i> Previous
           </button>
-          <button formaction="/quiz/navigate" type="submit" name="direction" value="next" class="app-btn app-btn--ghost" {% if (current_index_plus_1 or 1) >= (total_questions or 1) %}style="display:none"{% endif %}>
+          <button formaction="/quiz/navigate" type="submit" name="direction" value="next" class="app-btn app-btn--ghost" {% if (current_index_plus_1 or 1) >= (total_questions or 1) %}disabled{% endif %}>
             Next <i class="fas fa-arrow-right"></i>
           </button>
         </div>
@@ -122,6 +122,8 @@
 
     <form method="post" action="/quiz/submit" id="quiz-submit-form" class="quiz-submit-block">
       <input type="hidden" name="attempt_id" value="{{ attempt_id }}">
+      <input type="hidden" name="question_id" value="{{ question.id }}">
+      <input type="hidden" name="option_key" value="" id="submit-option-key">
       <input type="hidden" name="is_timeout" value="false" id="quiz-is-timeout">
       <p class="quiz-submit-hint"><i class="fas fa-circle-info"></i> Submit when you have answered all questions. The timer will auto-submit when time runs out.</p>
       <button type="submit" class="app-btn app-btn--primary quiz-submit-btn"><i class="fas fa-paper-plane"></i> Submit test</button>
