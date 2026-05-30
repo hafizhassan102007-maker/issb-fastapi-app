@@ -3,10 +3,9 @@ import os
 from collections import Counter
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
-from hashlib import sha256
 from pathlib import Path
 from typing import Optional
-from urllib.parse import urlencode, urlparse
+from urllib.parse import urlencode
 from uuid import uuid4
 
 from fastapi import Depends, FastAPI, Request, Response
@@ -23,7 +22,7 @@ except ImportError:
 
 import auth
 from database import create_db_and_tables, get_session
-from models import AnalyzerData, Feedback, QuizAttempt, QuizQuestion, User
+from models import AnalyzerData, Feedback, PaymentSubmission, QuizAttempt, QuizQuestion, User
 
 # Constants and configuration
 ADMIN_KEY = os.environ.get("ADMIN_KEY", "wefour")
@@ -40,13 +39,31 @@ jinja_env = Environment(
     autoescape=select_autoescape(["html", "xml"]),
 )
 
-JAZZCASH_MERCHANT_ID = os.environ.get("JAZZCASH_MERCHANT_ID", "")
-JAZZCASH_PASSWORD = os.environ.get("JAZZCASH_PASSWORD", "")
-JAZZCASH_INTEGRITY_SALT = os.environ.get("JAZZCASH_INTEGRITY_SALT", "")
-JAZZCASH_PAYMENT_URL = "https://payments.jazzcash.com.pk/ApplicationAPI/API/2.0/Purchase/DoMWalletTransaction"
-JAZZCASH_RETURN_URL = os.environ.get("JAZZCASH_RETURN_URL", "")
-JAZZCASH_AMOUNT_PKR = "1200.00"
-JAZZCASH_AMOUNT_PAISE = "120000"
+PREMIUM_PRICE_PKR = os.environ.get("PREMIUM_PRICE_PKR", "1200")
+
+PAYMENT_ACCOUNTS = [
+    {
+        "id": "jazzcash_hammad",
+        "holder": "Syed Hammad Raza",
+        "number": "03334726885",
+        "method": "JazzCash",
+        "icon": "wallet",
+    },
+    {
+        "id": "easypaisa_huzaifa",
+        "holder": "Muhammad Huzaifa Waqas",
+        "number": "03344112202",
+        "method": "Easypaisa",
+        "icon": "mobile-screen",
+    },
+]
+
+MODULE_NAMES = {
+    "premium_course": "Premium Course Access",
+    "psycho": "Psychologist Test Package",
+    "gto": "GTO Preparation Package",
+    "deputy": "Deputy President Interview Coaching",
+}
 
 # FastAPI app and template setup
 @asynccontextmanager
@@ -119,22 +136,27 @@ def _require_admin_user_email(request: Request, session: Session) -> bool:
     return bool(admin_user and (admin_user.email or "").lower() == ADMIN_EMAIL.lower())
 
 
-def generate_jazzcash_secure_hash(params: dict[str, str]) -> str:
-    """Create JazzCash secure hash for payment redirection."""
-    raw = (
-        params.get("pp_Amount", "")
-        + params.get("pp_BillReference", "")
-        + params.get("pp_Description", "")
-        + params.get("pp_Language", "")
-        + params.get("pp_MerchantID", "")
-        + params.get("pp_Password", "")
-        + params.get("pp_ReturnURL", "")
-        + params.get("pp_TxnCurrency", "")
-        + params.get("pp_TxnDateTime", "")
-        + params.get("pp_TxnRefNo", "")
-        + JAZZCASH_INTEGRITY_SALT
-    )
-    return sha256(raw.encode("utf-8")).hexdigest()
+def _module_name(module_id: str) -> str:
+    return MODULE_NAMES.get(module_id, "Premium Course Access")
+
+
+def _payment_account(account_id: str) -> dict | None:
+    return next((a for a in PAYMENT_ACCOUNTS if a["id"] == account_id), None)
+
+
+def _user_pending_payment(session: Session, user_id: int) -> PaymentSubmission | None:
+    return session.exec(
+        select(PaymentSubmission)
+        .where(PaymentSubmission.user_id == user_id, PaymentSubmission.status == "pending")
+        .order_by(PaymentSubmission.submitted_at.desc())
+    ).first()
+
+
+def _grant_premium_access(session: Session, user: User) -> None:
+    user.premium_access = True
+    user.premium_activated_at = datetime.now(timezone.utc)
+    session.add(user)
+    session.commit()
 
 
 def _render_premium_page(request: Request, current_user: User, premium_status: str | None = None, message: str | None = None) -> HTMLResponse:
@@ -146,20 +168,6 @@ def _render_premium_page(request: Request, current_user: User, premium_status: s
         premium_status=premium_status,
         message=message,
     )
-
-
-def is_valid_jazzcash_return_url(return_url: str | None) -> bool:
-    if not return_url:
-        return False
-    parsed = urlparse(return_url)
-    if parsed.scheme.lower() != "https":
-        return False
-    if not parsed.netloc:
-        return False
-    hostname = parsed.hostname or ""
-    if hostname in ("localhost", "127.0.0.1"):
-        return False
-    return True
 
 
 def safe_int(value: str | None) -> int | None:
@@ -1117,131 +1125,139 @@ async def get_update(request: Request, session: Session = Depends(get_session)):
 
 @app.get("/payment")
 async def payment_page(request: Request, session: Session = Depends(get_session), module: str | None = None):
-    """Render the JazzCash payment form page."""
-    current_user = get_current_user(request, session)
-    if not current_user:
-        return RedirectResponse(url=f"/login?{urlencode({'next': '/payment'})}", status_code=303)
+    """Render manual payment instructions and receipt submission form."""
+    current_user, redirect_response = require_user(request, session, next_page="/payment")
+    if redirect_response:
+        return redirect_response
 
     module_id = module or "premium_course"
-    module_name = {
-        "premium_course": "Premium Course Access",
-        "psycho": "Psychologist Test Package",
-        "gto": "GTO Preparation Package",
-        "deputy": "Deputy President Interview Coaching",
-    }.get(module_id, "Premium Course Access")
+    pending = _user_pending_payment(session, current_user.id)
 
     return render_template(
         request,
         "payment.html",
         **page_auth_context(request, session),
-        amount_display=JAZZCASH_AMOUNT_PKR,
-        amount_value=JAZZCASH_AMOUNT_PAISE,
+        amount_display=PREMIUM_PRICE_PKR,
         module_id=module_id,
-        module_name=module_name,
+        module_name=_module_name(module_id),
+        payment_accounts=PAYMENT_ACCOUNTS,
+        pending_submission=pending,
+        has_premium=current_user.premium_access,
         error_message=request.query_params.get("error"),
         success_message=request.query_params.get("success"),
-        return_url_valid=is_valid_jazzcash_return_url(JAZZCASH_RETURN_URL),
     )
 
 
 @app.post("/payment")
 async def submit_payment(request: Request, session: Session = Depends(get_session)):
-    """Create a JazzCash payment request and redirect the user to the payment gateway."""
-    current_user = get_current_user(request, session)
-    if not current_user:
-        return RedirectResponse(url=f"/login?{urlencode({'next': '/payment'})}", status_code=303)
+    """Save a manual payment receipt for admin approval."""
+    current_user, redirect_response = require_user(request, session, next_page="/payment")
+    if redirect_response:
+        return redirect_response
+
+    if current_user.premium_access:
+        return RedirectResponse(url="/premiumcourse", status_code=303)
+
+    if _user_pending_payment(session, current_user.id):
+        return RedirectResponse(
+            url=f"/payment?{urlencode({'error': 'You already have a payment under review. Please wait for admin approval.'})}",
+            status_code=303,
+        )
 
     form = await request.form()
     module_id = str(form.get("module") or "premium_course")
-    module_name = str(form.get("module_name") or "Premium Course Access")
-    amount = str(form.get("amount") or JAZZCASH_AMOUNT_PAISE)
-    customer_mobile = str(form.get("customer_mobile") or "")
-    customer_email = str(form.get("customer_email") or current_user.email)
+    account_id = str(form.get("payment_account") or "").strip()
+    transaction_id = str(form.get("transaction_id") or "").strip()
+    sender_mobile = str(form.get("sender_mobile") or "").strip()
+    sender_name = str(form.get("sender_name") or "").strip()
 
-    # JazzCash expects a valid transaction reference value (avoid arbitrary alphanumerics).
-    # Use a numeric timestamp + microseconds string truncated to 24 digits to ensure numeric-only value.
-    txn_ref_no = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S%f")[:24]
-    txn_date_time = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
-
-    if not is_valid_jazzcash_return_url(JAZZCASH_RETURN_URL):
-        return render_template(
-            request,
-            "payment.html",
-            **page_auth_context(request, session),
-            amount_display=JAZZCASH_AMOUNT_PKR,
-            amount_value=JAZZCASH_AMOUNT_PAISE,
-            module_id=module_id,
-            module_name=module_name,
-            error_message=(
-                "JazzCash return URL is not configured correctly. "
-                "Please set JAZZCASH_RETURN_URL to a public HTTPS callback URL in your environment."
-            ),
-            return_url_valid=False,
+    account = _payment_account(account_id)
+    if not account:
+        return RedirectResponse(
+            url=f"/payment?{urlencode({'error': 'Please select which account you paid to.'})}",
+            status_code=303,
+        )
+    if not transaction_id or len(transaction_id) < 4:
+        return RedirectResponse(
+            url=f"/payment?{urlencode({'error': 'Please enter a valid transaction ID from your payment app.'})}",
+            status_code=303,
         )
 
-    # Sanitize bill reference to alphanumeric characters only and limit to 20 chars.
-    sanitized_bill_reference = "".join(ch for ch in module_id if ch.isalnum())[:20] or "PREMIUMCOURSE"
+    existing_txn = session.exec(
+        select(PaymentSubmission).where(PaymentSubmission.transaction_id == transaction_id)
+    ).first()
+    if existing_txn:
+        return RedirectResponse(
+            url=f"/payment?{urlencode({'error': 'This transaction ID was already submitted. Contact support if this is a mistake.'})}",
+            status_code=303,
+        )
 
-    return_url = JAZZCASH_RETURN_URL
-    params = {
-        "pp_Version": "1.1",
-        "pp_TxnType": "MWALLET",
-        "pp_Language": "EN",
-        "pp_MerchantID": JAZZCASH_MERCHANT_ID,
-        "pp_Password": JAZZCASH_PASSWORD,
-        "pp_TxnRefNo": txn_ref_no,
-        "pp_Amount": amount,
-        "pp_TxnCurrency": "PKR",
-        "pp_TxnDateTime": txn_date_time,
-        "pp_BillReference": sanitized_bill_reference,
-        "pp_Description": f"ISSB Premium access - {module_name}",
-        "pp_ReturnURL": return_url,
-        "ppmpf_1": current_user.email,
-        "ppmpf_2": current_user.username,
-        "ppmpf_3": module_id,
-    }
+    receipt_path = None
+    upload = form.get("receipt")
+    if upload is not None and getattr(upload, "filename", None):
+        filename = str(upload.filename)
+        extension = Path(filename).suffix.lower()
+        if extension not in {".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf"}:
+            extension = ".jpg"
+        receipt_dir = STATIC_DIR / "payment_receipts"
+        receipt_dir.mkdir(parents=True, exist_ok=True)
+        saved_filename = f"{uuid4().hex}{extension}"
+        absolute_path = receipt_dir / saved_filename
+        absolute_path.write_bytes(await upload.read())
+        receipt_path = f"/static/payment_receipts/{saved_filename}"
+    else:
+        return RedirectResponse(
+            url=f"/payment?{urlencode({'error': 'Please upload your payment screenshot or receipt.'})}",
+            status_code=303,
+        )
 
-    params["pp_SecureHash"] = generate_jazzcash_secure_hash(params)
+    submission = PaymentSubmission(
+        user_id=current_user.id,
+        module_id=module_id,
+        module_name=_module_name(module_id),
+        amount_pkr=str(PREMIUM_PRICE_PKR),
+        payment_method=account["method"],
+        account_holder=account["holder"],
+        account_number=account["number"],
+        sender_name=sender_name or f"{current_user.firstname} {current_user.lastname}",
+        sender_mobile=sender_mobile or None,
+        transaction_id=transaction_id,
+        receipt_path=receipt_path,
+        status="pending",
+    )
+    session.add(submission)
+    session.commit()
 
-    return render_template(
-        request,
-        "payment_redirect.html",
-        **page_auth_context(request, session),
-        payment_url=JAZZCASH_PAYMENT_URL,
-        params=params,
+    return RedirectResponse(
+        url=f"/payment?{urlencode({'success': 'Receipt submitted! Our team will verify your payment and activate premium access within 24 hours.'})}",
+        status_code=303,
     )
 
 
 @app.get("/payment/callback")
 async def payment_callback(request: Request, session: Session = Depends(get_session)):
-    """Handle the JazzCash return callback and grant premium access for successful payments."""
-    current_user = get_current_user(request, session)
-    if not current_user:
-        return RedirectResponse(url=f"/login?{urlencode({'next': '/payment'})}", status_code=303)
-
-    params = request.query_params
-    txn_status = params.get("pp_TxnStatus", "").lower()
-    response_code = params.get("pp_ResponseCode", "")
-
-    if txn_status in ("success", "authorized") or response_code in ("000", "00"):
-        current_user.premium_access = True
-        current_user.premium_activated_at = datetime.now(timezone.utc)
-        session.add(current_user)
-        session.commit()
-        return RedirectResponse(url=f"/premiumcourse?{urlencode({'success': 'Payment completed successfully. Access granted to premium course.'})}", status_code=303)
-
-    error_text = params.get("pp_ResponseMessage") or params.get("status", "Payment could not be completed.")
-    return RedirectResponse(url=f"/payment?{urlencode({'error': error_text})}", status_code=303)
+    """Legacy JazzCash callback — redirect to manual payment page."""
+    return RedirectResponse(url="/payment", status_code=303)
 
 
 @app.get("/premiumcourse")
 async def premium_course(request: Request, session: Session = Depends(get_session)):
-    """Render premium course content for paid users."""
-    current_user = get_current_user(request, session)
-    if not current_user:
-        return RedirectResponse(url=f"/login?{urlencode({'next': '/premiumcourse'})}", status_code=303)
+    """Render premium course content for approved premium users."""
+    current_user, redirect_response = require_user(request, session, next_page="/premiumcourse")
+    if redirect_response:
+        return redirect_response
+
     if not current_user.premium_access:
-        return RedirectResponse(url=f"/payment?{urlencode({'error': 'Please complete JazzCash payment to access the premium course.'})}", status_code=303)
+        pending = _user_pending_payment(session, current_user.id)
+        if pending:
+            return RedirectResponse(
+                url=f"/payment?{urlencode({'success': 'Your payment is pending admin approval. You will get access once verified.'})}",
+                status_code=303,
+            )
+        return RedirectResponse(
+            url=f"/payment?{urlencode({'error': 'Submit your payment receipt to unlock the premium course.'})}",
+            status_code=303,
+        )
 
     return render_template(
         request,
@@ -1282,6 +1298,15 @@ async def admin_panel(request: Request, session: Session = Depends(get_session))
     analyzer_count = session.exec(select(func.count()).select_from(AnalyzerData)).one()
     category_counts = Counter((q.category or "verbal").lower() for q in questions)
     premium_count = sum(1 for u in users if u.premium_access)
+    payment_submissions = session.exec(
+        select(PaymentSubmission).order_by(PaymentSubmission.submitted_at.desc())
+    ).all()
+    user_by_id = {u.id: u for u in users}
+    payment_rows = [
+        {"payment": p, "user": user_by_id.get(p.user_id)}
+        for p in payment_submissions
+    ]
+    pending_payment_count = sum(1 for p in payment_submissions if p.status == "pending")
 
     edit_question = None
     if edit_question_id:
@@ -1291,7 +1316,7 @@ async def admin_panel(request: Request, session: Session = Depends(get_session))
             edit_question = None
 
     section = request.query_params.get("section", "overview")
-    if section not in {"overview", "users", "quiz", "feedback"}:
+    if section not in {"overview", "users", "quiz", "feedback", "payments"}:
         section = "overview"
     if edit_question:
         section = "quiz"
@@ -1306,6 +1331,7 @@ async def admin_panel(request: Request, session: Session = Depends(get_session))
         questions=questions,
         feedbacks=feedbacks,
         edit_question=edit_question,
+        payment_rows=payment_rows,
         admin_key=ADMIN_KEY,
         active_section=section,
         stats={
@@ -1318,6 +1344,7 @@ async def admin_panel(request: Request, session: Session = Depends(get_session))
             "feedbacks": len(feedbacks),
             "quiz_attempts": quiz_attempt_count or 0,
             "analyzer_profiles": analyzer_count or 0,
+            "pending_payments": pending_payment_count,
         },
         error_message=request.query_params.get("error"),
         success_message=request.query_params.get("success"),
@@ -1376,6 +1403,83 @@ async def admin_toggle_premium(request: Request, session: Session = Depends(get_
     status = "granted" if target.premium_access else "revoked"
     return RedirectResponse(
         url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'users', 'success': f'Premium access {status} for {target.username}'})}",
+        status_code=303,
+    )
+
+
+@app.post("/admin/approve-payment")
+async def admin_approve_payment(request: Request, session: Session = Depends(get_session)):
+    """Approve a manual payment and grant premium access."""
+    form = await request.form()
+    if form.get("admin_key") != ADMIN_KEY or not _require_admin_user_email(request, session):
+        return RedirectResponse(url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'error': 'Not authorized'})}", status_code=303)
+
+    payment_id = safe_int(form.get("payment_id"))
+    if not payment_id:
+        return RedirectResponse(
+            url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'payments', 'error': 'Invalid payment selection'})}",
+            status_code=303,
+        )
+
+    submission = session.get(PaymentSubmission, payment_id)
+    if not submission:
+        return RedirectResponse(
+            url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'payments', 'error': 'Payment submission not found'})}",
+            status_code=303,
+        )
+
+    user = session.get(User, submission.user_id)
+    if not user:
+        return RedirectResponse(
+            url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'payments', 'error': 'User not found for this payment'})}",
+            status_code=303,
+        )
+
+    submission.status = "approved"
+    submission.reviewed_at = datetime.now(timezone.utc)
+    user.premium_access = True
+    user.premium_activated_at = datetime.now(timezone.utc)
+    session.add(submission)
+    session.add(user)
+    session.commit()
+
+    return RedirectResponse(
+        url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'payments', 'success': f'Payment approved — premium granted to {user.username}'})}",
+        status_code=303,
+    )
+
+
+@app.post("/admin/reject-payment")
+async def admin_reject_payment(request: Request, session: Session = Depends(get_session)):
+    """Reject a manual payment submission."""
+    form = await request.form()
+    if form.get("admin_key") != ADMIN_KEY or not _require_admin_user_email(request, session):
+        return RedirectResponse(url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'error': 'Not authorized'})}", status_code=303)
+
+    payment_id = safe_int(form.get("payment_id"))
+    if not payment_id:
+        return RedirectResponse(
+            url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'payments', 'error': 'Invalid payment selection'})}",
+            status_code=303,
+        )
+
+    submission = session.get(PaymentSubmission, payment_id)
+    if not submission:
+        return RedirectResponse(
+            url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'payments', 'error': 'Payment submission not found'})}",
+            status_code=303,
+        )
+
+    submission.status = "rejected"
+    submission.reviewed_at = datetime.now(timezone.utc)
+    note = str(form.get("admin_note") or "").strip()
+    if note:
+        submission.admin_note = note
+    session.add(submission)
+    session.commit()
+
+    return RedirectResponse(
+        url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'payments', 'success': 'Payment rejected. User can submit again with correct details.'})}",
         status_code=303,
     )
 
