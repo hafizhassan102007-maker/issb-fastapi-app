@@ -1,17 +1,103 @@
 const leaderboardLoading = document.getElementById('leaderboard-loading');
 const leaderboardContent = document.getElementById('leaderboard-content');
 const leaderboardTable = document.getElementById('leaderboard-table');
-const userRankEl = document.getElementById('user-rank');
-const userNameEl = document.getElementById('user-name');
-const userScoreEl = document.getElementById('user-score');
+const youBanner = document.getElementById('lb-you-banner');
+const userRankDisplay = document.getElementById('user-rank-display');
+const userNameDisplay = document.getElementById('user-name-display');
+const userScoreDisplay = document.getElementById('user-score-display');
 const entryCountEl = document.getElementById('entry-count');
-const top3Cards = document.getElementById('top3-cards');
-const leaderboardSummary = document.getElementById('leaderboard-summary');
+const topOverallEl = document.getElementById('top-overall');
+const topQuizEl = document.getElementById('top-quiz');
+const top3Podium = document.getElementById('top3-podium');
+const top3Empty = document.getElementById('lb-top3-empty');
+
+const MEDALS = ['🥇', '🥈', '🥉'];
+const PLACES = ['1st place', '2nd place', '3rd place'];
+const PODIUM_CLASS = ['lb-podium-card--1', 'lb-podium-card--2', 'lb-podium-card--3'];
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text ?? '';
+  return div.innerHTML;
+}
+
+function scoreChips(item) {
+  const chips = [
+    ['Quiz', item.quiz_score],
+    ['Academic', item.academic_score],
+    ['Physical', item.physical_score],
+    ['Medical', item.medical_score],
+  ];
+  return chips
+    .map(([label, val]) => `<span class="lb-score-chip">${label} ${escapeHtml(String(val))}</span>`)
+    .join('');
+}
+
+function podiumCard(item, index) {
+  const placeClass = PODIUM_CLASS[index] || '';
+  return `
+    <article class="lb-podium-card ${placeClass}">
+      <span class="lb-podium-medal" aria-hidden="true">${MEDALS[index] || '★'}</span>
+      <p class="lb-podium-place">${PLACES[index] || `Rank ${item.rank}`}</p>
+      <h3 class="lb-podium-name">${escapeHtml(item.firstname)} ${escapeHtml(item.lastname)}</h3>
+      <p class="lb-podium-overall">${escapeHtml(String(item.overall_score))}<span>overall score</span></p>
+      <div class="lb-score-chips">${scoreChips(item)}</div>
+    </article>
+  `;
+}
+
+function rankBadge(rank) {
+  if (rank === 1) return `<span class="lb-rank-badge lb-rank-badge--gold">#1</span>`;
+  if (rank === 2) return `<span class="lb-rank-badge lb-rank-badge--silver">#2</span>`;
+  if (rank === 3) return `<span class="lb-rank-badge lb-rank-badge--bronze">#3</span>`;
+  return `<span class="lb-rank-badge">#${rank}</span>`;
+}
+
+function tableRow(item, userEntry) {
+  const highlight =
+    userEntry && item.user_id === userEntry.user_id
+      ? 'leaderboard-row leaderboard-highlight'
+      : 'leaderboard-row';
+
+  return `
+    <tr class="${highlight}">
+      <td>${rankBadge(item.rank)}</td>
+      <td class="lb-name-cell">${escapeHtml(item.firstname)} ${escapeHtml(item.lastname)}</td>
+      <td class="lb-score-cell">${escapeHtml(String(item.overall_score))}</td>
+      <td class="lb-score-cell">${escapeHtml(String(item.quiz_score))}</td>
+      <td class="lb-score-cell">${escapeHtml(String(item.academic_score))}</td>
+      <td class="lb-score-cell">${escapeHtml(String(item.physical_score))}</td>
+      <td class="lb-score-cell">${escapeHtml(String(item.medical_score))}</td>
+    </tr>
+  `;
+}
+
+function updateYouBanner(userEntry, isAuthenticated) {
+  if (userEntry) {
+    youBanner.classList.remove('hidden');
+    userRankDisplay.textContent = `#${userEntry.rank}`;
+    userNameDisplay.textContent = `${userEntry.firstname} ${userEntry.lastname}`;
+    userScoreDisplay.textContent = String(userEntry.overall_score);
+    return;
+  }
+
+  youBanner.classList.remove('hidden');
+  if (!isAuthenticated) {
+    userRankDisplay.textContent = '—';
+    userNameDisplay.textContent = 'Log in to see your rank on the board';
+    userScoreDisplay.textContent = '—';
+    return;
+  }
+
+  userRankDisplay.textContent = 'Not ranked yet';
+  userNameDisplay.textContent = 'Complete your analyzer and take a quiz to get a score';
+  userScoreDisplay.textContent = '—';
+}
 
 async function loadLeaderboard() {
   try {
     const response = await fetch('/api/leaderboard', {
-      headers: { 'Accept': 'application/json' }
+      headers: { Accept: 'application/json' },
     });
 
     if (!response.ok) {
@@ -19,78 +105,41 @@ async function loadLeaderboard() {
     }
 
     const data = await response.json();
-    const { entries, top3, user_entry } = data;
+    const { entries, top3, user_entry, is_authenticated } = data;
+    const leader = top3[0];
 
-    leaderboardSummary.innerHTML = `
-      <div class="rounded-3xl planner-summary bg-[#07120f]/90 p-4 border border-[#1f4d28] text-sm text-gray-300 shadow-[inset_0_0_18px_rgba(15,57,25,0.3)] hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,255,160,0.1)]">
-        <p class="font-semibold text-[#9effac]">Best quiz score</p>
-        <p class="mt-2 text-3xl font-black text-white">${top3.length ? top3[0].quiz_score : '0'}</p>
-      </div>
-      <div class="rounded-3xl planner-summary bg-[#07120f]/90 p-4 border border-[#1f4d28] text-sm text-gray-300 shadow-[inset_0_0_18px_rgba(15,57,25,0.3)] hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,255,160,0.1)]">
-        <p class="font-semibold text-[#9effac]">Best academic score</p>
-        <p class="mt-2 text-3xl font-black text-white">${top3.length ? top3[0].academic_score : '0'}</p>
-      </div>
-      <div class="rounded-3xl planner-summary bg-[#07120f]/90 p-4 border border-[#1f4d28] text-sm text-gray-300 shadow-[inset_0_0_18px_rgba(15,57,25,0.3)] hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,255,160,0.1)]">
-        <p class="font-semibold text-[#9effac]">Top overall</p>
-        <p class="mt-2 text-3xl font-black text-white">${top3.length ? top3[0].overall_score : '0'}</p>
-      </div>
-    `;
+    entryCountEl.textContent = String(entries.length);
+    topOverallEl.textContent = leader ? String(leader.overall_score) : '0';
+    topQuizEl.textContent = leader ? String(leader.quiz_score) : '0';
 
-    userRankEl.textContent = user_entry ? `#${user_entry.rank}` : '#N/A';
-    userNameEl.textContent = user_entry ? `${user_entry.firstname} ${user_entry.lastname}` : 'No record found';
-    userScoreEl.textContent = user_entry ? `${user_entry.overall_score}` : '0';
-    entryCountEl.textContent = entries.length;
+    updateYouBanner(user_entry, is_authenticated);
 
-    top3Cards.innerHTML = top3.map((item, index) => {
-      return `
-        <div class="leaderboard-card rounded-[28px] border border-[#1f4d28] bg-[#0b2e11]/95 p-5 shadow-[0_15px_40px_rgba(0,0,0,0.18)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_25px_50px_rgba(0,255,160,0.18)]">
-          <div class="mb-4 flex items-center justify-between gap-3">
-            <span class="rounded-full bg-[#0b3a18] px-3 py-1 text-xs uppercase tracking-[0.27em] text-[#9effac]/90">#${item.rank}</span>
-            <span class="text-xs uppercase tracking-[0.3em] text-gray-400">${['Commander', 'Lieutenant', 'Captain'][index] || 'Elite'}</span>
-          </div>
-          <h3 class="text-2xl font-black text-white">${item.firstname} ${item.lastname}</h3>
-          <p class="mt-2 text-sm text-gray-300">Overall ${item.overall_score} • Quiz ${item.quiz_score} • Acad ${item.academic_score}</p>
-          <div class="mt-5 space-y-3">
-            ${['Overall', 'Quiz', 'Academic', 'Physical', 'Medical'].map((label) => {
-              const key = label.toLowerCase();
-              const value = item[`${key}_score`] ?? 0;
-              return `
-                <div>
-                  <div class="mb-1 flex items-center justify-between text-xs uppercase tracking-[0.25em] text-gray-400">
-                    <span>${label}</span>
-                    <span>${value}</span>
-                  </div>
-                  <div class="h-2 overflow-hidden rounded-full bg-[#11291a]">
-                    <div class="h-full rounded-full bg-gradient-to-r from-[#9effac] to-[#14b72f]" style="width: ${Math.min(value, 100)}%;"></div>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `;
-    }).join('');
+    if (top3.length === 0) {
+      top3Podium.innerHTML = '';
+      top3Empty.classList.remove('hidden');
+    } else {
+      top3Empty.classList.add('hidden');
+      top3Podium.innerHTML = top3.map(podiumCard).join('');
+    }
 
-    leaderboardTable.innerHTML = entries.map(item => {
-      const highlightClass = user_entry && item.user_id === user_entry.user_id ? 'leaderboard-row leaderboard-highlight' : 'leaderboard-row';
-      return `
-        <tr class="${highlightClass}">
-          <td class="px-4 py-4 font-semibold text-[#9effac]">${item.rank}</td>
-          <td class="px-4 py-4 text-gray-100">${item.firstname} ${item.lastname}</td>
-          <td class="px-4 py-4">${item.overall_score}</td>
-          <td class="px-4 py-4">${item.quiz_score}</td>
-          <td class="px-4 py-4">${item.academic_score}</td>
-          <td class="px-4 py-4">${item.physical_score}</td>
-          <td class="px-4 py-4">${item.medical_score}</td>
+    if (entries.length === 0) {
+      leaderboardTable.innerHTML = `
+        <tr class="lb-table-empty">
+          <td colspan="7">
+            No students on the board yet. Be the first — complete your profile and take a quiz.
+          </td>
         </tr>
       `;
-    }).join('');
+    } else {
+      leaderboardTable.innerHTML = entries.map((item) => tableRow(item, user_entry)).join('');
+    }
 
     leaderboardLoading.classList.add('hidden');
     leaderboardContent.classList.remove('hidden');
-    leaderboardContent.classList.add('animate-fade-up');
+    leaderboardContent.classList.add('lb-animate-in');
   } catch (error) {
-    leaderboardLoading.textContent = 'Unable to load leaderboard data right now. Please refresh the page.';
+    leaderboardLoading.innerHTML =
+      '<p>Could not load rankings. Please refresh the page or try again later.</p>';
     console.error(error);
   }
 }

@@ -1,295 +1,293 @@
 {% extends "base.html" %}
 
 {% block title %}ISSB Dashboard{% endblock %}
+{% block body_class %}{% if is_authenticated %}app-page{% endif %}{% endblock %}
 
 {% block content %}
   {{ super() }}
 
   {% if is_authenticated %}
-  <section class="relative overflow-hidden py-16">
-    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(158,255,172,0.16),_transparent_30%)] pointer-events-none"></div>
-    <div class="max-w-6xl mx-auto px-6">
-      <div class="flex flex-col gap-6 rounded-[2rem] border border-white/10 bg-[#08180f]/80 p-8 shadow-2xl shadow-black/50 backdrop-blur-xl md:p-12">
-        <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div class="max-w-3xl">
-            <p class="text-xs uppercase tracking-[0.55em] text-green-300">Dashboard Overview</p>
-            <h1 class="mt-3 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">Welcome back, {{ current_user.username }}</h1>
-            <p class="mt-4 max-w-2xl text-base leading-8 text-gray-300">Your dashboard gives you quick access to every ISSB module. Manage your profile, review your analyzer results, practice quizzes, and continue your preparation in one place.</p>
-          </div>
-          <div class="rounded-3xl border border-white/10 bg-white/5 px-6 py-5 shadow-lg shadow-green-900/20 backdrop-blur-sm">
-            <p class="text-sm uppercase tracking-[0.4em] text-green-200">Signed in as</p>
-            <p class="mt-3 text-lg font-semibold text-white">{{ current_user.email }}</p>
-            <p class="mt-1 text-sm text-gray-400">CNIC: {{ current_user.cnic }}</p>
-          </div>
+  <section class="app-shell home-dashboard">
+    <header class="app-hero app-hero--split app-page-header">
+      <div class="app-hero-split">
+        <div>
+          <h1>Welcome back, {{ current_user.username }}</h1>
+          <p>Quick access to your profile, analyzer, quizzes, preparation plan, and leaderboard.</p>
         </div>
+        <aside class="app-aside-box">
+          <p class="app-aside-box__label">Signed in as</p>
+          <p class="mt-2 text-base font-semibold text-ink">{{ current_user.email }}</p>
+          <p class="mt-1 text-sm text-ink-muted">CNIC: {{ current_user.cnic }}</p>
+        </aside>
+      </div>
+    </header>
 
-        <div class="mt-12 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-          <a href="/profile" class="group block rounded-[2rem] border border-white/10 bg-[#0c2e14]/90 p-6 transition duration-500 hover:-translate-y-1 hover:border-green-400/40 hover:bg-[#153a1f] hover:shadow-2xl hover:shadow-green-500/20">
-            <div class="flex items-center justify-between gap-4">
+    <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <a href="/profile" class="m3-dash-card group">
+            <div class="flex items-start justify-between gap-4">
               <div>
-                <p class="text-xs uppercase tracking-[0.35em] text-green-300">Profile</p>
-                <h2 class="mt-4 text-2xl font-bold text-white">Update Main Info</h2>
+                <p class="m3-dash-card__label">Profile</p>
+                <h2 class="m3-dash-card__title">Update main info</h2>
               </div>
-              <div class="flex h-12 w-12 items-center justify-center rounded-3xl bg-green-500 text-black shadow-lg shadow-green-500/30">
-                <i class="fas fa-user-edit text-lg"></i>
-              </div>
+              <div class="m3-icon-wrap"><i class="fas fa-user-edit"></i></div>
             </div>
-            <p class="mt-6 text-sm leading-6 text-gray-300">Edit your account details, contact info, and personal profile data with a few clicks.</p>
-            <div class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-green-200">
-              <span>Open update page</span>
-              <i class="fas fa-arrow-right"></i>
-            </div>
+            <p class="m3-dash-card__desc">Edit account details, contact info, and password.</p>
+            <span class="m3-dash-card__action">Open profile <i class="fas fa-arrow-right text-xs"></i></span>
           </a>
 
-          <a href="/analyzer" class="group block rounded-[2rem] border border-white/10 bg-[#081b2b]/90 p-6 transition duration-500 hover:-translate-y-1 hover:border-green-400/40 hover:bg-[#0f273f] hover:shadow-2xl hover:shadow-green-500/20">
-            <div class="flex items-center justify-between gap-4">
+          <a href="/analyzer" class="m3-dash-card group">
+            <div class="flex items-start justify-between gap-4">
               <div>
-                <p class="text-xs uppercase tracking-[0.35em] text-green-300">Assessment</p>
-                <h2 class="mt-4 text-2xl font-bold text-white">Edit Analyzer</h2>
+                <p class="m3-dash-card__label">Assessment</p>
+                <h2 class="m3-dash-card__title">Analyzer</h2>
               </div>
-              <div class="flex h-12 w-12 items-center justify-center rounded-3xl bg-green-500 text-black shadow-lg shadow-green-500/30">
-                <i class="fas fa-chart-line text-lg"></i>
-              </div>
+              <div class="m3-icon-wrap"><i class="fas fa-chart-line"></i></div>
             </div>
-            <p class="mt-6 text-sm leading-6 text-gray-300">Review and refine your analyzer report, update results, and track your strength areas.</p>
-            <div class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-green-200">
-              <span>Open analyzer</span>
-              <i class="fas fa-arrow-right"></i>
-            </div>
+            <p class="m3-dash-card__desc">Review readiness across physical, medical, and academic areas.</p>
+            <span class="m3-dash-card__action">Open analyzer <i class="fas fa-arrow-right text-xs"></i></span>
           </a>
 
-          <a href="/quiz" class="group block rounded-[2rem] border border-white/10 bg-[#1a1325]/90 p-6 transition duration-500 hover:-translate-y-1 hover:border-green-400/40 hover:bg-[#291f3b] hover:shadow-2xl hover:shadow-green-500/20">
-            <div class="flex items-center justify-between gap-4">
+          <a href="/quiz" class="m3-dash-card group">
+            <div class="flex items-start justify-between gap-4">
               <div>
-                <p class="text-xs uppercase tracking-[0.35em] text-green-300">Practice</p>
-                <h2 class="mt-4 text-2xl font-bold text-white">Take Quiz</h2>
+                <p class="m3-dash-card__label">Practice</p>
+                <h2 class="m3-dash-card__title">Take quiz</h2>
               </div>
-              <div class="flex h-12 w-12 items-center justify-center rounded-3xl bg-green-500 text-black shadow-lg shadow-green-500/30">
-                <i class="fas fa-pen-nib text-lg"></i>
-              </div>
+              <div class="m3-icon-wrap"><i class="fas fa-pen-nib"></i></div>
             </div>
-            <p class="mt-6 text-sm leading-6 text-gray-300">Continue your quiz preparation with the latest question sets and score tracking.</p>
-            <div class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-green-200">
-              <span>Start quiz</span>
-              <i class="fas fa-arrow-right"></i>
-            </div>
+            <p class="m3-dash-card__desc">Timed practice sets with instant scoring.</p>
+            <span class="m3-dash-card__action">Start quiz <i class="fas fa-arrow-right text-xs"></i></span>
           </a>
 
           {% if has_analyzer_data %}
-          <a href="/preperation_plan" class="group block rounded-[2rem] border border-white/10 bg-[#10211f]/90 p-6 transition duration-500 hover:-translate-y-1 hover:border-green-400/40 hover:bg-[#17312b] hover:shadow-2xl hover:shadow-green-500/20">
-            <div class="flex items-center justify-between gap-4">
+          <a href="/preperation_plan" class="m3-dash-card group">
+            <div class="flex items-start justify-between gap-4">
               <div>
-                <p class="text-xs uppercase tracking-[0.35em] text-green-300">Planner</p>
-                <h2 class="mt-4 text-2xl font-bold text-white">Preparation Plan</h2>
+                <p class="m3-dash-card__label">Planner</p>
+                <h2 class="m3-dash-card__title">Preparation plan</h2>
               </div>
-              <div class="flex h-12 w-12 items-center justify-center rounded-3xl bg-green-500 text-black shadow-lg shadow-green-500/30">
-                <i class="fas fa-calendar-check text-lg"></i>
-              </div>
+              <div class="m3-icon-wrap"><i class="fas fa-calendar-check"></i></div>
             </div>
-            <p class="mt-6 text-sm leading-6 text-gray-300">Access your training schedule, personal guidance, and revision roadmap.</p>
-            <div class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-green-200">
-              <span>View planner</span>
-              <i class="fas fa-arrow-right"></i>
-            </div>
+            <p class="m3-dash-card__desc">Your personalized 7-week training schedule.</p>
+            <span class="m3-dash-card__action">View planner <i class="fas fa-arrow-right text-xs"></i></span>
           </a>
           {% else %}
-          <div class="group block rounded-[2rem] border border-white/10 bg-[#10211f]/60 p-6 opacity-70 cursor-not-allowed">
-            <div class="flex items-center justify-between gap-4">
+          <div class="m3-dash-card is-disabled">
+            <div class="flex items-start justify-between gap-4">
               <div>
-                <p class="text-xs uppercase tracking-[0.35em] text-green-300">Planner</p>
-                <h2 class="mt-4 text-2xl font-bold text-white">Preparation Plan</h2>
+                <p class="m3-dash-card__label">Planner</p>
+                <h2 class="m3-dash-card__title">Preparation plan</h2>
               </div>
-              <div class="flex h-12 w-12 items-center justify-center rounded-3xl bg-slate-500 text-black shadow-lg shadow-slate-500/30">
-                <i class="fas fa-lock text-lg"></i>
-              </div>
+              <div class="m3-icon-wrap opacity-50"><i class="fas fa-lock"></i></div>
             </div>
-            <p class="mt-6 text-sm leading-6 text-gray-300">Complete your analyzer first to unlock your personalized preparation plan.</p>
-            <div class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-400">
-              <span>Requires analyzer data</span>
-              <i class="fas fa-arrow-right"></i>
-            </div>
+            <p class="m3-dash-card__desc">Complete your analyzer to unlock your plan.</p>
           </div>
           {% endif %}
 
-          <a href="/leaderboard" class="group block rounded-[2rem] border border-white/10 bg-[#1a1a14]/90 p-6 transition duration-500 hover:-translate-y-1 hover:border-green-400/40 hover:bg-[#2b2b1f] hover:shadow-2xl hover:shadow-green-500/20">
-            <div class="flex items-center justify-between gap-4">
+          <a href="/leaderboard" class="m3-dash-card group">
+            <div class="flex items-start justify-between gap-4">
               <div>
-                <p class="text-xs uppercase tracking-[0.35em] text-green-300">Competition</p>
-                <h2 class="mt-4 text-2xl font-bold text-white">Leaderboard</h2>
+                <p class="m3-dash-card__label">Competition</p>
+                <h2 class="m3-dash-card__title">Leaderboard</h2>
               </div>
-              <div class="flex h-12 w-12 items-center justify-center rounded-3xl bg-green-500 text-black shadow-lg shadow-green-500/30">
-                <i class="fas fa-trophy text-lg"></i>
-              </div>
+              <div class="m3-icon-wrap"><i class="fas fa-trophy"></i></div>
             </div>
-            <p class="mt-6 text-sm leading-6 text-gray-300">See where you stand against other candidates and what to improve next.</p>
-            <div class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-green-200">
-              <span>Open leaderboard</span>
-              <i class="fas fa-arrow-right"></i>
-            </div>
+            <p class="m3-dash-card__desc">Compare your overall score with other candidates.</p>
+            <span class="m3-dash-card__action">View ranks <i class="fas fa-arrow-right text-xs"></i></span>
           </a>
 
-          <a href="/feedback" class="group block rounded-[2rem] border border-white/10 bg-[#112023]/90 p-6 transition duration-500 hover:-translate-y-1 hover:border-green-400/40 hover:bg-[#173436] hover:shadow-2xl hover:shadow-green-500/20">
-            <div class="flex items-center justify-between gap-4">
+          <a href="/feedback" class="m3-dash-card group">
+            <div class="flex items-start justify-between gap-4">
               <div>
-                <p class="text-xs uppercase tracking-[0.35em] text-green-300">Support</p>
-                <h2 class="mt-4 text-2xl font-bold text-white">Send Feedback</h2>
+                <p class="m3-dash-card__label">Support</p>
+                <h2 class="m3-dash-card__title">Feedback</h2>
               </div>
-              <div class="flex h-12 w-12 items-center justify-center rounded-3xl bg-green-500 text-black shadow-lg shadow-green-500/30">
-                <i class="fas fa-comment-dots text-lg"></i>
-              </div>
+              <div class="m3-icon-wrap"><i class="fas fa-comment-dots"></i></div>
             </div>
-            <p class="mt-6 text-sm leading-6 text-gray-300">Share your thoughts, request help, or send ideas so we can improve your experience.</p>
-            <div class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-green-200">
-              <span>Give feedback</span>
-              <i class="fas fa-arrow-right"></i>
-            </div>
+            <p class="m3-dash-card__desc">Share suggestions to help us improve the platform.</p>
+            <span class="m3-dash-card__action">Send feedback <i class="fas fa-arrow-right text-xs"></i></span>
           </a>
-          <a href="/premiumcourse" class="group block rounded-[2rem] border border-white/10 bg-[#0f2a11]/90 p-6 transition duration-500 hover:-translate-y-1 hover:border-amber-300/40 hover:bg-[#1f3b20] hover:shadow-2xl hover:shadow-amber-500/20">
-            <div class="flex items-center justify-between gap-4">
+
+          <a href="/premiumcourse" class="m3-dash-card group">
+            <div class="flex items-start justify-between gap-4">
               <div>
-                <p class="text-xs uppercase tracking-[0.35em] text-amber-300">Premium</p>
-                <h2 class="mt-4 text-2xl font-bold text-white">Premium Course</h2>
+                <p class="m3-dash-card__label text-tertiary">Premium</p>
+                <h2 class="m3-dash-card__title">Premium course</h2>
               </div>
-              <div class="flex h-12 w-12 items-center justify-center rounded-3xl bg-amber-400 text-black shadow-lg shadow-amber-500/30">
-                <i class="fas fa-crown text-lg"></i>
-              </div>
+              <div class="m3-icon-wrap m3-icon-wrap--premium"><i class="fas fa-crown"></i></div>
             </div>
-            <p class="mt-6 text-sm leading-6 text-gray-300">Unlock structured lessons, mentor feedback, and advanced training sets designed for top candidates.</p>
-            <div class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-amber-200">
-              <span>Open course</span>
-              <i class="fas fa-arrow-right"></i>
-            </div>
+            <p class="m3-dash-card__desc">Structured lessons and advanced training modules.</p>
+            <span class="m3-dash-card__action text-tertiary">Open course <i class="fas fa-arrow-right text-xs"></i></span>
           </a>
         </div>
-      </div>
-    </div>
   </section>
   {% else %}
-  <div class="relative min-h-screen bg-neutral-900 overflow-hidden">
-    <img 
-      src="{{ url_for('static', path='bg2.png') }}"
-      alt="ISSB preparation training background" 
-      class="absolute inset-0 w-full h-full object-cover object-center blur-sm brightness-[0.75]">
-    
-    <div class="relative z-10 flex flex-col items-center justify-center min-h-screen px-6 py-12 text-center text-white">
-      
-      <div class="max-w-2xl mb-12">
-          <h1 class="text-5xl font-extrabold mb-4 leading-tight">Welcome to ISSB Smart Study</h1>
-          <p class="text-xl opacity-90">Prepare smarter with guided content, training resources, and practice quizzes.</p>
-      </div>
+  <!-- =====================================================================
+       LANDING — GUEST VIEW
+       All colors come from /static/css/theme.css through the Tailwind tokens:
+       primary / secondary / tertiary / surface / ink / token-*.
+       ===================================================================== -->
 
-      <div class="max-w-4xl p-10 bg-green-950/40 border border-white/10 rounded-2xl shadow-2xl backdrop-blur-lg">
-          <div class="inline-flex items-center gap-2 px-3 py-1 mb-6 text-sm font-medium text-amber-200 bg-amber-950/40 rounded-full border border-amber-800/60">
-              <span class="relative flex h-2 w-2">
-                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                  <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
-              </span>
-              Browsing as Guest
-          </div>
-
-          <h2 class="text-4xl font-extrabold text-green-200 mb-6">Ready to ace the ISSB?</h2>
-          <p class="text-lg opacity-90 mb-10">You're currently in preview mode. Create a free account to track your quiz history, compete on the leaderboard, and access premium training modules.</p>
-
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
-              <a href="http://127.0.0.1:8000/signup" class="px-8 py-3.5 bg-green-700 hover:bg-green-800 text-white font-semibold rounded-lg shadow-lg shadow-green-950/40 transition">
-                  Start Your Journey Now
-              </a>
-              <a href="http://127.0.0.1:8000/login" class="px-8 py-3.5 bg-white text-green-950 font-semibold rounded-lg hover:bg-neutral-100 transition">
-                  Login to Dashboard
-              </a>
-          </div>
-      </div>
-    </div>
-    
-  </div>  
-  <section class="py-20 bg-[#FAFAFA] shadow-lg ">
-    <div class="max-w-6xl mx-auto px-6">
-      <div class="text-center mb-16">
-        <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Master Every Stage of ISSB</h2>
-        <p class="text-gray-600 max-w-2xl mx-auto">We provide the tools, tests, and techniques used by successful candidates to earn their recommendation.</p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-        <div class="p-8 bg-neutral-50 rounded-2xl border border-gray-200 hover:shadow-2xl hover:border-green-200 transition-shadow">
-          <div class="w-12 h-12 bg-green-100 text-green-700 rounded-lg flex items-center justify-center mb-6">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
-          </div>
-          <h3 class="text-xl text-black font-bold mb-3">Intelligence Tests</h3>
-          <p class="text-gray-600 text-sm">Verbal and Non-verbal practice modules updated for 2026 standards.</p>
+  <!-- HERO -->
+  <section class="landing-hero">
+    <div class="mx-auto grid max-w-7xl items-center gap-12 px-6 py-16 lg:grid-cols-2 lg:py-24">
+      <div class="text-center lg:text-left">
+        <span class="chip">ISSB Preparation · 2026</span>
+        <h1 class="mt-6 max-w-xl text-4xl font-bold leading-tight tracking-tight text-ink sm:text-5xl lg:text-6xl">
+          Prepare with clarity.<br>
+          <span class="text-primary">Earn your recommendation.</span>
+        </h1>
+        <p class="mt-5 max-w-lg text-base leading-7 text-ink-muted sm:text-lg">
+          Structured guidance for beginners — analyzer readiness, practice quizzes, a 7-week plan, and leaderboard tracking in one professional workspace.
+        </p>
+        <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
+          <a href="/signup" class="btn-primary">Create free account</a>
+          <a href="/login" class="btn-ghost">Log in</a>
         </div>
-
-        <div class="p-8 bg-neutral-50 rounded-2xl border border-gray-200 hover:shadow-2xl hover:border-green-200  transition-shadow">
-          <div class="w-12 h-12 bg-green-100 text-green-700 rounded-lg flex items-center justify-center mb-6">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+        <div class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div class="rounded-xl border border-token-border bg-surface p-3 text-center lg:text-left">
+            <p class="text-xl font-bold text-ink">5,000+</p>
+            <p class="text-xs text-ink-muted">Candidates</p>
           </div>
-          <h3 class="text-xl text-black font-bold mb-3">Psychological Prep</h3>
-          <p class="text-gray-600 text-sm">WAT, TAT, and SCT practice sets with expert tips on personality profiling.</p>
+          <div class="rounded-xl border border-token-border bg-surface p-3 text-center lg:text-left">
+            <p class="text-xl font-bold text-ink">200+</p>
+            <p class="text-xs text-ink-muted">Questions</p>
+          </div>
+          <div class="rounded-xl border border-token-border bg-surface p-3 text-center lg:text-left">
+            <p class="text-xl font-bold text-ink">7-week</p>
+            <p class="text-xs text-ink-muted">Study plan</p>
+          </div>
+          <div class="rounded-xl border border-token-border bg-surface p-3 text-center lg:text-left">
+            <p class="text-xl font-bold text-ink">24/7</p>
+            <p class="text-xs text-ink-muted">AI assistant</p>
+          </div>
         </div>
-
-        <div class="p-8 bg-neutral-50 rounded-2xl border border-gray-200 hover:shadow-2xl hover:border-green-200  transition-shadow">
-          <div class="w-12 h-12 bg-green-100 text-green-700 rounded-lg flex items-center justify-center mb-6">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-          </div>
-          <h3 class="text-xl text-black font-bold mb-3">GTO Tasks</h3>
-          <p class="text-gray-600 text-sm">Detailed guides on Group Discussions, Planning Exercises, and Obstacles.</p>
-        </div>
-
-        <div class="p-8 bg-neutral-50 rounded-2xl border border-gray-200 hover:shadow-2xl hover:border-green-200  transition-shadow">
-          <div class="w-12 h-12 bg-green-100 text-green-700 rounded-lg flex items-center justify-center mb-6">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
-          </div>
-          <h3 class="text-xl text-black font-bold mb-3">Interview Tips</h3>
-          <p class="text-gray-600 text-sm">Commonly asked questions and body language coaching for the Deputy President interview.</p>
+      </div>
+      <div class="relative hidden lg:block">
+        <div class="overflow-hidden rounded-2xl border border-token-border shadow-lg">
+          <img src="{{ url_for('static', path='bg2.png') }}" alt="ISSB preparation" class="h-[420px] w-full object-cover object-center">
         </div>
       </div>
     </div>
   </section>
 
-  <section class="py-20 bg-neutral-900 text-white overflow-hidden relative shadow-2xl ">
-    <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center gap-12">
-      <div class="md:w-1/2 relative">
-        <div class="absolute -inset-4 bg-green-700/20 rounded-2xl blur-2xl"></div>
-        <img src="{{ url_for('static', path='his.jpg') }}" 
-            alt="Pakistan Army Heritage" 
-            class="relative rounded-2xl border border-white/10 shadow-2xl grayscale hover:grayscale-1 transition duration-500">
-      </div>
-
-      <div class="md:w-1/2">
-        <h2 class="text-3xl font-bold mb-6 flex items-center gap-3">
-          <span class="w-8 h-px bg-green-500"></span>
-          Legacy of Honor: Pak Army History
+  <!-- FEATURES -->
+  <section id="features" class="bg-surface py-20">
+    <div class="mx-auto max-w-7xl px-6">
+      <div class="mx-auto mb-14 max-w-3xl text-center">
+        <span class="chip">What you get</span>
+        <h2 class="mt-4 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+          Master every stage of ISSB
         </h2>
-        <div class="space-y-4 text-neutral-400 relative">
-          <p>The Pakistan Army was formed on August 14, 1947, following the independence of Pakistan. Over the decades, it has evolved into one of the world's most disciplined and professional fighting forces.</p>
-          <p>From the early challenges of 1948 to the modern counter-terrorism operations, the history is filled with stories of Nishan-e-Haider recipients and unparalleled bravery...</p>
-          
-          <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-neutral-900 to-transparent flex items-end justify-center pb-2">
-              <a href="/signup" class="text-green-400 font-bold hover:text-green-300 flex items-center gap-2 animate-bounce">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
-                  Sign up to read the full history & war accounts
-              </a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-
-  <section class="py-16 bg-green-950 text-white">
-    <div class="max-w-4xl mx-auto px-6 text-center">
-      <h2 class="text-3xl font-bold mb-4">Don't Leave Your Future to Chance</h2>
-      <p class="text-green-100 mb-8 text-lg">Join 5,000+ candidates currently preparing for their ISSB recommendation. Get your personalized dashboard today.</p>
-      <div class="flex flex-col sm:flex-row gap-4 justify-center">
-        <a href="/signup" class="px-10 py-4 bg-white text-green-900 font-bold rounded-full shadow-xl hover:scale-105 transition-transform">
-          Create Your Free Account
-        </a>
-        <p class="flex items-center justify-center text-sm text-green-200">
-          <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path></svg>
-          No credit card required
+        <p class="mt-4 text-base leading-7 text-ink-muted">
+          The tools, tests and techniques used by candidates who walked out of Kohat, Malir and Gujranwala with a recommendation in hand.
         </p>
       </div>
+
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <!-- Card 1 -->
+        <a href="/quiz" class="m3-dash-card group bg-app">
+          <div class="m3-icon-wrap mb-4"><i class="fas fa-brain"></i></div>
+          <h3 class="text-lg font-semibold text-ink">Intelligence tests</h3>
+          <p class="mt-2 text-sm text-ink-muted">Verbal and non-verbal sets with timer and scoring.</p>
+        </a>
+        <a href="/premium" class="m3-dash-card group bg-app">
+          <div class="m3-icon-wrap mb-4"><i class="fas fa-user-secret"></i></div>
+          <h3 class="text-lg font-semibold text-ink">Psychological prep</h3>
+          <p class="mt-2 text-sm text-ink-muted">WAT, TAT, and SCT practice with expert tips.</p>
+        </a>
+        <a href="/premium" class="m3-dash-card group bg-app">
+          <div class="m3-icon-wrap mb-4"><i class="fas fa-people-group"></i></div>
+          <h3 class="text-lg font-semibold text-ink">GTO tasks</h3>
+          <p class="mt-2 text-sm text-ink-muted">Group discussions, planning, and obstacle guides.</p>
+        </a>
+        <a href="/premium" class="m3-dash-card group bg-app">
+          <div class="m3-icon-wrap mb-4"><i class="fas fa-microphone-lines"></i></div>
+          <h3 class="text-lg font-semibold text-ink">Interview coaching</h3>
+          <p class="mt-2 text-sm text-ink-muted">Deputy President interview FAQs and coaching.</p>
+        </a>
+      </div>
     </div>
   </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="bg-app py-20">
+    <div class="mx-auto max-w-7xl px-6">
+      <div class="mx-auto mb-12 max-w-3xl text-center">
+        <span class="chip">How it works</span>
+        <h2 class="mt-4 text-3xl font-bold text-ink sm:text-4xl">Three steps to recommendation</h2>
+      </div>
+      <div class="grid gap-6 md:grid-cols-3">
+        <div class="m3-panel p-8 text-center">
+          <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-lg font-bold text-white">1</div>
+          <h3 class="text-lg font-semibold text-ink">Sign up</h3>
+          <p class="mt-2 text-sm text-ink-muted">Create your free account in under a minute.</p>
+        </div>
+        <div class="m3-panel p-8 text-center">
+          <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-lg font-bold text-white">2</div>
+          <h3 class="text-lg font-semibold text-ink">Run the analyzer</h3>
+          <p class="mt-2 text-sm text-ink-muted">Enter physical, medical, and academic data for your readiness report.</p>
+        </div>
+        <div class="m3-panel p-8 text-center">
+          <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-lg font-bold text-white">3</div>
+          <h3 class="text-lg font-semibold text-ink">Train with the plan</h3>
+          <p class="mt-2 text-sm text-ink-muted">Follow your 7-week plan and climb the leaderboard.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HERITAGE -->
+  <section class="bg-surface py-20">
+    <div class="mx-auto max-w-7xl px-6">
+      <div class="grid items-center gap-12 lg:grid-cols-2">
+        <div>
+          <img src="{{ url_for('static', path='his.jpg') }}"
+               alt="Pakistan Army Heritage"
+               class="w-full rounded-2xl border border-token-border shadow-md">
+        </div>
+        <div>
+          <span class="chip">Legacy of honor</span>
+          <h2 class="mt-4 text-3xl font-bold text-ink sm:text-4xl">
+            Walk the path of <span class="text-primary">heroes</span>.
+          </h2>
+          <p class="mt-5 text-base leading-7 text-ink-muted">
+            Formed on 14 August 1947, the Pakistan Army has grown into one of the world's most disciplined fighting forces. From the early challenges of 1948 to modern counter-terrorism operations, its story is written in the bravery of Nishan-e-Haider recipients.
+          </p>
+          <p class="mt-4 text-base leading-7 text-ink-muted">
+            ISSB is the first gate to that legacy — and Smart Study makes sure you arrive ready, not anxious.
+          </p>
+          <a href="/signup" class="btn-primary mt-8">
+            <i class="fas fa-flag"></i> Begin your journey
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="bg-app py-20">
+    <div class="mx-auto max-w-5xl px-6">
+      <div class="m3-panel border-primary/20 bg-primary-light/30 p-10 text-center sm:p-14">
+        <span class="chip">Free core features</span>
+        <h2 class="mt-4 text-3xl font-bold text-ink sm:text-4xl">
+          Don't leave your future to chance.
+        </h2>
+        <p class="mx-auto mt-4 max-w-2xl text-base text-ink-muted">
+          Join candidates preparing for their ISSB recommendation. Your dashboard is one click away.
+        </p>
+        <div class="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
+          <a href="/signup" class="btn-primary">
+            <i class="fas fa-user-plus"></i> Create free account
+          </a>
+          <span class="inline-flex items-center gap-2 text-sm text-ink-muted">
+            <i class="fas fa-shield-halved text-primary"></i> No credit card required
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
  {% endif %}
           
 

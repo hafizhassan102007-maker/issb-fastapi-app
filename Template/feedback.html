@@ -1,440 +1,69 @@
 {% extends "base.html" %}
-
-{% block title %}ISSB-Feedback{% endblock %}
-
-{% block extra_css %}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --fb-bg: #041a10;
-    --fb-panel: rgba(4, 34, 18, 0.65);
-    --fb-border: rgba(22, 163, 74, 0.45);
-    --fb-green: #16a34a;
-    --fb-green-2: #22c55e;
-    --fb-text: #cbd5e1;
-    --fb-muted: #64748b;
-    --fb-glow: rgba(22, 163, 74, 0.55);
-  }
-
-  .feedback-page-wrapper {
-    min-height: 100vh;
-    background: var(--fb-bg);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .feedback-page-wrapper::before {
-    content: "";
-    position: absolute;
-    inset: -40px;
-    background:
-      radial-gradient(1200px 600px at 20% 10%, rgba(34,197,94,0.25), transparent 60%),
-      radial-gradient(900px 450px at 80% 20%, rgba(22,163,74,0.20), transparent 60%),
-      radial-gradient(700px 420px at 50% 90%, rgba(34,197,94,0.12), transparent 62%);
-    animation: heroGlow 5.5s ease-in-out infinite;
-    pointer-events: none;
-  }
-
-  .feedback-page-wrapper::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(to bottom, rgba(255,255,255,0.03), rgba(255,255,255,0.00) 55%),
-      repeating-linear-gradient(
-        to bottom,
-        rgba(255,255,255,0.06) 0px,
-        rgba(255,255,255,0.00) 2px,
-        rgba(0,0,0,0.00) 6px
-      ),
-      repeating-linear-gradient(
-        to right,
-        rgba(34,197,94,0.09) 0px,
-        rgba(34,197,94,0.00) 1px,
-        rgba(0,0,0,0.00) 26px
-      );
-    mix-blend-mode: overlay;
-    opacity: 0.55;
-    animation: scanMove 3.6s linear infinite;
-    pointer-events: none;
-  }
-
-  @keyframes heroGlow {
-    0%, 100% { filter: hue-rotate(0deg); transform: translate3d(0,0,0) scale(1); }
-    50% { filter: hue-rotate(12deg); transform: translate3d(0,-6px,0) scale(1.02); }
-  }
-
-  @keyframes scanMove {
-    0% { transform: translateY(-8px); }
-    100% { transform: translateY(8px); }
-  }
-
-  .feedback-hero {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-    padding: 60px 20px 30px;
-  }
-
-  .feedback-hero h1 {
-    font-family: 'Orbitron', sans-serif !important;
-    font-size: clamp(2rem, 6vw, 3.5rem);
-    color: #fff;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    text-shadow: 0 0 18px rgba(22,163,74,0.25);
-    animation: titleFloat 4.2s ease-in-out infinite;
-  }
-
-  .feedback-hero h1 span { color: rgba(22, 163, 74, 0.55); }
-
-  .feedback-hero p {
-    letter-spacing: 3px;
-    font-size: 0.8rem;
-    color: var(--fb-muted);
-    text-transform: uppercase;
-    margin-top: 10px;
-  }
-
-  @keyframes titleFloat {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-6px); }
-  }
-
-  .feedback-form-container {
-    position: relative;
-    z-index: 1;
-    max-width: 700px;
-    margin: 0 auto;
-    padding: 0 20px 60px;
-  }
-
-  .feedback-form {
-    background: var(--fb-bg);
-    border: 1px solid var(--fb-border);
-    border-radius: 16px;
-    padding: 40px;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 24px 70px rgba(0,0,0,0.45);
-    transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
-  }
-
-  .feedback-form:hover {
-    border-color: rgba(34, 197, 94, 0.75);
-    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.18), 0 34px 90px rgba(0,0,0,0.55), 0 0 50px rgba(34, 197, 94, 0.20);
-    transform: translateY(-2px);
-  }
-
-  .feedback-form label {
-    color: var(--fb-text);
-    font-size: 0.9rem;
-    margin-bottom: 8px;
-    display: block;
-  }
-
-  .feedback-form textarea {
-    width: 100%;
-    background: rgba(6, 26, 17, 0.75) !important;
-    border: 1px solid var(--fb-border) !important;
-    border-radius: 12px;
-    padding: 14px;
-    color: #ffffff !important;
-    font-size: 1rem;
-    resize: vertical;
-    transition: border-color 0.25s ease;
-  }
-
-  .feedback-form textarea:focus {
-    outline: none;
-    border-color: var(--fb-green) !important;
-  }
-
-  .feedback-form textarea::placeholder {
-    color: rgba(209, 250, 229, 0.65) !important;
-  }
-
-  .feedback-form .user-info {
-    color: var(--fb-muted);
-    font-size: 0.85rem;
-    margin-bottom: 20px;
-  }
-
-  .feedback-form .user-info span {
-    color: #fff;
-    font-weight: 600;
-  }
-
-  .btn-submit {
-    width: 100%;
-    padding: 14px 24px;
-    background: linear-gradient(135deg, var(--fb-green), var(--fb-green-2));
-    color: #fff;
-    font-family: 'Orbitron', sans-serif;
-    font-size: 1rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    border: none;
-    border-radius: 12px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 8px 24px rgba(22, 163, 74, 0.3);
-  }
-
-  .btn-submit:hover {
-    background: linear-gradient(135deg, var(--fb-green-2), var(--fb-green));
-    box-shadow: 0 12px 32px rgba(22, 163, 74, 0.5);
-    transform: translateY(-2px);
-  }
-
-  .back-link {
-    display: block;
-    text-align: center;
-    margin-top: 30px;
-    color: var(--fb-green);
-    text-decoration: none;
-    font-size: 0.9rem;
-    transition: color 0.3s ease;
-    position: relative;
-    z-index: 1;
-  }
-
-  .back-link:hover {
-    color: var(--fb-green-2);
-  }
-
-  /* Contact Us Section */
-  .contact-section {
-    position: relative;
-    z-index: 1;
-    background: linear-gradient(180deg, rgba(4, 34, 18, 0.85), rgba(0, 0, 0, 0.9));
-    border-top: 1px solid var(--fb-border);
-    padding: 60px 20px;
-    margin-top: 40px;
-  }
-
-  .contact-section::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(600px 400px at 50% 0%, rgba(34,197,94,0.15), transparent 60%);
-    pointer-events: none;
-  }
-
-  .contact-container {
-    max-width: 900px;
-    margin: 0 auto;
-    position: relative;
-  }
-
-  .contact-title {
-    font-family: 'Orbitron', sans-serif;
-    font-size: clamp(1.5rem, 4vw, 2.5rem);
-    color: #fff;
-    text-align: center;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    margin-bottom: 40px;
-    text-shadow: 0 0 14px rgba(22,163,74,0.25);
-  }
-
-  .contact-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 30px;
-  }
-
-  .contact-card {
-    background: rgba(0, 0, 0, 0.5);
-    border: 1px solid var(--fb-border);
-    border-radius: 16px;
-    padding: 30px;
-    text-align: center;
-    transition: all 0.3s ease;
-  }
-
-  .contact-card:hover {
-    border-color: rgba(34, 197, 94, 0.7);
-    box-shadow: 0 0 30px rgba(22, 163, 74, 0.2);
-    transform: translateY(-4px);
-  }
-
-  .contact-icon {
-    font-size: 2.5rem;
-    margin-bottom: 15px;
-    display: block;
-  }
-
-  .contact-card h3 {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 1rem;
-    color: var(--fb-green);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 12px;
-  }
-
-  .contact-card p {
-    color: var(--fb-text);
-    font-size: 0.95rem;
-    line-height: 1.6;
-  }
-
-  .contact-card a {
-    color: #fff;
-    text-decoration: none;
-    transition: color 0.3s ease;
-  }
-
-  .contact-card a:hover {
-    color: var(--fb-green-2);
-  }
-
-  .social-links {
-    display: flex;
-    justify-content: center;
-    gap: 20px;
-    margin-top: 15px;
-  }
-
-  .social-links a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: rgba(22, 163, 74, 0.15);
-    border: 1px solid var(--fb-border);
-    color: var(--fb-green);
-    font-size: 1.2rem;
-    transition: all 0.3s ease;
-  }
-
-  .social-links a:hover {
-    background: var(--fb-green);
-    color: #fff;
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(22, 163, 74, 0.4);
-  }
-
-  .success-message {
-    background: rgba(34, 197, 94, 0.15);
-    border: 1px solid var(--fb-green);
-    border-radius: 12px;
-    padding: 16px;
-    color: var(--fb-green-2);
-    text-align: center;
-    margin-bottom: 20px;
-  }
-
-  .error-message {
-    color: #ef4444;
-    font-size: 0.85rem;
-    margin-top: 8px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .feedback-page-wrapper::before,
-    .feedback-page-wrapper::after,
-    .feedback-hero h1 {
-      animation: none !important;
-      transform: none !important;
-    }
-  }
-
-  @media (max-width: 600px) {
-    .feedback-form {
-      padding: 24px;
-    }
-    .contact-section {
-      padding: 40px 16px;
-    }
-  }
-</style>
-{% endblock %}
-
-{% block body_class %}text-gray-200{% endblock %}
-
+{% block title %}Feedback | ISSB Smart Study{% endblock %}
+{% block body_class %}content-page feedback-page{% endblock %}
 {% block content %}
-<div class="feedback-page-wrapper">
-  <div class="feedback-hero">
-    <h1>Rate Your <span>Experience</span></h1>
-    <p>Submit your response and help us improve</p>
-  </div>
+<header class="app-hero app-page-header app-page-header--center">
+  <p class="app-page-header__label">Your voice matters</p>
+  <h1>Share your feedback</h1>
+  <p>Rate your experience and tell us how we can improve ISSB Smart Study for candidates.</p>
+</header>
 
-  <div class="feedback-form-container">
+<div class="app-content app-content--narrow">
+  <div class="app-panel">
     {% if success_message %}
-      <div class="success-message">{{ success_message }}</div>
+    <div class="app-alert app-alert--success" role="alert">{{ success_message }}</div>
     {% endif %}
 
-    <form action="/feedback" method="POST" class="feedback-form">
+    <form action="/feedback" method="POST">
       <div class="mb-6">
-        <label class="block text-sm text-gray-300 mb-3 text-center">Rate Us</label>
-        <div class="flex flex-row gap-2 items-center justify-center">
-          {% for s in range(1,6) %}
-            <label class="cursor-pointer">
-              <input type="radio" name="rating" value="{{ s }}" class="hidden" required>
-              <span class="star text-3xl" data-value="{{ s }}">★</span>
-            </label>
+        <label class="app-field"><span style="display:block;text-align:center;margin-bottom:0.75rem;font-weight:600">Rate us</span></label>
+        <div class="app-rating">
+          {% for s in range(1, 6) %}
+          <label class="cursor-pointer">
+            <input type="radio" name="rating" value="{{ s }}" class="sr-only" required>
+            <span class="star" data-value="{{ s }}" aria-label="{{ s }} stars">★</span>
+          </label>
           {% endfor %}
         </div>
         {% if error_message %}
-          <p class="error-message">{{ error_message }}</p>
+        <p class="mt-2 text-center text-sm" style="color:rgb(var(--color-danger-rgb))">{{ error_message }}</p>
         {% endif %}
       </div>
 
-      <div class="mb-5">
-        <label class="block text-sm text-gray-300 mb-2">Your Feedback</label>
-        <textarea name="comment" rows="5" placeholder="Write your comment here..."></textarea>
+      <div class="app-field mb-4">
+        <label for="comment">Your feedback</label>
+        <textarea id="comment" name="comment" rows="5" class="app-textarea" placeholder="What helped you? What should we improve?"></textarea>
       </div>
 
-      <div class="user-info mb-4">
-        Logged in as: <span>{{ user_username }}</span>
-      </div>
+      <p class="text-sm text-ink-muted mb-4">Logged in as <strong class="text-ink">{{ user_username }}</strong></p>
 
-      <button type="submit" class="btn-submit">Submit Feedback</button>
+      <button type="submit" class="app-btn app-btn--primary w-full">Submit feedback</button>
     </form>
-
-    
   </div>
 
-  <!-- Contact Us Section -->
-  <section class="contact-section">
-    <div class="contact-container">
-      <h2 class="contact-title">Contact Us</h2>
-      <div class="contact-grid">
-        <!-- Phone -->
-        <div class="contact-card">
-          <span class="contact-icon">📞</span>
-          <h3>Phone</h3>
-          <p><a href="tel:+923001234567">+92 300 1234567</a></p>
-          <p style="margin-top: 8px; font-size: 0.85rem; color: var(--fb-muted);">Mon - Fri: 9:00 AM - 5:00 PM</p>
-        </div>
-
-        <!-- Email -->
-        <div class="contact-card">
-          <span class="contact-icon">✉️</span>
-          <h3>Email</h3>
-          <p><a href="mailto:info@issbpakistan.com">info@issbpakistan.com</a></p>
-          <p style="margin-top: 8px; font-size: 0.85rem; color: var(--fb-muted);">We reply within 24 hours</p>
-        </div>
-
-        <!-- Social Media -->
-        <div class="contact-card">
-          <span class="contact-icon">🌐</span>
-          <h3>Social Media</h3>
-          <p>Follow us on social platforms</p>
-          <div class="social-links">
-            <a href="#" title="Facebook"><i class="fa-brands fa-facebook"></i></a>
-            <a href="#" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
-            <a href="#" title="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
-            <a href="#" title="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
-          </div>
+  <section class="mt-12">
+    <h2 class="text-center text-xl font-bold text-ink mb-6">Contact us</h2>
+    <div class="app-contact-grid">
+      <div class="app-contact-card">
+        <span style="font-size:1.75rem">📞</span>
+        <h3>Phone</h3>
+        <p><a href="tel:+923001234567">+92 300 1234567</a></p>
+        <p class="text-xs mt-2 text-ink-soft">Mon – Fri, 9:00 AM – 5:00 PM</p>
+      </div>
+      <div class="app-contact-card">
+        <span style="font-size:1.75rem">✉️</span>
+        <h3>Email</h3>
+        <p><a href="mailto:info@issbpakistan.com">info@issbpakistan.com</a></p>
+        <p class="text-xs mt-2 text-ink-soft">We reply within 24 hours</p>
+      </div>
+      <div class="app-contact-card">
+        <span style="font-size:1.75rem">🌐</span>
+        <h3>Social</h3>
+        <p>Follow for updates</p>
+        <div class="app-social-row">
+          <a href="#" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" title="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
         </div>
       </div>
     </div>
@@ -446,40 +75,24 @@
   const radios = document.querySelectorAll('input[name="rating"]');
 
   function getSelectedValue() {
-    const checked = Array.from(radios).find(r => r.checked);
+    const checked = Array.from(radios).find((r) => r.checked);
     return checked ? parseInt(checked.value, 10) : 0;
   }
 
   function setActive(value) {
-    stars.forEach(star => {
+    stars.forEach((star) => {
       const s = parseInt(star.dataset.value, 10);
-      if (s <= value) {
-        star.classList.add('text-amber-400');
-        star.classList.remove('text-gray-600');
-      } else {
-        star.classList.remove('text-amber-400');
-        star.classList.add('text-gray-600');
-      }
+      star.classList.toggle('is-active', s <= value);
     });
   }
 
   setActive(getSelectedValue());
-
-  stars.forEach(star => {
-    star.classList.add('text-gray-600');
-
-    star.addEventListener('mouseenter', () => {
-      const v = parseInt(star.dataset.value, 10);
-      setActive(v);
-    });
-
-    star.addEventListener('mouseleave', () => {
-      setActive(getSelectedValue());
-    });
-
+  stars.forEach((star) => {
+    star.addEventListener('mouseenter', () => setActive(parseInt(star.dataset.value, 10)));
+    star.addEventListener('mouseleave', () => setActive(getSelectedValue()));
     star.addEventListener('click', () => {
       const v = parseInt(star.dataset.value, 10);
-      radios.forEach(r => { if (parseInt(r.value, 10) === v) r.checked = true; });
+      radios.forEach((r) => { if (parseInt(r.value, 10) === v) r.checked = true; });
       setActive(v);
     });
   });

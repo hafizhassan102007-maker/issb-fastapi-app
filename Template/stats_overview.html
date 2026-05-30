@@ -1,180 +1,73 @@
 {% extends "base.html" %}
-{% block title %}My Overall Stats{% endblock %}
+{% block title %}My Overall Stats | ISSB Smart Study{% endblock %}
+{% block body_class %}app-page{% endblock %}
 {% block content %}
-<div class="container mx-auto px-4 py-10">
-  <div class="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-    <div>
-      <h1 class="text-4xl font-bold text-white">My Performance Overview</h1>
-      <p class="mt-3 text-gray-300 max-w-3xl">This page shows your personal ISSB summary. The charts below describe what your medical, physical, and educational scores mean for your progress.</p>
-    </div>
-    <div class="inline-flex flex-wrap gap-2">
-      <a href="/stats/physical" class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-semibold">Physical Stats</a>
-      <a href="/stats/medical" class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-semibold">Medical Stats</a>
-      <a href="/stats/educational" class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-semibold">Educational Stats</a>
-    </div>
+<section class="app-shell">
+  <div class="app-hero app-header-row">
+    <header class="app-page-header">
+      <p class="app-page-header__label">Your performance</p>
+      <h1>Performance overview</h1>
+      <p>Personal summary of medical, physical, and educational scores from your analyzer profile.</p>
+    </header>
+    <nav class="app-tabs">
+      <a href="/stats/physical" class="app-tab">Physical</a>
+      <a href="/stats/medical" class="app-tab">Medical</a>
+      <a href="/stats/educational" class="app-tab">Educational</a>
+    </nav>
   </div>
 
-  <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-5">
-    <div class="rounded-3xl border border-green-800/30 bg-[#081d13] p-6">
-      <h2 class="text-sm font-semibold uppercase tracking-[0.3em] text-green-300">Physical Score</h2>
-      <p class="mt-4 text-4xl font-bold text-white">{{ stats.physical_score }}</p>
-      <p class="mt-2 text-sm text-gray-400">Higher score means better physical readiness for ISSB.</p>
-    </div>
-    <div class="rounded-3xl border border-green-800/30 bg-[#081d13] p-6">
-      <h2 class="text-sm font-semibold uppercase tracking-[0.3em] text-green-300">BMI Status</h2>
-      <p class="mt-4 text-4xl font-bold text-white">{{ stats.bmi_status }}</p>
-      <p class="mt-2 text-sm text-gray-400">Shows whether your body mass is within the healthy range.</p>
-    </div>
-    <div class="rounded-3xl border border-green-800/30 bg-[#081d13] p-6">
-      <h2 class="text-sm font-semibold uppercase tracking-[0.3em] text-green-300">Medical Status</h2>
-      <p class="mt-4 text-4xl font-bold text-white">{{ stats.medical_status }}</p>
-      <p class="mt-2 text-sm text-gray-400">Indicates whether you are medically fit or require review.</p>
-    </div>
-    <div class="rounded-3xl border border-green-800/30 bg-[#081d13] p-6">
-      <h2 class="text-sm font-semibold uppercase tracking-[0.3em] text-green-300">Academic Status</h2>
-      <p class="mt-4 text-4xl font-bold text-white">{{ stats.academic_status }}</p>
-      <p class="mt-2 text-sm text-gray-400">Your academic readiness based on Matric and FSC percentages.</p>
-    </div>
-    <div class="rounded-3xl border border-green-800/30 bg-[#081d13] p-6">
-      <h2 class="text-sm font-semibold uppercase tracking-[0.3em] text-green-300">Quiz Score</h2>
-      <p class="mt-4 text-4xl font-bold text-white">{{ stats.average_quiz_score }}</p>
-      <p class="mt-2 text-sm text-gray-400">Your quiz average over all recorded attempts.</p>
-    </div>
+  <div class="app-stat-grid app-stat-grid--5 mb-8">
+    <div class="app-stat"><p class="app-stat__label">Physical score</p><p class="app-stat__value">{{ stats.physical_score }}</p><p class="app-stat__hint">Higher is better</p></div>
+    <div class="app-stat"><p class="app-stat__label">BMI status</p><p class="app-stat__value" style="font-size:1.25rem">{{ stats.bmi_status }}</p></div>
+    <div class="app-stat"><p class="app-stat__label">Medical status</p><p class="app-stat__value" style="font-size:1.25rem">{{ stats.medical_status }}</p></div>
+    <div class="app-stat"><p class="app-stat__label">Academic status</p><p class="app-stat__value" style="font-size:1.25rem">{{ stats.academic_status }}</p></div>
+    <div class="app-stat"><p class="app-stat__label">Quiz average</p><p class="app-stat__value">{{ stats.average_quiz_score }}</p></div>
   </div>
 
   {% if not stats.has_analyzer_data %}
-  <div class="mt-8 rounded-3xl border border-amber-500/30 bg-[#1f2e20] p-6 text-amber-200">
-    <strong class="text-white">No personal analyzer data yet.</strong>
-    <p class="mt-2 text-sm text-amber-200/90">Fill in your physical and medical details in the Analyzer to unlock your full stats dashboard.</p>
+  <div class="app-alert app-alert--warning mb-8">
+    <strong>No analyzer data yet.</strong> Complete physical and medical sections in the Analyzer to unlock full stats.
   </div>
   {% endif %}
 
-  <div class="mt-10 grid gap-6 xl:grid-cols-3">
-    <div class="rounded-3xl border border-green-800/30 bg-[#081d13] p-6 shadow-xl">
-      <h2 class="text-lg font-semibold text-white">Physical Performance</h2>
-      <p class="mt-2 text-sm text-gray-400">Compare your running and strength numbers against ISSB target levels.</p>
-      <div class="mt-6">
-        <canvas id="performanceComparisonChart"></canvas>
-      </div>
-      <p class="mt-4 text-sm text-gray-300">A higher bar means you are closer to or above the target for the given exercise. Running time is measured in minutes, where lower values are better.</p>
-    </div>
-
-    <div class="rounded-3xl border border-green-800/30 bg-[#081d13] p-6 shadow-xl">
-      <h2 class="text-lg font-semibold text-white">Medical Fitness</h2>
-      <p class="mt-2 text-sm text-gray-400">Your current medical status is shown here along with the meaning of each category.</p>
-      <div class="mt-6">
-        <canvas id="medicalStatusChart"></canvas>
-      </div>
-      <p class="mt-4 text-sm text-gray-300">If your status is not 'Fit', focus on the highlighted medical issue like vision, weight, or orthopedic review.</p>
-    </div>
-
-    <div class="rounded-3xl border border-green-800/30 bg-[#081d13] p-6 shadow-xl">
-      <h2 class="text-lg font-semibold text-white">Academic Readiness</h2>
-      <p class="mt-2 text-sm text-gray-400">Your Matric and FSC percentages versus the recommended target.</p>
-      <div class="mt-6">
-        <canvas id="academicComparisonChart"></canvas>
-      </div>
-      <p class="mt-4 text-sm text-gray-300">A score above the target is strong. If either percentage is below 80, practice the subjects most used in ISSB written tests.</p>
-    </div>
+  <div class="grid gap-6 xl:grid-cols-3">
+    <div class="app-chart-card"><h2>Physical performance</h2><p>Your results vs ISSB targets.</p><div class="mt-4"><canvas id="performanceComparisonChart"></canvas></div></div>
+    <div class="app-chart-card"><h2>Medical fitness</h2><p>Current medical category.</p><div class="mt-4"><canvas id="medicalStatusChart"></canvas></div></div>
+    <div class="app-chart-card"><h2>Academic readiness</h2><p>Matric and FSC vs target.</p><div class="mt-4"><canvas id="academicComparisonChart"></canvas></div></div>
   </div>
-</div>
-
+</section>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
   const stats = {{ stats | tojson | safe }};
+  const chartFont = '#49454f';
+  const chartGrid = '#e5e7eb';
+  const scaleOpts = { y: { beginAtZero: true, ticks: { color: chartFont }, grid: { color: chartGrid } }, x: { ticks: { color: chartFont }, grid: { color: chartGrid } } };
 
-  const performanceData = {
-    labels: ['Running Time', 'Push-Ups', 'Sit-Ups', 'Chin-Ups'],
+  const perfCtx = document.getElementById('performanceComparisonChart');
+  if (perfCtx) new Chart(perfCtx, { type: 'bar', data: {
+    labels: ['Running', 'Push-ups', 'Sit-ups', 'Chin-ups'],
     datasets: [
-      {
-        label: 'Your Result',
-        data: [stats.running_time, stats.pushups, stats.situps, stats.chinups],
-        backgroundColor: '#4ade80',
-      },
-      {
-        label: 'Target',
-        data: [stats.targets.running_time, stats.targets.pushups, stats.targets.situps, stats.targets.chinups],
-        backgroundColor: '#38bdf8',
-      },
+      { label: 'You', data: [stats.running_time, stats.pushups, stats.situps, stats.chinups], backgroundColor: '#16a34a' },
+      { label: 'Target', data: [stats.targets.running_time, stats.targets.pushups, stats.targets.situps, stats.targets.chinups], backgroundColor: '#94a3b8' },
     ],
-  };
+  }, options: { scales: scaleOpts } });
 
-  const performanceCtx = document.getElementById('performanceComparisonChart');
-  if (performanceCtx) {
-    new Chart(performanceCtx, {
-      type: 'bar',
-      data: performanceData,
-      options: {
-        scales: {
-          y: {
-            beginAtZero: true,
-            ticks: { color: '#d1fae5' },
-            grid: { color: '#164e2e' },
-          },
-          x: {
-            ticks: { color: '#d1fae5' },
-            grid: { color: '#164e2e' },
-          },
-        },
-      },
-    });
+  const medCtx = document.getElementById('medicalStatusChart');
+  if (medCtx) {
+    const labels = ['Fit', 'Color Vision', 'Orthopedic', 'Vision', 'Weight', 'Incomplete'];
+    new Chart(medCtx, { type: 'doughnut', data: {
+      labels,
+      datasets: [{ data: labels.map(l => stats.medical_status === l ? 1 : 0), backgroundColor: ['#16a34a','#f97316','#eab308','#38bdf8','#fb7185','#94a3b8'] }],
+    }, options: { plugins: { legend: { labels: { color: chartFont } } } } });
   }
 
-  const medicalLabels = ['Fit', 'Color Vision Review', 'Orthopedic Review', 'Vision Review', 'Weight Review', 'Incomplete'];
-  const medicalStatusData = medicalLabels.map(label => stats.medical_status === label ? 1 : 0);
-  const medicalCtx = document.getElementById('medicalStatusChart');
-  if (medicalCtx) {
-    new Chart(medicalCtx, {
-      type: 'doughnut',
-      data: {
-        labels: medicalLabels,
-        datasets: [{
-          data: medicalStatusData,
-          backgroundColor: ['#22c55e', '#f97316', '#eab308', '#38bdf8', '#fb7185', '#64748b'],
-        }],
-      },
-      options: {
-        plugins: { legend: { labels: { color: '#d1fae5' } } },
-      },
-    });
-  }
-
-  const academicData = {
+  const acadCtx = document.getElementById('academicComparisonChart');
+  if (acadCtx) new Chart(acadCtx, { type: 'bar', data: {
     labels: ['Matric', 'FSC'],
     datasets: [
-      {
-        label: 'Your Score',
-        data: [stats.matric_percentage, stats.fsc_percentage],
-        backgroundColor: '#4ade80',
-      },
-      {
-        label: 'Target',
-        data: [stats.targets.matric_percentage, stats.targets.fsc_percentage],
-        backgroundColor: '#38bdf8',
-      },
+      { label: 'You', data: [stats.matric_percentage, stats.fsc_percentage], backgroundColor: '#16a34a' },
+      { label: 'Target', data: [stats.targets.matric_percentage, stats.targets.fsc_percentage], backgroundColor: '#94a3b8' },
     ],
-  };
-
-  const academicCtx = document.getElementById('academicComparisonChart');
-  if (academicCtx) {
-    new Chart(academicCtx, {
-      type: 'bar',
-      data: academicData,
-      options: {
-        scales: {
-          y: {
-            beginAtZero: true,
-            max: 100,
-            ticks: { color: '#d1fae5' },
-            grid: { color: '#164e2e' },
-          },
-          x: {
-            ticks: { color: '#d1fae5' },
-            grid: { color: '#164e2e' },
-          },
-        },
-      },
-    });
-  }
+  }, options: { scales: { ...scaleOpts, y: { ...scaleOpts.y, max: 100 } } } });
 </script>
 {% endblock %}

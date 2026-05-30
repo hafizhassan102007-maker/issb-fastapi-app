@@ -1,24 +1,21 @@
 {% extends "base.html" %}
+{% block body_class %}content-page analyzer-page{% endblock %}
 {% block content %}
-<div class="container mx-auto px-4 py-8">
-    <div class="flex flex-col md:flex-row md:items-start justify-between mb-8 gap-4">
-        <div>
-            <h1 class="text-3xl font-bold text-white border-l-4 border-green-600 pl-4">Academic Record</h1>
-            <p class="mt-3 text-sm text-gray-300 max-w-2xl">Add the candidate’s academic percentages so the analyzer can generate a complete education profile. This helps identify readiness and any subjects that need extra focus.</p>
-        </div>
-        <nav class="flex flex-wrap gap-2">
-            <a href="/analyzer" class="px-4 py-2 bg-[#0f2d12] text-green-200 hover:bg-[#173f1f] rounded-lg text-sm font-medium transition-colors">Summary</a>
-            <a href="/analyzer/physical" class="px-4 py-2 bg-[#0f2d12] text-green-200 hover:bg-[#173f1f] rounded-lg text-sm font-medium transition-colors">Physical</a>
-            <a href="/analyzer/medical" class="px-4 py-2 bg-[#0f2d12] text-green-200 hover:bg-[#173f1f] rounded-lg text-sm font-medium transition-colors">Medical</a>
-            <a href="/analyzer/academic" class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium shadow-lg">Academic</a>
-        </nav>
-    </div>
+{% set analyzer_active = "academic" %}
+<div class="app-hero app-header-row">
+  <header class="app-page-header">
+    <h1>Academic record</h1>
+    <p>Enter Matric and FSC percentages for your education profile.</p>
+  </header>
+  {% include "partials/analyzer_nav.html" %}
+</div>
 
+<div class="app-content">
     <div class="mb-8 focus-panel rounded-3xl px-8 py-6">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
-                <h2 class="text-2xl font-bold text-white">Main Academic Focus</h2>
-                <p class="mt-3 text-sm text-gray-300 max-w-2xl">Keep the candidate’s grade profile strong and aligned with Army officer/technical branch expectations. This page makes the main academic tasks easy to follow.</p>
+                <h2 class="text-2xl font-bold text-ink">Main Academic Focus</h2>
+                <p class="mt-3 text-sm text-ink-muted max-w-2xl">Keep the candidate’s grade profile strong and aligned with Army officer/technical branch expectations. This page makes the main academic tasks easy to follow.</p>
             </div>
             <div class="flex flex-wrap gap-2">
                 <span class="focus-pill rounded-full px-3 py-1 text-xs font-semibold uppercase">Matric</span>
@@ -34,27 +31,27 @@
             <form action="/analyzer/academic" method="POST" class="space-y-8">
                 <div class="space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-400 mb-2">Matriculation Percentage</label>
+                        <label class="block text-sm font-medium text-ink-muted mb-2">Matriculation Percentage</label>
                         <div class="relative">
                             <input type="number" step="0.01" name="matric_percentage" value="{{ data.matric_percentage or '' }}" 
-                                   class="w-full bg-black border border-gray-800 rounded-lg px-4 py-3 text-white focus:border-green-500 outline-none" 
+                                   class="app-input" 
                                    placeholder="e.g. 85.5" required>
-                            <span class="absolute right-4 top-3 text-gray-500">%</span>
+                            <span class="absolute right-4 top-3 text-ink-soft">%</span>
                         </div>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-400 mb-2">Intermediate (FSc) Percentage</label>
+                        <label class="block text-sm font-medium text-ink-muted mb-2">Intermediate (FSc) Percentage</label>
                         <div class="relative">
                             <input type="number" step="0.01" name="fsc_percentage" value="{{ data.fsc_percentage or '' }}" 
-                                   class="w-full bg-black border border-gray-800 rounded-lg px-4 py-3 text-white focus:border-green-500 outline-none" 
+                                   class="app-input" 
                                    placeholder="e.g. 78.2" required>
-                            <span class="absolute right-4 top-3 text-gray-500">%</span>
+                            <span class="absolute right-4 top-3 text-ink-soft">%</span>
                         </div>
                     </div>
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-400 mb-2">Preferred Army Course</label>
-                    <select name="preferred_course" class="w-full bg-black border border-gray-800 rounded-lg px-4 py-3 text-white focus:border-green-500 outline-none">
+                    <label class="block text-sm font-medium text-ink-muted mb-2">Preferred Army Course</label>
+                    <select name="preferred_course" class="app-input">
                         <option value="">-- Select a Course --</option>
                         <option value="Infantry" {% if data.preferred_course == 'Infantry' %}selected{% endif %}>Infantry</option>
                         <option value="Armored" {% if data.preferred_course == 'Armored' %}selected{% endif %}>Armored Corps</option>
@@ -67,8 +64,8 @@
                 </div>
 
                 <div class="pt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <a href="/analyzer" class="text-gray-400 hover:text-white transition-colors">Cancel</a>
-                    <button type="submit" class="bg-green-600 hover:bg-green-500 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition-transform active:scale-95">
+                    <a href="/analyzer" class="text-ink-muted text-primary">Cancel</a>
+                    <button type="submit" class="app-btn app-btn--primary">
                         Save Academic Data
                     </button>
                 </div>
@@ -76,50 +73,50 @@
         </div>
 
         <div class="army-card-glow rounded-3xl p-8 shadow-2xl">
-            <h2 class="text-2xl font-bold text-white mb-4">Academic Guidance</h2>
+            <h2 class="text-2xl font-bold text-ink mb-4">Academic Guidance</h2>
             <div class="main-highlight rounded-3xl mb-4 text-sm">
-                <p class="font-semibold text-white">Main Work</p>
-                <ul class="mt-3 space-y-2 text-gray-300">
+                <p class="font-semibold text-ink">Main Work</p>
+                <ul class="mt-3 space-y-2 text-ink-muted">
                     <li>1. Ensure Matric and FSc are recorded and above minimum thresholds.</li>
                     <li>2. Choose a preferred Army course that matches physical and medical readiness.</li>
                     <li>3. Address weak subjects early so the candidate is ready for technical selection.</li>
                 </ul>
             </div>
             {% if data and data.preferred_course %}
-            <div class="mb-4 rounded-2xl bg-white/5 p-4 border border-green-700">
-                <span class="text-sm font-semibold text-green-200">Preferred Course</span>
-                <p class="mt-2 text-gray-300">{{ data.preferred_course }} &mdash; this is the candidate’s chosen Army branch for career planning and ISSB preparation.</p>
+            <div class="mb-4 app-detail-row border border-green-700">
+                <span class="text-sm font-semibold text-primary">Preferred Course</span>
+                <p class="mt-2 text-ink-muted">{{ data.preferred_course }} &mdash; this is the candidate’s chosen Army branch for career planning and ISSB preparation.</p>
             </div>
             {% else %}
-            <div class="mb-4 rounded-2xl bg-white/5 p-4 border border-yellow-700">
+            <div class="mb-4 app-detail-row border border-yellow-700">
                 <span class="text-sm font-semibold text-yellow-200">Course Selection</span>
-                <p class="mt-2 text-gray-300">Choose the Army course that best matches the candidate’s strengths, then use the ISSB profile to build a focused training plan.</p>
+                <p class="mt-2 text-ink-muted">Choose the Army course that best matches the candidate’s strengths, then use the ISSB profile to build a focused training plan.</p>
             </div>
             {% endif %}
             {% if data and data.weak_areas and data.weak_areas|length > 0 %}
             <div class="mb-4">
-                <h4 class="text-sm font-semibold text-white mb-2">Weak Areas</h4>
+                <h4 class="text-sm font-semibold text-ink mb-2">Weak Areas</h4>
                 <div class="flex flex-wrap gap-2">
                     {% for w in data.weak_areas %}
-                    <span class="px-3 py-1 text-xs bg-red-800 text-red-200 rounded-full">{{ w }}</span>
+                    <span class="app-tag">{{ w }}</span>
                     {% endfor %}
                 </div>
             </div>
             {% endif %}
-            <p class="text-gray-400 leading-7">Academic performance is a foundational pillar of the ISSB profile. Consistent marks in Matric and FSc demonstrate discipline, focus, and the ability to perform under examination conditions.</p>
-            <p class="text-gray-400 leading-7 mt-4">A complete academic record needs both strong percentages and subject-level clarity. This page is designed to help you keep every candidate’s education data current and easy to review.</p>
-            <div class="mt-8 space-y-4 text-sm text-gray-300">
-                <div class="rounded-2xl bg-white/5 p-4">
-                    <span class="font-semibold text-white">Why Matric matters:</span>
-                    <p class="mt-2 text-gray-400">Your Matric marks establish the base academic capability required for the ISSB process and competitive selection.</p>
+            <p class="text-ink-muted leading-7">Academic performance is a foundational pillar of the ISSB profile. Consistent marks in Matric and FSc demonstrate discipline, focus, and the ability to perform under examination conditions.</p>
+            <p class="text-ink-muted leading-7 mt-4">A complete academic record needs both strong percentages and subject-level clarity. This page is designed to help you keep every candidate’s education data current and easy to review.</p>
+            <div class="mt-8 space-y-4 text-sm text-ink-muted">
+                <div class="app-detail-row">
+                    <span class="font-semibold text-ink">Why Matric matters:</span>
+                    <p class="mt-2 text-ink-muted">Your Matric marks establish the base academic capability required for the ISSB process and competitive selection.</p>
                 </div>
-                <div class="rounded-2xl bg-white/5 p-4">
-                    <span class="font-semibold text-white">Why FSc matters:</span>
-                    <p class="mt-2 text-gray-400">FSc performance indicates whether the candidate has advanced preparation in science and reasoning subjects.</p>
+                <div class="app-detail-row">
+                    <span class="font-semibold text-ink">Why FSc matters:</span>
+                    <p class="mt-2 text-ink-muted">FSc performance indicates whether the candidate has advanced preparation in science and reasoning subjects.</p>
                 </div>
-                <div class="rounded-2xl bg-white/5 p-4">
-                    <span class="font-semibold text-white">Record completeness:</span>
-                    <p class="mt-2 text-gray-400">A complete academic record should include percentages, any board distinctions, and notes on subject strengths or weakness areas.</p>
+                <div class="app-detail-row">
+                    <span class="font-semibold text-ink">Record completeness:</span>
+                    <p class="mt-2 text-ink-muted">A complete academic record should include percentages, any board distinctions, and notes on subject strengths or weakness areas.</p>
                 </div>
             </div>
         </div>

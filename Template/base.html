@@ -5,14 +5,57 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}ISSB-SMART-STUDY{% endblock %}</title>
+    <!-- Design tokens MUST load before style.css so overrides cascade correctly -->
+    <link rel="stylesheet" href="{{ url_for('static', path='css/theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='css/app-pages.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', path='css/chatbot.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script>
-        // Tailwind CDN reads this global config when it initializes; define before loading the script
+        // Tailwind CDN reads this global config when it initializes; define before loading the script.
+        // Colors below pull from CSS variables in /static/css/theme.css — that file is the single
+        // source of truth. Change a token there and every  bg-primary/text-secondary/border-tertiary
+        // utility on the entire site updates automatically.
         tailwind = window.tailwind || {};
         tailwind.config = {
             theme: {
-                extend: {}
+                extend: {
+                    colors: {
+                        primary: {
+                            DEFAULT: 'rgb(var(--color-primary-rgb) / <alpha-value>)',
+                            light:   'rgb(var(--color-primary-light-rgb) / <alpha-value>)',
+                            dark:    'rgb(var(--color-primary-dark-rgb) / <alpha-value>)',
+                        },
+                        secondary: {
+                            DEFAULT: 'rgb(var(--color-secondary-rgb) / <alpha-value>)',
+                            light:   'rgb(var(--color-secondary-light-rgb) / <alpha-value>)',
+                            dark:    'rgb(var(--color-secondary-dark-rgb) / <alpha-value>)',
+                        },
+                        tertiary: {
+                            DEFAULT: 'rgb(var(--color-tertiary-rgb) / <alpha-value>)',
+                            light:   'rgb(var(--color-tertiary-light-rgb) / <alpha-value>)',
+                            dark:    'rgb(var(--color-tertiary-dark-rgb) / <alpha-value>)',
+                        },
+                        surface:   'rgb(var(--color-surface-rgb) / <alpha-value>)',
+                        'surface-2': 'rgb(var(--color-surface-2-rgb) / <alpha-value>)',
+                        app:       'rgb(var(--color-bg-rgb) / <alpha-value>)',
+                        ink: {
+                            DEFAULT: 'rgb(var(--color-ink-rgb) / <alpha-value>)',
+                            muted:   'rgb(var(--color-ink-muted-rgb) / <alpha-value>)',
+                            soft:    'rgb(var(--color-ink-soft-rgb) / <alpha-value>)',
+                            inverse: 'rgb(var(--color-ink-inverse-rgb) / <alpha-value>)',
+                        },
+                        token: {
+                            border:  'rgb(var(--color-border-rgb) / <alpha-value>)',
+                            success: 'rgb(var(--color-success-rgb) / <alpha-value>)',
+                            warning: 'rgb(var(--color-warning-rgb) / <alpha-value>)',
+                            danger:  'rgb(var(--color-danger-rgb) / <alpha-value>)',
+                            info:    'rgb(var(--color-info-rgb) / <alpha-value>)',
+                        },
+                    }
+                }
             },
             // Make navbar switch happen at ~1024px for better tablet experience
             screens: {
@@ -29,181 +72,136 @@
     <link rel="icon" type="image/png" href="{{ url_for('static', path='logo1.png') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
-<body class="bg-[#07120f] text-[#e8f7e0] army-ui {% block body_class %}{% endblock %}">
-  <div id="page-loader" class="fixed inset-0 z-[9999] flex flex-col bg-[#07120f] text-white">
-    <div class="flex h-20 items-center justify-between border-b border-white/10 px-6">
-      <div class="h-10 w-28 rounded-full bg-white/10 animate-pulse"></div>
+<body class="bg-app text-ink army-ui min-h-screen {% block body_class %}{% endblock %}">
+  <div id="page-loader" class="fixed inset-0 z-[9999] flex flex-col">
+    <div class="flex h-16 items-center justify-between border-b border-token-border px-6">
+      <div class="h-8 w-28 rounded-lg bg-surface-2 animate-pulse"></div>
       <div class="flex items-center gap-3">
-        <div class="h-4 w-20 rounded-full bg-white/10 animate-pulse"></div>
-        <div class="h-4 w-20 rounded-full bg-white/10 animate-pulse"></div>
+        <div class="h-4 w-16 rounded bg-surface-2 animate-pulse"></div>
+        <div class="h-8 w-20 rounded-full bg-surface-2 animate-pulse"></div>
       </div>
     </div>
-    <div class="flex flex-1 flex-col gap-5 overflow-hidden p-6 sm:p-10">
-      <div class="grid gap-5 lg:grid-cols-3">
-        <div class="h-40 rounded-[2rem] bg-white/5 p-6 shadow-inner shadow-black/20 animate-pulse"></div>
-        <div class="h-40 rounded-[2rem] bg-white/5 p-6 shadow-inner shadow-black/20 animate-pulse"></div>
-        <div class="h-40 rounded-[2rem] bg-white/5 p-6 shadow-inner shadow-black/20 animate-pulse"></div>
-      </div>
-      <div class="grid gap-5 lg:grid-cols-3">
-        <div class="h-60 rounded-[2rem] bg-white/5 p-6 shadow-inner shadow-black/20 animate-pulse"></div>
-        <div class="h-60 rounded-[2rem] bg-white/5 p-6 shadow-inner shadow-black/20 animate-pulse"></div>
-        <div class="h-60 rounded-[2rem] bg-white/5 p-6 shadow-inner shadow-black/20 animate-pulse"></div>
-      </div>
-      <div class="mt-auto rounded-[2rem] border border-dashed border-white/10 bg-white/5 p-6 text-center text-sm text-gray-300">
-        Loading your ISSB dashboard structure...
-      </div>
+    <div class="flex flex-1 flex-col items-center justify-center gap-4 p-8">
+      <div class="h-4 w-48 rounded bg-surface-2 animate-pulse"></div>
+      <p class="text-sm text-ink-muted">Loading ISSB Smart Study…</p>
     </div>
   </div>
   <a href="#" id="backToTopBtn" title="Go to top">︽</a>
-<nav class="sticky top-0 z-50 border-b border-[#1f4d28] bg-[#0b2e11] px-4 py-0 shadow-2xl transition-all duration-500">
-  <div class="mx-auto relative flex w-full max-w-8xl flex-wrap items-center justify-center gap-4">
+<nav class="site-nav sticky top-0 z-50 transition-all duration-300">
+  <div class="site-nav__inner">
+    <input type="checkbox" id="menu-toggle" class="peer hidden" aria-hidden="true" />
 
-    <!-- BRANDING WITH SCAN ANIMATION (positioned so it doesn't break nav centering) -->
-    <a href="/admin" class="absolute left-0 top-0 relative flex items-center space-x-3 py-4">
-      <div class="relative overflow-hidden border-2 border-white bg-black p-1 shadow-[0_0_10px_rgba(255,255,255,0.2)]">
-        <div class="flex h-10 w-12 items-center justify-center font-serif text-xl font-bold text-white">
-          ISSB
-        </div>
-        <div class="absolute inset-0 h-[4px] w-full bg-[#9effac] opacity-50 animate-[scan_4s_linear_infinite]"></div>
+    <a href="/" class="site-nav__brand">
+      <div class="site-logo-box flex h-10 w-11 items-center justify-center rounded-lg text-sm font-bold">
+        ISSB
       </div>
       <div class="flex flex-col">
-        <span class="text-xl font-black leading-none tracking-widest text-white uppercase ">SMART STUDY</span>
-        <span class="text-[10px] font-bold tracking-[0.3em] text-[#9effac] uppercase">prepare train acheive</span>
+        <span class="site-brand-title text-base uppercase sm:text-lg">Smart Study</span>
+        <span class="site-brand-tagline hidden text-[10px] uppercase sm:block">Prepare · Train · Achieve</span>
       </div>
     </a>
 
-    <!-- MOBILE TOGGLE + PEER (reworked for reliable peer-checked) -->
-    <input type="checkbox" id="menu-toggle" class="peer hidden" />
-
-    <label for="menu-toggle" class="group relative z-50 flex h-10 w-10 cursor-pointer flex-col items-center justify-center lg:hidden">
-
-      <div class="h-[2px] w-6 bg-white transition-all duration-300 peer-checked:translate-y-[2px] peer-checked:rotate-45"></div>
-      <div class="mt-1 h-[2px] w-6 bg-white transition-all duration-300 peer-checked:hidden"></div>
-      <div class="mt-1 h-[2px] w-6 bg-white transition-all duration-300 peer-checked:-translate-y-[4px] peer-checked:-rotate-45"></div>
+    <label for="menu-toggle" class="site-nav__toggle group" aria-label="Open menu">
+      <span class="hamburger-line h-[2px] w-6 transition-all duration-300 peer-checked:translate-y-[2px] peer-checked:rotate-45"></span>
+      <span class="hamburger-line mt-1 block h-[2px] w-6 transition-all duration-300 peer-checked:hidden"></span>
+      <span class="hamburger-line mt-1 block h-[2px] w-6 transition-all duration-300 peer-checked:-translate-y-[4px] peer-checked:-rotate-45"></span>
     </label>
 
-    <!-- NAVIGATION LINKS -->
-    <div class="absolute inset-x-0 top-full hidden w-full bg-black/95 backdrop-blur-lg transition-all duration-500 peer-checked:block lg:justify-center lg:static lg:block lg:w-auto lg:bg-transparent lg:top-auto lg:left-auto lg:right-auto lg:shadow-none lg:mx-auto">
-      <ul class="flex flex-col items-center gap-2 p-6 lg:flex-row lg:flex-nowrap lg:items-center lg:justify-center lg:gap-6 lg:p-0">
+    <div class="site-nav__panel nav-mobile-panel">
+      <ul class="site-nav__links">
 
         <!-- Strategic -->
-        <li class="relative w-full md:w-auto">
-          <a href="/analyzer" class="nav-link peer block whitespace-nowrap py-4 text-[13px] font-bold tracking-widest text-gray-300 uppercase transition-all duration-300 hover:text-[#9effac] md:py-8">
-            Analyzer
-          </a>
-          <span class="absolute bottom-0 left-0 h-[3px] w-0 bg-[#9effac] transition-all duration-300 peer-hover:w-full"></span>
+        <li class="relative w-full lg:w-auto">
+          <a href="/analyzer" class="nav-link peer block whitespace-nowrap py-4 lg:py-6">Analyzer</a>
+          <span class="nav-underline absolute bottom-0 left-0 h-0.5 w-0 transition-all duration-300 peer-hover:w-full"></span>
         </li>
 
-        <!-- Stats -->
-        <li class="relative group w-full md:w-auto">
-          <button class="flex items-center gap-1 py-6 w-full text-[12px] font-bold tracking-widest text-gray-300 uppercase group-hover:text-[#9effac] transition-all">
+        <li class="relative group w-full lg:w-auto">
+          <button type="button" class="nav-menu-btn flex w-full items-center gap-1 py-4 lg:py-6">
             Stats
-            <svg class="w-3 h-3 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"></path></svg>
+            <svg class="h-3 w-3 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"></path></svg>
           </button>
-
-          <!-- Dropdown Menu -->
-          <div class="absolute left-0 top-full hidden w-56 flex-col border-x-2 border-b-2 border-black bg-[#004225] shadow-xl group-hover:flex lg:left-0 lg:right-auto right-0 left-auto">
-            <a href="/stats" class="nav-link border-t border-black/30 px-4 py-3 text-[11px] font-bold tracking-widest text-gray-100 uppercase hover:bg-black hover:text-[#9effac] transition-colors">Overall Stats</a>
-            <a href="/stats/physical" class="nav-link border-t border-black/30 px-4 py-3 text-[11px] font-bold tracking-widest text-gray-100 uppercase hover:bg-black hover:text-[#9effac] transition-colors">Physical Stats</a>
-            <a href="/stats/medical" class="nav-link border-t border-black/30 px-4 py-3 text-[11px] font-bold tracking-widest text-gray-100 uppercase hover:bg-black hover:text-[#9effac] transition-colors">Medical Stats</a>
-            <a href="/stats/educational" class="nav-link border-t border-black/30 px-4 py-3 text-[11px] font-bold tracking-widest text-gray-100 uppercase hover:bg-black hover:text-[#9effac] transition-colors">Educational Stats</a>
+          <div class="nav-dropdown absolute left-0 right-0 top-full z-50 hidden w-full flex-col overflow-hidden rounded-lg group-hover:flex lg:left-0 lg:right-auto lg:w-52">
+            <a href="/stats" class="nav-link border-t border-token-border px-4 py-3">Overall Stats</a>
+            <a href="/stats/physical" class="nav-link border-t border-token-border px-4 py-3">Physical Stats</a>
+            <a href="/stats/medical" class="nav-link border-t border-token-border px-4 py-3">Medical Stats</a>
+            <a href="/stats/educational" class="nav-link border-t border-token-border px-4 py-3">Educational Stats</a>
           </div>
-
         </li>
 
-        
-         
-        <!-- Quiz Course -->
-        <li class="relative w-full md:w-auto">
-          <a href="/quiz" class="peer block whitespace-nowrap py-4 text-[13px] font-bold tracking-widest text-gray-300 uppercase transition-all duration-300 hover:text-[#9effac] md:py-8">Quiz</a>
-          <span class="absolute bottom-0 left-0 h-[3px] w-0 bg-[#9effac] transition-all duration-300 peer-hover:w-full"></span>
+        <li class="relative w-full lg:w-auto">
+          <a href="/quiz" class="nav-link peer block whitespace-nowrap py-4 lg:py-6">Quiz</a>
+          <span class="nav-underline absolute bottom-0 left-0 h-0.5 w-0 transition-all duration-300 peer-hover:w-full"></span>
         </li>
 
-
-
-        <!-- Premium Course -->
-        <li class="relative w-full md:w-auto">
-          <a href="/premiumcourse" class="peer block whitespace-nowrap py-4 text-[13px] font-bold tracking-widest text-gray-300 uppercase transition-all duration-300 hover:text-[#9effac] md:py-8">Premium Course</a>
-          <span class="absolute bottom-0 left-0 h-[3px] w-0 bg-[#9effac] transition-all duration-300 peer-hover:w-full"></span>
+        <li class="relative w-full lg:w-auto">
+          <a href="/premiumcourse" class="nav-link peer block whitespace-nowrap py-4 lg:py-6">Premium Course</a>
+          <span class="nav-underline absolute bottom-0 left-0 h-0.5 w-0 transition-all duration-300 peer-hover:w-full"></span>
         </li>
 
-        <!-- LeaderBoard -->
-        <li class="relative w-full md:w-auto">
-          <a href="/leaderboard" class="peer block whitespace-nowrap py-4 text-[13px] font-bold tracking-widest text-gray-300 uppercase transition-all duration-300 hover:text-[#9effac] md:py-8">Leaderboard</a>
-          <span class="absolute bottom-0 left-0 h-[3px] w-0 bg-[#9effac] transition-all duration-300 peer-hover:w-full"></span>
+        <li class="relative w-full lg:w-auto">
+          <a href="/leaderboard" class="nav-link peer block whitespace-nowrap py-4 lg:py-6">Leaderboard</a>
+          <span class="nav-underline absolute bottom-0 left-0 h-0.5 w-0 transition-all duration-300 peer-hover:w-full"></span>
         </li>
 
-        <!-- Preparation Planner -->
-        <li class="relative w-full md:w-auto">
-          <a href="/preperation_plan" class="peer block whitespace-nowrap py-4 text-[13px] font-bold tracking-widest text-gray-300 uppercase transition-all duration-300 hover:text-[#9effac] md:py-8">Planner</a>
-          <span class="absolute bottom-0 left-0 h-[3px] w-0 bg-[#9effac] transition-all duration-300 peer-hover:w-full"></span>
+        <li class="relative w-full lg:w-auto">
+          <a href="/preperation_plan" class="nav-link peer block whitespace-nowrap py-4 lg:py-6">Planner</a>
+          <span class="nav-underline absolute bottom-0 left-0 h-0.5 w-0 transition-all duration-300 peer-hover:w-full"></span>
         </li>
 
-        <!-- History -->
-        <li class="relative w-full md:w-auto">
-          <a href="/history" class="peer block whitespace-nowrap py-4 text-[13px] font-bold tracking-widest text-gray-300 uppercase transition-all duration-300 hover:text-[#9effac] md:py-8">Legacy</a>
-          <span class="absolute bottom-0 left-0 h-[3px] w-0 bg-[#9effac] transition-all duration-300 peer-hover:w-full"></span>
+        <li class="relative w-full lg:w-auto">
+          <a href="/history" class="nav-link peer block whitespace-nowrap py-4 lg:py-6">Legacy</a>
+          <span class="nav-underline absolute bottom-0 left-0 h-0.5 w-0 transition-all duration-300 peer-hover:w-full"></span>
         </li>
 
-        <li class="relative w-full md:w-auto">
-          <a href="/update" class="peer block whitespace-nowrap py-4 text-[13px] font-bold tracking-widest text-gray-300 uppercase transition-all duration-300 hover:text-[#9effac] md:py-8">
-            Updates & Oppurtunities
-          </a>
-          <span class="absolute bottom-0 left-0 h-[3px] w-0 bg-[#9effac] transition-all duration-300 peer-hover:w-full"></span>
+        <li class="relative w-full lg:w-auto">
+          <a href="/update" class="nav-link peer block whitespace-nowrap py-4 lg:py-6">Updates</a>
+          <span class="nav-underline absolute bottom-0 left-0 h-0.5 w-0 transition-all duration-300 peer-hover:w-full"></span>
         </li>
 
-        <!-- LOGIN / LOGOUT (mobile-friendly real links) -->
         {% if is_authenticated %}
-        <li class="relative w-full md:w-auto">
-          <a href="/feedback" class="peer block py-4 text-[13px] font-bold tracking-widest text-gray-300 uppercase transition-all duration-300 hover:text-[#9effac] md:py-8">
-            Feedback
-          </a>
-          <span class="absolute bottom-0 left-0 h-[3px] w-0 bg-[#9effac] transition-all duration-300 peer-hover:w-full"></span>
-        </li>
-        <li class="relative w-full md:w-auto mt-4 md:mt-0">
-          <div class="relative">
-            <button id="profile-toggle" class="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#9effac] to-[#22c55e] text-black font-bold uppercase text-xs tracking-wider rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 active:scale-95 border-2 border-black">
-              <i class="fas fa-user-circle text-lg"></i>
-              Profile
-            </button>
-            <!-- Profile Dropdown -->
-            <div id="profile-dropdown" class="absolute right-0 top-full mt-2 w-64 bg-white border-2 border-black rounded-lg shadow-2xl hidden z-50">
-              <div class="p-4 bg-[#004225] text-white rounded-t-lg">
-                <div class="flex items-center gap-3">
-                  <i class="fas fa-user-circle text-2xl text-[#9effac]"></i>
-                  <div>
-                    <p class="font-bold text-sm">{{ current_user.username if current_user else 'User' }}</p>
-                    <p class="text-xs text-[#9effac]">{{ current_user.email if current_user else 'user@example.com' }}</p>
-                  </div>
-                </div>
-              </div>
-              <div class="bg-gray-50 rounded-b-lg">
-                <a href="/profile" class="block px-4 py-3 text-sm font-medium text-gray-700 hover:bg-[#9effac] hover:text-black transition-colors border-b border-gray-200">
-                  <i class="fas fa-user-edit mr-2"></i>Edit Profile
-                </a>
-                <button onclick="handleLogout()" class="w-full text-left px-4 py-3 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors rounded-b-lg">
-                  <i class="fas fa-sign-out-alt mr-2"></i>Logout
-                </button>
-              </div>
-            </div>
-          </div>
-        </li>
-        {% else %}
-        <li class="mt-4 md:mt-0">
-          <a href="/login" class="flex items-center gap-2 relative overflow-hidden border-2 border-black bg-gradient-to-r from-[#9effac] to-[#22c55e] px-6 py-2 text-xs font-black tracking-tighter text-black uppercase transition-all duration-300 hover:scale-105 active:scale-95 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] rounded-lg">
-            <i class="fas fa-sign-in-alt"></i>
-            LOGIN
-          </a>
-        </li>
-        <li class="mt-4 md:mt-0 ml-2">
-          <a href="/signup" class="flex items-center gap-2 relative overflow-hidden border-2 border-black bg-gradient-to-r from-black to-gray-800 px-6 py-2 text-xs font-black tracking-tighter text-white uppercase transition-all scale-95 duration-300 hover:scale-105 active:scale-95 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] rounded-lg">
-            <i class="fas fa-user-plus"></i>
-            SIGN UP
-          </a>
+        <li class="relative w-full lg:w-auto">
+          <a href="/feedback" class="nav-link peer block py-4 lg:py-6">Feedback</a>
+          <span class="nav-underline absolute bottom-0 left-0 h-0.5 w-0 transition-all duration-300 peer-hover:w-full"></span>
         </li>
         {% endif %}
 
       </ul>
+
+      <div class="site-nav__actions">
+        {% if is_authenticated %}
+        <div class="relative w-full lg:w-auto">
+          <button type="button" id="profile-toggle" class="nav-profile-btn w-full lg:w-auto">
+            <i class="fas fa-user-circle"></i>
+            Profile
+          </button>
+          <div id="profile-dropdown" class="nav-profile-menu absolute right-0 top-full z-50 mt-2 hidden w-64 overflow-hidden">
+            <div class="nav-profile-menu-header p-4">
+              <div class="flex items-center gap-3">
+                <i class="fas fa-user-circle text-2xl text-accent"></i>
+                <div>
+                  <p class="text-sm font-semibold">{{ current_user.username if current_user else 'User' }}</p>
+                  <p class="text-accent text-xs">{{ current_user.email if current_user else 'user@example.com' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="bg-app">
+              <a href="/profile" class="block border-b border-token-border px-4 py-3 text-sm font-medium text-ink-muted transition hover:bg-surface hover:text-primary">
+                <i class="fas fa-user-edit mr-2"></i>Edit Profile
+              </a>
+              <button type="button" onclick="handleLogout()" class="w-full px-4 py-3 text-left text-sm font-medium text-token-danger transition hover:bg-red-50">
+                <i class="fas fa-sign-out-alt mr-2"></i>Logout
+              </button>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div class="nav-auth-group">
+          <a href="/login" class="nav-auth-btn nav-auth-btn--ghost">Log in</a>
+          <a href="/signup" class="nav-auth-btn nav-auth-btn--primary">Sign up</a>
+        </div>
+        {% endif %}
+      </div>
     </div>
   </div>
 </nav>
@@ -214,124 +212,27 @@
 </a>
 
 <style>
-  .dashboard-shortcut {
-            position: fixed;
-            left: 1.25rem;
-            bottom: 1.25rem;
-            z-index: 100;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.6rem 0.9rem;
-            border-radius: 999px;
-            background: rgba(8, 18, 11, 0.82);
-            border: 1px solid rgba(34, 197, 74, 0.18);
-            color: #c6ffb4;
-            font-size: 0.88rem;
-            font-weight: 700;
-            text-decoration: none;
-            letter-spacing: 0.03em;
-            box-shadow: 0 0 18px rgba(22, 163, 74, 0.16);
-            transition: transform 0.22s ease, background-color 0.22s ease, opacity 0.22s ease;
-            opacity: 0.86;
-            backdrop-filter: blur(10px);
-        }
-        .dashboard-shortcut:hover {
-            transform: translateY(-2px);
-            opacity: 1;
-            background: rgba(12, 35, 16, 0.96);
-            color: #fff;
-        }
-        .dashboard-shortcut i {
-            width: 1rem;
-            text-align: center;
-            font-size: 0.95rem;
-        }
-        @media (max-width: 640px) {
-            .dashboard-shortcut {
-                right: 0.85rem;
-                bottom: 0.85rem;
-                padding: 0.55rem 0.85rem;
-                font-size: 0.82rem;
-            }
-        }
-  #backToTopBtn:hover {
-            background-color: #14b72f; 
-            color: #181616; 
-            box-shadow: #14b72f 0 0 15px;
-            transform: translateX(-50%) translateY(-10px); 
-        }
-  #backToTopBtn {
-            position: fixed; 
-            bottom: 15px; 
-            left: 50%; 
-            transform: translateX(-50%); 
-            z-index: 99; 
-            width: 38px;
-            height: 38px;
-            background-color: #101211; 
-            color: #53ef53; 
-            border: 2px solid #4fea70; 
-            border-radius: 50%;
-            display: flex; 
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            font-weight: bold;
-            text-decoration: none; 
-            transition: 0.3s ease;
-            box-shadow: 0 0 15px rgba(22, 163, 74, 0.4);
-            animation: displayOnScroll linear both;
-            animation-timeline: scroll(); 
-            animation-range: 0px 1px;  
-        }
-  /* Scroll to Top Button Styling */
-        @keyframes displayOnScroll {
-            0% { opacity: 0; pointer-events: none; }
-            100% { opacity: 1; pointer-events: auto; }
-        }
-  @keyframes scan {
-    0% { transform: translateY(-100%); }
-    100% { transform: translateY(300%); }
+  @media (max-width: 640px) {
+    .dashboard-shortcut {
+      left: auto;
+      right: 0.85rem;
+      bottom: 0.85rem;
+    }
   }
-  #page-loader {
-    backdrop-filter: blur(10px);
-    transition: opacity 250ms ease;
-  }
-  #page-loader.hidden {
-    opacity: 0;
-    pointer-events: none;
-  }
-  #page-loader .animate-pulse {
-    background: linear-gradient(90deg, rgba(255,255,255,0.08), rgba(255,255,255,0.16), rgba(255,255,255,0.08));
-    background-size: 200% 100%;
-    animation: pulse 1.5s infinite;
-  }
-  @keyframes pulse {
-    0%, 100% { background-position: 0% 0%; }
-    50% { background-position: 100% 0%; }
-  }
-
-  /* Active nav link styling */
-  .nav-link-active {
-    color: #9effac !important;
-  }
-  .nav-link-active::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
+  .site-nav li:has(.nav-link-active) .nav-underline {
     width: 100%;
-    height: 3px;
-    background-color: #9effac;
   }
 </style>
 <noscript><style>#page-loader{display:none !important;}</style></noscript>
 {% block extra_css %}{% endblock %}
-<main>
+<main class="w-full">
 {% block content %}
 {% endblock %}
 </main>
+
+{% block site_footer %}
+{% include "partials/site_footer.html" %}
+{% endblock %}
 
 
 

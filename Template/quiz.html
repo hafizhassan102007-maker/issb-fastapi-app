@@ -1,238 +1,175 @@
 {% extends "base.html" %}
-{% block title %}Quiz{% endblock %}
+{% block title %}Practice Quiz | ISSB Smart Study{% endblock %}
+{% block body_class %}content-page quiz-page{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', path='css/quiz.css') }}">
 {% endblock %}
 
 {% block content %}
-<div class="min-h-screen px-4 py-10">
-  <div class="quiz-container">
-    <div class="quiz-card p-6 md:p-10 shadow-2xl">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-        <div>
-          <h1 class="text-3xl md:text-4xl font-extrabold text-green-200">Quiz Runner</h1>
-          <p class="text-gray-300 mt-2">Enter your CNIC, select a test, answer all questions, then submit.</p>
-        </div>
-        <div class="quiz-pill text-sm text-gray-100">
-          <span class="h-2 w-2 rounded-full bg-[#9effac] inline-block"></span>
-          <span>Timer included</span>
-        </div>
+<header class="app-hero app-page-header app-page-header--center">
+  <p class="app-page-header__label">Practice &amp; prepare</p>
+  <h1>ISSB practice quiz</h1>
+  <p>
+    Timed mini-tests in verbal, non-verbal, and academic styles — the same areas you will face at ISSB.
+    Your score updates your leaderboard rank.
+  </p>
+</header>
+
+<div class="app-content quiz-shell">
+  <div class="quiz-card">
+    {% if flash_message %}
+    <div class="app-alert {% if flash_type == 'success' %}app-alert--success{% else %}app-alert--error{% endif %} quiz-flash" role="alert">{{ flash_message }}</div>
+    {% endif %}
+
+    {% if mode == 'start' %}
+    <div class="quiz-welcome">
+      <div class="quiz-welcome__icon" aria-hidden="true"><i class="fas fa-pen-nib"></i></div>
+      <div>
+        <h2 class="quiz-welcome__title">Ready to practice, {{ current_user.firstname }}?</h2>
+        <p class="quiz-welcome__text">Choose a test type below. Each attempt has <strong>5 questions</strong> and <strong>5 minutes</strong> on the clock.</p>
       </div>
-
-      {% if flash_message %}
-      <div class="mb-4 px-4 py-3 rounded-xl border text-sm font-bold {{ 'bg-green-900/30 border-green-500/40 text-green-200' if flash_type == 'success' else 'bg-red-900/30 border-red-500/40 text-red-300' }}">
-        {{ flash_message }}
-      </div>
-      {% endif %}
-
-      {% if mode == 'start' %}
-      <!-- START SCREEN -->
-      <section>
-        <form method="post" action="/quiz/start">
-          <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label class="block text-sm text-gray-300 mb-2" for="cnic">CNIC</label>
-              <input
-                id="cnic"
-                name="cnic"
-                type="text"
-                inputmode="numeric"
-                placeholder="Enter your CNIC"
-                class="w-full rounded-xl border border-gray-700 bg-black/40 text-white p-3"
-              />
-              <p class="text-xs text-gray-400 mt-2">No dashes required.</p>
-            </div>
-
-            <div>
-              <label class="block text-sm text-gray-300 mb-2" for="test_id">Select Test</label>
-              <select id="test_id" name="test_id" class="w-full rounded-xl border border-gray-700 bg-black/40 text-white p-3">
-                <option value="1">Test 1 (Verbal)</option>
-                <option value="2">Test 2 (Non-Verbal)</option>
-                <option value="3">Test 3 (Academic)</option>
-              </select>
-              <p class="text-xs text-gray-400 mt-2">Each test uses questions from its category.</p>
-            </div>
-          </div>
-
-          <div class="mt-8 flex items-center justify-end">
-            <button type="submit" class="px-8 py-3 bg-green-700 hover:bg-green-800 text-white font-bold rounded-xl transition shadow-lg shadow-green-950/40">
-              Start Quiz
-            </button>
-          </div>
-        </form>
-      </section>
-
-      {% elif mode == 'run' %}
-      <!-- RUN SCREEN -->
-      <section>
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
-          <div class="flex items-center gap-4">
-            <div class="quiz-pill bg-black/20">
-              <span class="text-gray-300">Category:</span>
-              <span class="text-green-200 font-bold">{{ quiz_category or '-' }}</span>
-            </div>
-            <div class="quiz-pill bg-black/20">
-              <span class="text-gray-300">Time:</span>
-              <span
-                id="quiz-timer"
-                class="text-red-200 font-mono font-bold"
-                data-started-at-ms="{{ started_at_epoch_ms }}"
-                data-duration-seconds="{{ duration_seconds }}"
-              >
-                {{ timer_mmss or '00:00' }}
-              </span>
-            </div>
-          </div>
-
-          <div class="text-sm text-gray-300">
-            <span>{{ current_index_plus_1 or 1 }} / {{ total_questions or 1 }}</span>
-            <span class="mx-2">|</span>
-            <span>Answered: {{ answered_count or 0 }}</span>
-          </div>
-        </div>
-
-        <form method="post" action="/quiz/answer" id="quiz-answer-form">
-          <input type="hidden" name="attempt_id" value="{{ attempt_id }}">
-          <input type="hidden" name="question_id" value="{{ question.id }}">
-
-          <div class="border border-gray-800 rounded-2xl p-5 bg-black/20">
-            {% if question.image_path %}
-            <div class="mb-4">
-              <img src="{{ question.image_path }}" class="max-h-64 w-auto mx-auto rounded-xl border border-gray-700" alt="Question image" />
-            </div>
-            {% endif %}
-
-            <p class="text-xl font-bold text-white mb-5">{{ question.question }}</p>
-
-            <div class="grid grid-cols-1 gap-3">
-              {% for opt in ['A','B','C','D'] %}
-              {% set val = question['option_' ~ opt|lower] %}
-              <label class="quiz-option-label">
-                <input
-                  type="radio"
-                  name="option_key"
-                  value="{{ opt }}"
-                  class="mr-2"
-                  {% if question.selected_option == opt %}checked{% endif %}
-                />
-                <span class="font-bold text-green-200 mr-3">{{ opt }}</span>
-                <span class="text-white">{{ val }}</span>
-              </label>
-              {% endfor %}
-            </div>
-
-            <div class="mt-6">
-              <div class="flex items-center justify-between gap-4">
-                <div class="flex gap-3">
-                  <button
-                    formaction="/quiz/navigate"
-                    type="submit"
-                    name="direction"
-                    value="prev"
-                    class="px-5 py-2 rounded-xl border border-gray-700 bg-black/30 text-gray-200 hover:bg-black/50 font-bold transition"
-                  >
-                    Prev
-                  </button>
-
-                  <button
-                    formaction="/quiz/navigate"
-                    type="submit"
-                    name="direction"
-                    value="next"
-                    class="px-5 py-2 rounded-xl border border-gray-700 bg-black/30 text-gray-200 hover:bg-black/50 font-bold transition"
-                  >
-                    Next
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </form>
-
-        <!-- Submit (server computes score using stored answers) -->
-        <form method="post" action="/quiz/submit" id="quiz-submit-form">
-          <input type="hidden" name="attempt_id" value="{{ attempt_id }}">
-          <input type="hidden" name="is_timeout" value="false">
-
-          <div class="mt-4 flex justify-end">
-            <button type="submit" class="px-6 py-2 rounded-xl bg-green-700 hover:bg-green-800 text-white font-bold transition shadow-lg shadow-green-950/40">
-              Submit
-            </button>
-          </div>
-        </form>
-
-        <div class="mt-4 text-xs text-gray-400">
-          Timer ends the quiz automatically.
-        </div>
-
-        <script>
-          (function () {
-            const timerEl = document.getElementById('quiz-timer');
-            if (!timerEl) return;
-
-            const startedAtMs = Number(timerEl.dataset.startedAtMs || 0);
-            const durationSeconds = Number(timerEl.dataset.durationSeconds || 0);
-
-            function pad(n) { return String(n).padStart(2, '0'); }
-
-            function tick() {
-              const now = Date.now();
-              const elapsedSeconds = durationSeconds > 0 && startedAtMs > 0
-                ? Math.floor((now - startedAtMs) / 1000)
-                : 0;
-
-              const remaining = Math.max(0, durationSeconds - elapsedSeconds);
-              const mm = Math.floor(remaining / 60);
-              const ss = remaining % 60;
-              timerEl.textContent = pad(mm) + ':' + pad(ss);
-            }
-
-            tick();
-            setInterval(tick, 1000);
-          })();
-        </script>
-      </section>
-
-      {% elif mode == 'result' %}
-      <!-- RESULT SCREEN -->
-      <section>
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-2xl font-extrabold text-green-200">Quiz Result</h2>
-          <div class="text-sm text-gray-300">Finished</div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="p-5 rounded-2xl border border-gray-800 bg-black/20">
-            <div class="text-gray-400 text-sm">Score</div>
-            <div class="text-3xl font-extrabold text-white mt-2">{{ score }} / {{ total }}</div>
-          </div>
-          <div class="p-5 rounded-2xl border border-gray-800 bg-black/20">
-            <div class="text-gray-400 text-sm">Status</div>
-            <div class="text-xl font-bold {{ 'text-green-200' if is_passed else 'text-red-300' }} mt-2">
-              {{ 'PASSED ✅' if is_passed else 'FAILED ❌' }}
-            </div>
-          </div>
-
-          <div class="p-5 rounded-2xl border border-gray-800 bg-black/20">
-            <div class="text-gray-400 text-sm">Elapsed</div>
-            <div class="text-xl font-bold text-white mt-2">
-              {% if elapsed_seconds %}{{ elapsed_seconds }}s{% else %}-{% endif %}
-            </div>
-          </div>
-        </div>
-
-        <div class="mt-6">
-          <div class="mt-2 text-sm text-gray-300">
-            {{ message }}
-          </div>
-        </div>
-
-        <div class="mt-8 flex justify-end gap-3">
-          <a href="/quiz" class="px-6 py-3 rounded-xl border border-gray-700 bg-black/30 text-gray-200 hover:bg-black/50 font-bold transition text-center">Start Again</a>
-        </div>
-      </section>
-      {% endif %}
     </div>
+
+    <ol class="quiz-steps" aria-label="How it works">
+      <li><span>1</span> Pick verbal, non-verbal, or academic</li>
+      <li><span>2</span> Answer every question — use Previous / Next</li>
+      <li><span>3</span> Submit and see your score on the leaderboard</li>
+    </ol>
+
+    <form method="post" action="/quiz/start" class="quiz-start-form">
+      <fieldset class="quiz-test-picker">
+        <legend class="quiz-test-picker__legend">Select your test</legend>
+        <div class="quiz-test-grid">
+          <label class="quiz-test-card">
+            <input type="radio" name="test_id" value="1" checked>
+            <span class="quiz-test-card__icon" aria-hidden="true"><i class="fas fa-comments"></i></span>
+            <span class="quiz-test-card__title">Verbal</span>
+            <span class="quiz-test-card__desc">Word relationships, analogies &amp; comprehension</span>
+          </label>
+          <label class="quiz-test-card">
+            <input type="radio" name="test_id" value="2">
+            <span class="quiz-test-card__icon" aria-hidden="true"><i class="fas fa-shapes"></i></span>
+            <span class="quiz-test-card__title">Non-verbal</span>
+            <span class="quiz-test-card__desc">Patterns, sequences &amp; spatial reasoning</span>
+          </label>
+          <label class="quiz-test-card">
+            <input type="radio" name="test_id" value="3">
+            <span class="quiz-test-card__icon" aria-hidden="true"><i class="fas fa-book-open"></i></span>
+            <span class="quiz-test-card__title">Academic</span>
+            <span class="quiz-test-card__desc">Math, science &amp; general knowledge</span>
+          </label>
+        </div>
+      </fieldset>
+      <div class="quiz-start-actions">
+        <a href="/" class="app-btn app-btn--ghost">Back to dashboard</a>
+        <button type="submit" class="app-btn app-btn--primary"><i class="fas fa-play"></i> Start practice test</button>
+      </div>
+    </form>
+
+    {% elif mode == 'run' %}
+    {% set cat_label = {'verbal': 'Verbal', 'nonverbal': 'Non-verbal', 'academic': 'Academic'}[quiz_category] if quiz_category else 'Quiz' %}
+    {% set progress_pct = ((answered_count / total_questions * 100)|round(0)|int) if total_questions else 0 %}
+
+    <div class="quiz-run-header">
+      <div class="quiz-run-header__top">
+        <span class="quiz-run-badge"><i class="fas fa-layer-group"></i> {{ cat_label }} test</span>
+        <div class="quiz-timer-box" aria-live="polite">
+          <i class="fas fa-clock" aria-hidden="true"></i>
+          <span class="quiz-timer-box__label">Time left</span>
+          <span id="quiz-timer" class="quiz-timer" data-started-at-ms="{{ started_at_epoch_ms }}" data-duration-seconds="{{ duration_seconds }}">{{ timer_mmss or '05:00' }}</span>
+        </div>
+      </div>
+      <div class="quiz-progress" role="progressbar" aria-valuenow="{{ progress_pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="Quiz progress">
+        <div class="quiz-progress__bar" data-progress="{{ progress_pct }}"></div>
+      </div>
+      <p class="quiz-run-meta">
+        Question <strong>{{ current_index_plus_1 or 1 }}</strong> of <strong>{{ total_questions or 1 }}</strong>
+        · <strong>{{ answered_count or 0 }}</strong> answered
+      </p>
+    </div>
+
+    <form method="post" action="/quiz/answer" id="quiz-answer-form">
+      <input type="hidden" name="attempt_id" value="{{ attempt_id }}">
+      <input type="hidden" name="question_id" value="{{ question.id }}">
+      <div class="quiz-question-box">
+        <p class="quiz-question-num">Question {{ current_index_plus_1 or 1 }}</p>
+        {% if question.image_path %}
+        <figure class="quiz-question-figure">
+          <img src="{{ question.image_path }}" alt="Question illustration">
+        </figure>
+        {% endif %}
+        <p class="quiz-question-text">{{ question.question }}</p>
+        <div class="quiz-options" role="radiogroup" aria-label="Answer choices">
+          {% for opt in ['A','B','C','D'] %}
+          {% set val = question['option_' ~ opt|lower] %}
+          <label class="quiz-option-label">
+            <input type="radio" name="option_key" value="{{ opt }}" {% if question.selected_option == opt %}checked{% endif %} required>
+            <span class="quiz-option-key">{{ opt }}</span>
+            <span class="quiz-option-text">{{ val }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        <div class="quiz-nav-row">
+          <button formaction="/quiz/navigate" type="submit" name="direction" value="prev" class="app-btn app-btn--ghost" {% if (current_index_plus_1 or 1) <= 1 %}disabled{% endif %}>
+            <i class="fas fa-arrow-left"></i> Previous
+          </button>
+          <button formaction="/quiz/navigate" type="submit" name="direction" value="next" class="app-btn app-btn--ghost" {% if (current_index_plus_1 or 1) >= (total_questions or 1) %}disabled{% endif %}>
+            Next <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <form method="post" action="/quiz/submit" id="quiz-submit-form" class="quiz-submit-block">
+      <input type="hidden" name="attempt_id" value="{{ attempt_id }}">
+      <input type="hidden" name="is_timeout" value="false" id="quiz-is-timeout">
+      <p class="quiz-submit-hint"><i class="fas fa-circle-info"></i> Submit when you have answered all questions. The timer will auto-submit when time runs out.</p>
+      <button type="submit" class="app-btn app-btn--primary quiz-submit-btn"><i class="fas fa-paper-plane"></i> Submit test</button>
+    </form>
+
+    {% elif mode == 'result' %}
+    {% set cat_label = {'verbal': 'Verbal', 'nonverbal': 'Non-verbal', 'academic': 'Academic'}[quiz_category] if quiz_category else 'Practice' %}
+
+    <div class="quiz-result-hero {% if is_passed %}quiz-result-hero--pass{% else %}quiz-result-hero--fail{% endif %}">
+      <div class="quiz-result-hero__icon" aria-hidden="true">
+        {% if is_passed %}<i class="fas fa-circle-check"></i>{% else %}<i class="fas fa-rotate-right"></i>{% endif %}
+      </div>
+      <h2 class="quiz-result-hero__title">{% if is_passed %}Well done!{% else %}Keep going{% endif %}</h2>
+      <p class="quiz-result-hero__sub">{{ message }}</p>
+      <p class="quiz-result-hero__cat">{{ cat_label }} practice test</p>
+    </div>
+
+    <div class="quiz-result-grid">
+      <div class="quiz-result-stat">
+        <p class="quiz-result-stat__label">Your score</p>
+        <p class="quiz-result-stat__value">{{ score }} <span class="quiz-result-stat__of">/ {{ total }}</span></p>
+      </div>
+      <div class="quiz-result-stat">
+        <p class="quiz-result-stat__label">Percentage</p>
+        <p class="quiz-result-stat__value">{{ score_percent }}%</p>
+      </div>
+      <div class="quiz-result-stat">
+        <p class="quiz-result-stat__label">Result</p>
+        <p class="quiz-result-stat__value {% if is_passed %}quiz-result-stat__value--pass{% else %}quiz-result-stat__value--fail{% endif %}">{% if is_passed %}Passed{% else %}Try again{% endif %}</p>
+      </div>
+      <div class="quiz-result-stat">
+        <p class="quiz-result-stat__label">Time taken</p>
+        <p class="quiz-result-stat__value">{% if elapsed_seconds %}{{ elapsed_seconds }}s{% else %}—{% endif %}</p>
+      </div>
+    </div>
+
+    <div class="quiz-result-actions">
+      <a href="/quiz" class="app-btn app-btn--primary"><i class="fas fa-redo"></i> Practice again</a>
+      <a href="/leaderboard" class="app-btn app-btn--ghost"><i class="fas fa-trophy"></i> View leaderboard</a>
+      <a href="/" class="app-btn app-btn--ghost">Dashboard</a>
+    </div>
+    {% endif %}
   </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+{% if mode == 'run' %}
+<script src="{{ url_for('static', path='js/quiz.js') }}"></script>
+{% endif %}
 {% endblock %}
