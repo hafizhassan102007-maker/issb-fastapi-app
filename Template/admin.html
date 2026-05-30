@@ -22,6 +22,10 @@
       <a href="/admin?admin_key={{ admin_key }}&section=overview" class="admin-nav__link {% if active_section == 'overview' %}is-active{% endif %}">
         <i class="fas fa-gauge-high"></i> Overview
       </a>
+      <a href="/admin?admin_key={{ admin_key }}&section=payments" class="admin-nav__link {% if active_section == 'payments' %}is-active{% endif %}">
+        <i class="fas fa-money-bill-transfer"></i> Payments
+        {% if stats.pending_payments %}<span class="admin-nav__badge">{{ stats.pending_payments }}</span>{% endif %}
+      </a>
       <a href="/admin?admin_key={{ admin_key }}&section=users" class="admin-nav__link {% if active_section == 'users' %}is-active{% endif %}">
         <i class="fas fa-users"></i> Users
       </a>
@@ -92,6 +96,11 @@
             <p class="admin-stat__value">{{ stats.premium }}</p>
             <p class="admin-stat__hint">Paid or granted</p>
           </div>
+          <div class="admin-stat {% if stats.pending_payments %}admin-stat--warn{% endif %}">
+            <p class="admin-stat__label">Pending payments</p>
+            <p class="admin-stat__value">{{ stats.pending_payments }}</p>
+            <p class="admin-stat__hint">Awaiting verification</p>
+          </div>
           <div class="admin-stat">
             <p class="admin-stat__label">Quiz attempts</p>
             <p class="admin-stat__value">{{ stats.quiz_attempts }}</p>
@@ -110,6 +119,13 @@
         </div>
 
         <div class="admin-overview-cards">
+          <a href="/admin?admin_key={{ admin_key }}&section=payments" class="admin-action-card">
+            <span class="admin-action-card__icon"><i class="fas fa-money-bill-transfer"></i></span>
+            <div>
+              <h3>Payment verification</h3>
+              <p>Review receipts and approve premium access ({{ stats.pending_payments }} pending).</p>
+            </div>
+          </a>
           <a href="/admin?admin_key={{ admin_key }}&section=users" class="admin-action-card">
             <span class="admin-action-card__icon"><i class="fas fa-users"></i></span>
             <div>
@@ -345,6 +361,120 @@
                 <div class="admin-empty">No quiz questions yet. Add your first question on the left.</div>
                 {% endfor %}
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAYMENTS -->
+      <section id="section-payments" class="admin-section {% if active_section == 'payments' %}is-active{% endif %}" aria-labelledby="payments-heading">
+        <div class="admin-panel">
+          <div class="admin-panel__head">
+            <div>
+              <h2 id="payments-heading">Payment verification</h2>
+              <p>{{ stats.pending_payments }} pending · {{ payment_rows|length }} total submissions</p>
+            </div>
+            <a href="/admin?admin_key={{ admin_key }}&section=payments" class="admin-btn admin-btn--ghost"><i class="fas fa-rotate-right"></i> Refresh</a>
+          </div>
+          <div class="admin-panel__body">
+            <div class="admin-toolbar">
+              <div class="admin-search">
+                <i class="fas fa-search" aria-hidden="true"></i>
+                <input type="search" placeholder="Search transaction ID, user, account…" data-admin-filter="admin-payments-tbody" aria-label="Search payments">
+              </div>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table admin-table--payments">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Candidate</th>
+                    <th>Payment</th>
+                    <th>Transaction</th>
+                    <th>Receipt</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-payments-tbody">
+                  {% for row in payment_rows %}
+                  {% set p = row.payment %}
+                  {% set u = row.user %}
+                  <tr data-search="{{ p.transaction_id }} {{ p.account_holder }} {{ p.payment_method }} {{ p.status }} {% if u %}{{ u.username }} {{ u.email }} {{ u.firstname }} {{ u.lastname }}{% endif %}">
+                    <td>#{{ p.id }}</td>
+                    <td class="name-cell">
+                      {% if u %}
+                      {{ u.firstname }} {{ u.lastname }}
+                      <br><span class="text-xs text-ink-muted">@{{ u.username }} · {{ u.email }}</span>
+                      {% else %}
+                      <span class="text-ink-muted">User #{{ p.user_id }}</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <strong>{{ p.payment_method }}</strong>
+                      <br><span class="text-xs text-ink-muted">{{ p.account_holder }}</span>
+                      <br><span class="text-xs">{{ p.account_number }}</span>
+                      <br><span class="text-xs">PKR {{ p.amount_pkr }} · {{ p.module_name }}</span>
+                      {% if p.sender_mobile %}
+                      <br><span class="text-xs">From: {{ p.sender_mobile }}</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <code class="admin-txn-id">{{ p.transaction_id }}</code>
+                      <br><span class="text-xs text-ink-muted">{{ p.submitted_at.strftime('%d %b %Y %H:%M') if p.submitted_at else '' }}</span>
+                    </td>
+                    <td>
+                      {% if p.receipt_path %}
+                      <a href="{{ p.receipt_path }}" target="_blank" rel="noopener" class="admin-btn admin-btn--ghost admin-btn--sm">
+                        <i class="fas fa-image"></i> View
+                      </a>
+                      {% else %}
+                      <span class="admin-chip admin-chip--muted">None</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if p.status == 'pending' %}
+                      <span class="admin-chip admin-chip--warn"><i class="fas fa-clock"></i> Pending</span>
+                      {% elif p.status == 'approved' %}
+                      <span class="admin-chip admin-chip--premium"><i class="fas fa-check"></i> Approved</span>
+                      {% else %}
+                      <span class="admin-chip admin-chip--danger"><i class="fas fa-xmark"></i> Rejected</span>
+                      {% endif %}
+                      {% if p.reviewed_at %}
+                      <br><span class="text-xs text-ink-muted">{{ p.reviewed_at.strftime('%d %b %Y') }}</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if p.status == 'pending' %}
+                      <div class="admin-actions admin-actions--stack">
+                        <form method="post" action="/admin/approve-payment" class="inline">
+                          <input type="hidden" name="admin_key" value="{{ admin_key }}">
+                          <input type="hidden" name="payment_id" value="{{ p.id }}">
+                          <button type="submit" class="admin-btn admin-btn--premium" onclick="return confirm('Approve this payment and grant premium to {% if u %}{{ u.username }}{% else %}user{% endif %}?')">
+                            <i class="fas fa-check"></i> Approve
+                          </button>
+                        </form>
+                        <form method="post" action="/admin/reject-payment" class="inline admin-reject-form">
+                          <input type="hidden" name="admin_key" value="{{ admin_key }}">
+                          <input type="hidden" name="payment_id" value="{{ p.id }}">
+                          <input type="text" name="admin_note" placeholder="Reason (optional)" class="admin-reject-note" aria-label="Rejection note">
+                          <button type="submit" class="admin-btn admin-btn--danger" onclick="return confirm('Reject this payment? User can submit again.')">
+                            <i class="fas fa-ban"></i> Reject
+                          </button>
+                        </form>
+                      </div>
+                      {% elif p.admin_note %}
+                      <span class="text-xs text-ink-muted">{{ p.admin_note }}</span>
+                      {% else %}
+                      <span class="admin-chip admin-chip--muted">—</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                  {% else %}
+                  <tr><td colspan="7"><div class="admin-empty">No payment submissions yet.</div></td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>

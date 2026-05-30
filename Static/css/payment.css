@@ -1,4 +1,4 @@
-/* JazzCash checkout — M3 light (theme.css tokens) */
+/* Manual payment checkout — M3 light (theme.css tokens) */
 
 .payment-page .app-content,
 .payment-redirect-page .app-content {
@@ -287,4 +287,191 @@
 
 .payment-redirect-form {
   margin-top: 1.5rem;
+}
+
+.payment-amount-card__value--small {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.payment-status-card {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.75rem;
+  border-radius: 1rem;
+  border: 1px solid rgb(var(--color-border-rgb));
+  background: rgb(var(--color-surface-rgb));
+  box-shadow: var(--shadow-elevation-1);
+}
+
+.payment-status-card > i {
+  font-size: 2rem;
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+.payment-status-card h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.payment-status-card p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: rgb(var(--color-ink-muted-rgb));
+}
+
+.payment-status-card--success {
+  border-color: rgb(var(--color-success-rgb) / 0.35);
+  background: rgb(var(--color-success-rgb) / 0.06);
+}
+
+.payment-status-card--success > i {
+  color: rgb(var(--color-success-rgb));
+}
+
+.payment-status-card--pending {
+  border-color: rgb(var(--color-warning-rgb) / 0.35);
+  background: rgb(var(--color-warning-rgb) / 0.06);
+}
+
+.payment-status-card--pending > i {
+  color: rgb(var(--color-warning-rgb));
+}
+
+.payment-accounts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.payment-account-card {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(var(--color-border-rgb));
+  background: rgb(var(--color-surface-2-rgb) / 0.5);
+}
+
+.payment-account-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.65rem;
+  background: rgb(var(--color-primary-rgb) / 0.12);
+  color: rgb(var(--color-primary-rgb));
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.payment-account-card__method {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgb(var(--color-ink-soft-rgb));
+}
+
+.payment-account-card__holder {
+  margin: 0.2rem 0 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: rgb(var(--color-ink-rgb));
+}
+
+.payment-account-card__number {
+  margin: 0.35rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: rgb(var(--color-primary-rgb));
+  font-variant-numeric: tabular-nums;
+}
+
+.payment-copy-btn {
+  margin-top: 0.5rem;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid rgb(var(--color-border-rgb));
+  border-radius: 0.4rem;
+  background: rgb(var(--color-surface-rgb));
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgb(var(--color-ink-muted-rgb));
+  cursor: pointer;
+}
+
+.payment-copy-btn:hover {
+  border-color: rgb(var(--color-primary-rgb) / 0.4);
+  color: rgb(var(--color-primary-rgb));
+}
+
+.payment-steps-list {
+  margin: 1rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: rgb(var(--color-ink-muted-rgb));
+}
+
+.payment-steps-list li {
+  margin-bottom: 0.35rem;
+}
+
+.payment-account-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.payment-account-option {
+  display: block;
+  cursor: pointer;
+}
+
+.payment-account-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.payment-account-option__box {
+  display: block;
+  padding: 0.85rem 1rem;
+  border-radius: 0.65rem;
+  border: 2px solid rgb(var(--color-border-rgb));
+  background: rgb(var(--color-surface-rgb));
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.payment-account-option__box strong {
+  display: block;
+  font-size: 0.875rem;
+  color: rgb(var(--color-ink-rgb));
+}
+
+.payment-account-option__box span {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.75rem;
+  color: rgb(var(--color-ink-muted-rgb));
+}
+
+.payment-account-option input:checked + .payment-account-option__box {
+  border-color: rgb(var(--color-primary-rgb));
+  background: rgb(var(--color-primary-rgb) / 0.06);
+}
+
+.payment-account-option input:focus-visible + .payment-account-option__box {
+  outline: 2px solid rgb(var(--color-primary-rgb));
+  outline-offset: 2px;
 }

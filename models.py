@@ -61,6 +61,26 @@ class Feedback(SQLModel, table=True):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
+class PaymentSubmission(SQLModel, table=True):
+    """Manual payment receipt submitted by a user for admin approval."""
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="user.id", index=True)
+    module_id: str = Field(default="premium_course", index=True)
+    module_name: str = Field(default="Premium Course Access")
+    amount_pkr: str = Field(default="1200")
+    payment_method: str = Field(index=True)
+    account_holder: str
+    account_number: str
+    sender_name: str | None = None
+    sender_mobile: str | None = None
+    transaction_id: str = Field(index=True)
+    receipt_path: str | None = None
+    status: str = Field(default="pending", index=True)
+    admin_note: str | None = None
+    submitted_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    reviewed_at: datetime | None = None
+
+
 class QuizQuestion(SQLModel, table=True):
     """Question bank model used for all quiz categories."""
     id: int | None = Field(default=None, primary_key=True)

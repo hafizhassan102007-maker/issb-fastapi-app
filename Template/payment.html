@@ -12,8 +12,8 @@
   <p class="app-page-header__label">Premium access</p>
   <h1>Unlock your success pack</h1>
   <p>
-    Pay securely with JazzCash Mobile Wallet to get instant access to premium lectures,
-    mock tests, and mentor support.
+    Transfer PKR {{ amount_display }} to one of our accounts below, then submit your transaction ID and payment screenshot.
+    Our team will verify and activate premium access.
   </p>
 </header>
 
@@ -28,88 +28,152 @@
     <i class="fas fa-circle-check"></i> {{ success_message }}
   </div>
   {% endif %}
-  {% if return_url_valid is not defined or not return_url_valid %}
-  <div class="app-alert app-alert--error mb-4" role="alert">
-    Payment callback is not configured on the server. Contact support before paying.
-  </div>
-  {% endif %}
 
+  {% if has_premium %}
+  <div class="payment-status-card payment-status-card--success">
+    <i class="fas fa-crown"></i>
+    <div>
+      <h2>Premium access active</h2>
+      <p>You already have premium access. Open the premium course anytime.</p>
+      <a href="/premiumcourse" class="app-btn app-btn--primary mt-3"><i class="fas fa-graduation-cap"></i> Go to premium course</a>
+    </div>
+  </div>
+  {% elif pending_submission %}
+  <div class="payment-status-card payment-status-card--pending">
+    <i class="fas fa-hourglass-half"></i>
+    <div>
+      <h2>Payment under review</h2>
+      <p>
+        We received your receipt (Transaction ID: <strong>{{ pending_submission.transaction_id }}</strong>).
+        Admin approval usually takes up to 24 hours. You will get premium access once verified.
+      </p>
+      <ul class="payment-note-list mt-3">
+        <li><i class="fas fa-check"></i> Paid to: {{ pending_submission.account_holder }} ({{ pending_submission.payment_method }})</li>
+        <li><i class="fas fa-check"></i> Submitted: {{ pending_submission.submitted_at.strftime('%d %b %Y, %H:%M') if pending_submission.submitted_at else 'Recently' }}</li>
+      </ul>
+    </div>
+  </div>
+  {% else %}
   <div class="payment-layout">
-    <section class="payment-panel" aria-labelledby="payment-summary-title">
+    <section class="payment-panel" aria-labelledby="payment-accounts-title">
       <div class="payment-panel__head">
-        <span class="payment-brand"><i class="fas fa-wallet"></i> JazzCash Mobile Wallet</span>
-        <p class="payment-panel__eyebrow">Order summary</p>
-        <h2 id="payment-summary-title" class="payment-panel__title">{{ module_name }}</h2>
+        <p class="payment-panel__eyebrow">Step 1</p>
+        <h2 id="payment-accounts-title" class="payment-panel__title">Pay to our account</h2>
       </div>
 
       <div class="payment-amount-box">
         <div class="payment-amount-card">
-          <p class="payment-amount-card__label">Total amount</p>
-          <p class="payment-amount-card__value">PKR {{ amount_display }}</p>
+          <p class="payment-amount-card__label">Package</p>
+          <p class="payment-amount-card__value payment-amount-card__value--small">{{ module_name }}</p>
         </div>
         <div class="payment-amount-card">
-          <p class="payment-amount-card__label">Access</p>
-          <p class="payment-amount-card__value payment-amount-card__value--status">Lifetime</p>
+          <p class="payment-amount-card__label">Amount to send</p>
+          <p class="payment-amount-card__value">PKR {{ amount_display }}</p>
         </div>
       </div>
 
+      <div class="payment-accounts">
+        {% for account in payment_accounts %}
+        <article class="payment-account-card">
+          <div class="payment-account-card__icon" aria-hidden="true">
+            <i class="fas fa-{% if account.icon == 'wallet' %}wallet{% else %}mobile-screen{% endif %}"></i>
+          </div>
+          <div class="payment-account-card__body">
+            <p class="payment-account-card__method">{{ account.method }}</p>
+            <p class="payment-account-card__holder">{{ account.holder }}</p>
+            <p class="payment-account-card__number" data-copy="{{ account.number }}">{{ account.number }}</p>
+            <button type="button" class="payment-copy-btn" data-copy-target="{{ account.number }}" aria-label="Copy account number">
+              <i class="fas fa-copy"></i> Copy number
+            </button>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
       <p class="payment-note">
-        After JazzCash confirms your payment, you will return here automatically and your premium course will unlock right away.
+        Send exactly <strong>PKR {{ amount_display }}</strong> from your JazzCash or Easypaisa app. Save the screenshot and note the <strong>Transaction ID</strong> shown after payment.
       </p>
 
-      <ul class="payment-note-list">
-        <li><i class="fas fa-check"></i> Use the JazzCash number registered on your phone</li>
-        <li><i class="fas fa-check"></i> Format: 03XXXXXXXXX (11 digits)</li>
-        <li><i class="fas fa-check"></i> Keep the app open until payment completes</li>
-      </ul>
+      <ol class="payment-steps-list">
+        <li>Open JazzCash or Easypaisa on your phone</li>
+        <li>Send money to the account number above</li>
+        <li>Take a screenshot of the successful payment</li>
+        <li>Submit the form on the right with your Transaction ID</li>
+      </ol>
     </section>
 
     <section class="payment-panel" aria-labelledby="payment-form-title">
       <div class="payment-panel__head">
-        <p class="payment-panel__eyebrow">Your details</p>
-        <h2 id="payment-form-title" class="payment-panel__title">Confirm &amp; pay</h2>
+        <p class="payment-panel__eyebrow">Step 2</p>
+        <h2 id="payment-form-title" class="payment-panel__title">Submit receipt</h2>
       </div>
 
-      <form method="post" action="/payment" class="payment-form">
-        <input type="hidden" name="amount" value="{{ amount_value }}">
+      <form method="post" action="/payment" class="payment-form" enctype="multipart/form-data">
         <input type="hidden" name="module" value="{{ module_id }}">
-        <input type="hidden" name="module_name" value="{{ module_name }}">
 
         <div class="app-field">
-          <label for="customer_name">Full name</label>
-          <input id="customer_name" name="customer_name" type="text" value="{{ current_user.firstname }} {{ current_user.lastname }}" readonly>
-        </div>
-
-        <div class="app-field">
-          <label for="customer_email">Email</label>
-          <input id="customer_email" name="customer_email" type="email" value="{{ current_user.email }}" readonly>
-        </div>
-
-        <div class="app-field">
-          <label for="customer_mobile">JazzCash mobile number</label>
-          <input id="customer_mobile" name="customer_mobile" type="tel" inputmode="numeric" placeholder="03XXXXXXXXX" pattern="03[0-9]{9}" required autocomplete="tel">
-          <p class="payment-field-hint">This must match the number on your JazzCash account.</p>
-        </div>
-
-        <div class="app-field">
-          <label>Payment method</label>
-          <div class="payment-method-badge">
-            <span class="payment-method-badge__icon" aria-hidden="true"><i class="fas fa-mobile-screen"></i></span>
-            <span class="payment-method-badge__text">
-              <strong>JazzCash MWALLET</strong>
-              <span>Secure mobile wallet checkout</span>
-            </span>
+          <label>Which account did you pay to?</label>
+          <div class="payment-account-options">
+            {% for account in payment_accounts %}
+            <label class="payment-account-option">
+              <input type="radio" name="payment_account" value="{{ account.id }}" required>
+              <span class="payment-account-option__box">
+                <strong>{{ account.method }}</strong>
+                <span>{{ account.holder }} · {{ account.number }}</span>
+              </span>
+            </label>
+            {% endfor %}
           </div>
+        </div>
+
+        <div class="app-field">
+          <label for="transaction_id">Transaction ID</label>
+          <input id="transaction_id" name="transaction_id" type="text" required placeholder="e.g. T1234567890" autocomplete="off" minlength="4">
+          <p class="payment-field-hint">Copy the Transaction ID from your JazzCash or Easypaisa receipt.</p>
+        </div>
+
+        <div class="app-field">
+          <label for="sender_mobile">Your mobile number (optional)</label>
+          <input id="sender_mobile" name="sender_mobile" type="tel" inputmode="numeric" placeholder="03XXXXXXXXX" pattern="03[0-9]{9}" autocomplete="tel">
+        </div>
+
+        <div class="app-field">
+          <label for="sender_name">Sender name (optional)</label>
+          <input id="sender_name" name="sender_name" type="text" placeholder="{{ current_user.firstname }} {{ current_user.lastname }}" value="{{ current_user.firstname }} {{ current_user.lastname }}">
+        </div>
+
+        <div class="app-field">
+          <label for="receipt">Payment screenshot / receipt</label>
+          <input id="receipt" name="receipt" type="file" accept="image/*,.pdf" required>
+          <p class="payment-field-hint">PNG, JPG, or PDF — must clearly show amount, date, and transaction ID.</p>
         </div>
 
         <div class="payment-actions">
           <a href="/premium" class="app-btn app-btn--ghost"><i class="fas fa-arrow-left"></i> Back</a>
-          <button type="submit" class="app-btn app-btn--primary payment-submit-btn" {% if return_url_valid is not defined or not return_url_valid %}disabled{% endif %}>
-            <i class="fas fa-lock"></i> Pay PKR {{ amount_display }}
+          <button type="submit" class="app-btn app-btn--primary payment-submit-btn">
+            <i class="fas fa-paper-plane"></i> Submit for verification
           </button>
         </div>
       </form>
     </section>
   </div>
+  {% endif %}
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.payment-copy-btn').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var text = btn.getAttribute('data-copy-target');
+    if (!text || !navigator.clipboard) return;
+    navigator.clipboard.writeText(text).then(function () {
+      btn.innerHTML = '<i class="fas fa-check"></i> Copied';
+      setTimeout(function () {
+        btn.innerHTML = '<i class="fas fa-copy"></i> Copy number';
+      }, 2000);
+    });
+  });
+});
+</script>
 {% endblock %}
