@@ -1911,7 +1911,6 @@ async def quiz_navigate(request: Request, session: Session = Depends(get_session
 @app.post("/quiz/submit")
 async def quiz_submit(request: Request, session: Session = Depends(get_session)):
     """Submit quiz attempt and calculate score."""
- async def quiz_submit(request: Request, session: Session = Depends(get_session))
     if not attempt:
         return _render_quiz_page(request, session, mode="start", flash_message="Attempt not found", flash_type="error")
 
