@@ -1946,7 +1946,7 @@ async def quiz_submit(request: Request, session: Session = Depends(get_session))
     # Finalize attempt status
     attempt.score = score
     attempt.status = "completed"
-    attempt.completed_at = datetime.now(timezone.utc)
+    attempt.submitted_at = datetime.now(timezone.utc)
     attempt.answers = json.dumps(answers)
     session.add(attempt)
     session.commit()
