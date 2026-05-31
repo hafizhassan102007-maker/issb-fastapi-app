@@ -1910,7 +1910,6 @@ async def quiz_navigate(request: Request, session: Session = Depends(get_session
 
 @app.post("/quiz/submit")
 async def quiz_submit(request: Request, session: Session = Depends(get_session)):
-    """Submit quiz attempt and calculate score."""
     form = await request.form()
     attempt_id = safe_int(form.get("attempt_id"))
     if not attempt_id:
@@ -1920,10 +1919,8 @@ async def quiz_submit(request: Request, session: Session = Depends(get_session))
     if not attempt:
         return _render_quiz_page(request, session, mode="start", flash_message="Attempt not found", flash_type="error")
 
-    # Capture the last question answer if provided in submit form
     option_key = form.get("option_key")
     question_id = form.get("question_id")
-    is_timeout = str(form.get("is_timeout") or "").strip().lower() in {"1", "true", "yes", "on"}
     
     answers = {}
     if attempt.answers:
@@ -1934,15 +1931,13 @@ async def quiz_submit(request: Request, session: Session = Depends(get_session))
         except Exception:
             answers = {}
 
-    # Save the last question answer if it was selected
     if option_key and question_id:
         answers[str(question_id)] = str(option_key).upper()
-        
+
     question_ids = [int(k) for k in answers if k.isdigit()]
     questions = session.exec(select(QuizQuestion).where(QuizQuestion.id.in_(question_ids))).all() if question_ids else []
-    
     score = sum(1 for q in questions if answers.get(str(q.id)) == q.correct_option)
-    
+
     # Finalize attempt status
     attempt.score = score
     attempt.status = "completed"
@@ -1950,18 +1945,41 @@ async def quiz_submit(request: Request, session: Session = Depends(get_session))
     attempt.answers = json.dumps(answers)
     session.add(attempt)
     session.commit()
+    session.refresh(attempt) # Ensure we have the saved timestamps updated
+
+    # --- NEW CALCULATIONS FOR THE UI MATCHING ---
+    total = attempt.total_questions or 1
+    percentage = round((score / total) * 100, 1)
     
-    ratio = score / (attempt.total_questions or 1)
-    
+    # Calculate Time Taken
+    time_taken_str = "N/A"
+    if attempt.submitted_at and attempt.started_at:
+        # Normalize timezones to prevent naive/aware comparison crashes
+        started = attempt.started_at.replace(tzinfo=timezone.utc) if attempt.started_at.tzinfo is None else attempt.started_at
+        submitted = attempt.submitted_at.replace(tzinfo=timezone.utc) if attempt.submitted_at.tzinfo is None else attempt.submitted_at
+        
+        duration_seconds = int((submitted - started).total_seconds())
+        mm = duration_seconds // 60
+        ss = duration_seconds % 60
+        time_taken_str = f"{mm:02d}:{ss:02d}"
+
+    ratio = score / total
+    message = "Great work — you passed this practice test!" if ratio >= 0.5 else "Keep practicing — review your weak areas and try again."
+
+    # Send variables both flat AND inside an attempt context 
+    # to perfectly match whatever your quiz.html template is calling!
     return _render_quiz_page(
         request, 
         session, 
         mode="result", 
-        attempt_id=attempt.id, 
-        score=score, 
-        total_questions=attempt.total_questions,
+        attempt_id=attempt.id,
+        attempt=attempt,                     # Provides access to {{ attempt.score }}, etc.
+        score=score,                         # Provides access to {{ score }}
+        total_questions=total,               # Provides access to {{ total_questions }}
+        percentage=percentage,               # Provides access to {{ percentage }}
+        time_taken=time_taken_str,           # Provides access to {{ time_taken }}
         quiz_category=attempt.quiz_category, 
-        message="Great work — you passed this practice test!" if ratio >= 0.5 else "Keep practicing — review your weak areas and try again.", 
+        message=message,
     )
 
 
