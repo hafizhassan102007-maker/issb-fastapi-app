@@ -1911,7 +1911,7 @@ async def quiz_navigate(request: Request, session: Session = Depends(get_session
 @app.post("/quiz/submit")
 async def quiz_submit(request: Request, session: Session = Depends(get_session)):
     """Submit quiz attempt and calculate score."""
-@@ -1924,7 +14,11 @@ async def quiz_submit(request: Request, session: Session = Depends(get_session))
+ async def quiz_submit(request: Request, session: Session = Depends(get_session))
     if not attempt:
         return _render_quiz_page(request, session, mode="start", flash_message="Attempt not found", flash_type="error")
 
@@ -1923,7 +1923,7 @@ async def quiz_submit(request: Request, session: Session = Depends(get_session))
     answers = {}
     if attempt.answers:
         try:
-@@ -1934,6 +28,10 @@ async def quiz_submit(request: Request, session: Session = Depends(get_session))
+    async def quiz_submit(request: Request, session: Session = Depends(get_session))
         except Exception:
             answers = {}
 
@@ -1934,7 +1934,7 @@ async def quiz_submit(request: Request, session: Session = Depends(get_session))
     question_ids = [int(k) for k in answers if k.isdigit()]
     questions = session.exec(select(QuizQuestion).where(QuizQuestion.id.in_(question_ids))).all() if question_ids else []
     score = sum(1 for q in questions if answers.get(str(q.id)) == q.correct_option)
-@@ -1967,23 +65,3 @@ async def quiz_submit(request: Request, session: Session = Depends(get_session))
+async def quiz_submit(request: Request, session: Session = Depends(get_session))
         quiz_category=attempt.quiz_category,
         message="Great work — you passed this practice test!" if ratio >= 0.5 else "Keep practicing — review your weak areas and try again.",
     )
