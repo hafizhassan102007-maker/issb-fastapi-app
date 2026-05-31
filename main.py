@@ -1922,7 +1922,7 @@ async def quiz_submit(request: Request, session: Session = Depends(get_session))
     answers = {}
     if attempt.answers:
         try:
-    async def quiz_submit(request: Request, session: Session = Depends(get_session))
+          async def quiz_submit(request: Request, session: Session = Depends(get_session))
         except Exception:
             answers = {}
 
