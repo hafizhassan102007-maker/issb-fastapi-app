@@ -45,14 +45,22 @@ def create_access_token(data: dict, expires_delta: timedelta = timedelta(hours=2
     """Create a JWT access token with an expiration time."""
     to_encode = data.copy()
     expire = datetime.now(timezone.utc) + expires_delta
-    to_encode.update({"exp": expire})
+    # Convert datetime to Unix timestamp (integer) for proper JWT encoding
+    to_encode.update({"exp": int(expire.timestamp())})
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
 
 
 def decode_access_token(token: str):
     """Decode a JWT token and verify its signature."""
-    return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+    try:
+        return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+    except jwt.ExpiredSignatureError:
+        return None
+    except jwt.InvalidTokenError:
+        return None
+    except Exception:
+        return None
 
 
 def decode_username_from_access_cookie(request):
@@ -63,6 +71,8 @@ def decode_username_from_access_cookie(request):
 
     try:
         payload = decode_access_token(token)
+        if payload is None:  # Token is expired or invalid
+            return None
         return payload.get("sub")
     except Exception:
         return None
