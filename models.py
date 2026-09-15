@@ -1,10 +1,10 @@
 from sqlmodel import SQLModel, Field  # type: ignore[reportMissingImports]
 from datetime import datetime, timezone
 
-"""Data models for ISSB Smart Study application.
+"""Data models for the Junoon E Sarhad application.
 
-This module defines the SQLModel tables and helper data classes used for
-users, quiz questions, quiz attempts, feedback, and analyzer records.
+This module defines the data models and helper data classes used for users,
+quiz questions, quiz attempts, feedback, and analyzer records.
 """
 
 

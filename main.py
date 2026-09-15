@@ -12,16 +12,14 @@ from fastapi import Depends, FastAPI, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from jinja2 import Environment, FileSystemLoader, select_autoescape
-from sqlalchemy import func
-from sqlmodel import Session, select
-
 try:
     from google import genai
 except ImportError:
     genai = None
 
 import auth
-from database import create_db_and_tables, get_session
+from database import MongoSession as Session
+from database import create_db_and_tables, get_session, select
 from models import AnalyzerData, Feedback, PaymentSubmission, QuizAttempt, QuizQuestion, User
 
 # Constants and configuration
@@ -535,7 +533,7 @@ async def create_user(request: Request, session: Session = Depends(get_session))
 
     if session.exec(select(User).where(User.username == username)).first():
         return RedirectResponse(url=f"/signup?{urlencode({'error': 'Username already registered'})}", status_code=303)
-    if session.exec(select(User).where(func.lower(User.email) == email)).first():
+    if session.exec(select(User).where(User.email == email)).first():
         return RedirectResponse(url=f"/signup?{urlencode({'error': 'Email already registered'})}", status_code=303)
     if session.exec(select(User).where(User.cnic == cnic)).first():
         return RedirectResponse(url=f"/signup?{urlencode({'error': 'CNIC already registered'})}", status_code=303)
@@ -596,7 +594,7 @@ async def login_user(request: Request, response: Response, session: Session = De
             status_code=303,
         )
 
-    user = session.exec(select(User).where(func.lower(User.email) == email)).first()
+    user = session.exec(select(User).where(User.email == email)).first()
     if not user:
         return RedirectResponse(
             url=f"/login?{urlencode({'error': 'No account found with this email. Sign up first or check spelling.', 'next': next_page})}",
@@ -1301,8 +1299,8 @@ async def admin_panel(request: Request, session: Session = Depends(get_session))
     questions = session.exec(select(QuizQuestion)).all()
     users = session.exec(select(User)).all()
     feedbacks = session.exec(select(Feedback).order_by(Feedback.created_at.desc())).all()
-    quiz_attempt_count = session.exec(select(func.count()).select_from(QuizAttempt)).one()
-    analyzer_count = session.exec(select(func.count()).select_from(AnalyzerData)).one()
+    quiz_attempt_count = len(session.exec(select(QuizAttempt)).all())
+    analyzer_count = len(session.exec(select(AnalyzerData)).all())
     category_counts = Counter((q.category or "verbal").lower() for q in questions)
     premium_count = sum(1 for u in users if u.premium_access)
     payment_submissions = session.exec(
@@ -1727,7 +1725,7 @@ async def chat_with_gemini(request: Request):
             return JSONResponse({"error": "No message provided"}, status_code=400)
 
         system_instruction = (
-            "You are the ISSB Smart Study Assistant, an expert in Pakistan Army induction and ISSB preparation. "
+            "You are the Junoon E Sarhad Assistant, an expert in Pakistan Army induction and ISSB preparation. "
             "Answer professionally and concisely in max 3 sentences. "
             "Discuss only ISSB-related topics. If asked unrelated questions, redirect back to preparation guidance."
         )

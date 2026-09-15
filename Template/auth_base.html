@@ -3,13 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}ISSB Smart Study{% endblock %}</title>
+  <title>{% block title %}Junoon E Sarhad{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', path='css/theme.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', path='css/auth.css') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/png" href="{{ url_for('static', path='logo1.png') }}">
+  <link rel="icon" type="image/png" sizes="any" href="{{ url_for('static', path='logo1.png') }}?v=3">
+  <link rel="shortcut icon" type="image/png" href="{{ url_for('static', path='logo1.png') }}?v=3">
+  <link rel="apple-touch-icon" href="{{ url_for('static', path='logo1.png') }}?v=3">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
 <body
@@ -19,10 +21,8 @@
   <main class="auth-main">
     <div class="auth-card">
       <aside class="auth-aside">
-        <div class="auth-aside__crest" aria-hidden="true">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="">
-            <path d="M12 2L4 6v6c0 5.25 3.4 10.15 8 11.35C16.6 16.15 20 11.25 20 12V6l-8-4zm0 2.18l6 3v4.82c0 4.1-2.55 7.92-6 8.97-3.45-1.05-6-4.87-6-8.97V7.18l6-3z"/>
-          </svg>
+        <div class="auth-aside__crest">
+          <img src="{{ url_for('static', path='logo1.png') }}" alt="Junoon E Sarhad logo">
         </div>
         <p class="auth-aside__badge">
           <span class="auth-aside__badge-star" aria-hidden="true">★</span>

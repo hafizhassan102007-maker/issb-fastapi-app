@@ -24,5 +24,5 @@ pip install -r requirements.txt
 
 Notes:
 - The app reads `.env` automatically in `auth.py`.
-- Database file `userdatabase.db` is created in project root. Existing users will be preserved; columns `premium_access` and `premium_activated_at` will be added automatically on startup.
+- Data is stored in MongoDB using `MONGODB_URI` and `MONGODB_DATABASE` from `.env`.
 - Chatbot uses Google Gemini; set `GEMINI_API_KEY` in `.env` and ensure `google.genai` is installed if you need that feature.

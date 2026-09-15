@@ -170,6 +170,14 @@
   fill: rgb(var(--auth-army-gold-rgb));
 }
 
+.auth-aside__crest img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
 .auth-aside__badge {
   display: inline-flex;
   align-items: center;

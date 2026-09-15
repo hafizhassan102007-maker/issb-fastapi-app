@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google-site-verification" content="8DzvcXO8k4auM8amSo7JNYLSc74VwBTiGLhNcTpnVkM" />
-    <title>{% block title %}ISSB-SMART-STUDY{% endblock %}</title>
+    <title>{% block title %}Junoon E Sarhad{% endblock %}</title>
     <!-- Design tokens MUST load before style.css so overrides cascade correctly -->
     <link rel="stylesheet" href="{{ url_for('static', path='css/theme.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', path='css/app-pages.css') }}">
@@ -70,7 +70,9 @@
         };
     </script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="icon" type="image/png" href="{{ url_for('static', path='logo1.png') }}">
+    <link rel="icon" type="image/png" sizes="any" href="{{ url_for('static', path='logo1.png') }}?v=3">
+    <link rel="shortcut icon" type="image/png" href="{{ url_for('static', path='logo1.png') }}?v=3">
+    <link rel="apple-touch-icon" href="{{ url_for('static', path='logo1.png') }}?v=3">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
 <body class="bg-app text-ink army-ui min-h-screen {% block body_class %}{% endblock %}">
@@ -84,7 +86,7 @@
     </div>
     <div class="flex flex-1 flex-col items-center justify-center gap-4 p-8">
       <div class="h-4 w-48 rounded bg-surface-2 animate-pulse"></div>
-      <p class="text-sm text-ink-muted">Loading ISSB Smart Study…</p>
+      <p class="text-sm text-ink-muted">Loading Junoon E Sarhad…</p>
     </div>
   </div>
   <a href="#" id="backToTopBtn" title="Go to top">︽</a>
@@ -93,11 +95,11 @@
     <input type="checkbox" id="menu-toggle" class="peer hidden" aria-hidden="true" />
 
     <a href="/" class="site-nav__brand">
-      <div class="site-logo-box flex h-10 w-11 items-center justify-center rounded-lg text-sm font-bold">
-        ISSB
+      <div class="site-logo-box flex h-10 w-11 items-center justify-center rounded-lg">
+        <img src="{{ url_for('static', path='logo1.png') }}" alt="Junoon E Sarhad logo">
       </div>
       <div class="flex flex-col">
-        <span class="site-brand-title text-base uppercase sm:text-lg">Smart Study</span>
+        <span class="site-brand-title text-base uppercase sm:text-lg">Junoon E Sarhad</span>
         <span class="site-brand-tagline hidden text-[10px] uppercase sm:block">Prepare · Train · Achieve</span>
       </div>
     </a>
