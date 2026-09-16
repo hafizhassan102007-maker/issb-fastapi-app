@@ -56,6 +56,16 @@ JAZZCASH_RETURN_URL=https://your-public-domain.example/payment
 - Every admin page and admin API checks the logged-in user against the configured `ADMIN_EMAIL`.
 - Admin authorization must be tested for both an unauthenticated user and a normal authenticated user. A normal user must never be able to list users, change premium access, edit quiz questions, approve payments, or delete records.
 
+## Quiz access and randomization
+
+- Normal users can start up to 3 quizzes in any rolling 7-day period.
+- Normal users can start up to 10 quizzes in total.
+- Premium users are not subject to either quiz limit.
+- Each quiz selects up to 5 questions randomly from the chosen category when it starts.
+- The selected question order is stored with the attempt, so questions do not change while the user navigates between pages.
+- A quiz start counts toward the limit even if the attempt is abandoned. This prevents the limit being bypassed by repeatedly opening new attempts.
+- Answer, navigation, and submission endpoints verify that the logged-in user owns the quiz attempt.
+
 ## Request security middleware
 
 The application middleware runs for every request. For `POST`, `PUT`, `PATCH`, and `DELETE`, it checks the `Origin` header, or the `Referer` header when `Origin` is absent, and blocks a clearly cross-site request with HTTP 403. This reduces cookie-based cross-site form attacks.

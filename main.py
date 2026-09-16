@@ -1,5 +1,6 @@
 import json
 import os
+import random
 from collections import Counter
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -39,7 +40,9 @@ jinja_env = Environment(
     autoescape=select_autoescape(["html", "xml"]),
 )
 
-PREMIUM_PRICE_PKR = os.environ.get("PREMIUM_PRICE_PKR", "1200")
+PREMIUM_PRICE_PKR = os.environ.get("PREMIUM_PRICE_PKR", "1500")
+FREE_QUIZ_WEEKLY_LIMIT = 3
+FREE_QUIZ_TOTAL_LIMIT = 10
 
 PAYMENT_ACCOUNTS = [
     {
@@ -459,14 +462,17 @@ def _load_attempt_runtime(session: Session, attempt: QuizAttempt) -> dict:
             parsed = json.loads(attempt.answers)
             if isinstance(parsed, dict):
                 current_index = int(parsed.get("_current_index", 0) or 0)
-                normalized_answers = {str(k): str(v).upper() for k, v in parsed.items() if k != "_current_index"}
+                normalized_answers = {
+                    str(k): str(v).upper()
+                    for k, v in parsed.items()
+                    if k not in {"_current_index", "_question_ids"}
+                }
                 answered_count = len(normalized_answers)
         except Exception:
             normalized_answers = {}
             answered_count = 0
 
-    questions = session.exec(select(QuizQuestion).where(QuizQuestion.category == attempt.quiz_category).limit(max(50, attempt.total_questions or 0))).all()
-    questions = questions[: (attempt.total_questions or len(questions))]
+    questions = _load_attempt_questions(session, attempt)
     if not questions:
         return {
             "quiz_category": attempt.quiz_category,
@@ -513,7 +519,60 @@ def _load_attempt_runtime(session: Session, attempt: QuizAttempt) -> dict:
 
 
 def _render_quiz_page(request: Request, session: Session, **kwargs) -> HTMLResponse:
-    return render_template(request, "quiz.html", **page_auth_context(request, session), **kwargs)
+    auth_context = page_auth_context(request, session)
+    current_user = auth_context.get("current_user")
+    if current_user and "quiz_usage" not in kwargs:
+        kwargs["quiz_usage"] = _quiz_usage(session, current_user)
+    return render_template(request, "quiz.html", **auth_context, **kwargs)
+
+
+def _quiz_usage(session: Session, user: User) -> dict:
+    """Return quiz usage and access status for a candidate."""
+    attempts = session.exec(select(QuizAttempt).where(QuizAttempt.cnic == user.cnic)).all()
+    now = datetime.now(timezone.utc)
+    weekly_cutoff = now.timestamp() - (7 * 24 * 60 * 60)
+    weekly_attempts = 0
+    for attempt in attempts:
+        started_at = attempt.started_at
+        if started_at:
+            if started_at.tzinfo is None:
+                started_at = started_at.replace(tzinfo=timezone.utc)
+            if started_at.timestamp() >= weekly_cutoff:
+                weekly_attempts += 1
+    return {
+        "is_premium": bool(user.premium_access),
+        "weekly_attempts": weekly_attempts,
+        "weekly_limit": FREE_QUIZ_WEEKLY_LIMIT,
+        "total_attempts": len(attempts),
+        "total_limit": FREE_QUIZ_TOTAL_LIMIT,
+        "can_start": bool(user.premium_access)
+        or (weekly_attempts < FREE_QUIZ_WEEKLY_LIMIT and len(attempts) < FREE_QUIZ_TOTAL_LIMIT),
+    }
+
+
+def _attempt_question_ids(attempt: QuizAttempt) -> list[int]:
+    """Read the fixed randomized question order stored on an attempt."""
+    if not attempt.answers:
+        return []
+    try:
+        parsed = json.loads(attempt.answers)
+        question_ids = parsed.get("_question_ids", []) if isinstance(parsed, dict) else []
+        return [int(question_id) for question_id in question_ids]
+    except (TypeError, ValueError, json.JSONDecodeError):
+        return []
+
+
+def _load_attempt_questions(session: Session, attempt: QuizAttempt) -> list[QuizQuestion]:
+    question_ids = _attempt_question_ids(attempt)
+    if question_ids:
+        found = session.exec(select(QuizQuestion).where(QuizQuestion.id.in_(question_ids))).all()
+        questions_by_id = {question.id: question for question in found}
+        return [questions_by_id[question_id] for question_id in question_ids if question_id in questions_by_id]
+    return session.exec(
+        select(QuizQuestion)
+        .where(QuizQuestion.category == attempt.quiz_category)
+        .limit(max(50, attempt.total_questions or 0))
+    ).all()[: (attempt.total_questions or 0)]
 
 # --- Public pages ---
 
@@ -1797,6 +1856,14 @@ async def quiz_start(request: Request, session: Session = Depends(get_session)):
     if redirect_response:
         return redirect_response
 
+    usage = _quiz_usage(session, current_user)
+    if not usage["can_start"]:
+        if usage["weekly_attempts"] >= FREE_QUIZ_WEEKLY_LIMIT:
+            message = "Free users can take up to 3 quizzes every 7 days. Premium access removes this limit."
+        else:
+            message = "You have reached the free limit of 10 total quizzes. Premium access gives unlimited quizzes."
+        return _render_quiz_page(request, session, mode="start", flash_message=message, flash_type="error")
+
     form = await request.form()
     cnic = parse_cnic(str(current_user.cnic)) if current_user.cnic else parse_cnic(form.get("cnic"))
     test_id = safe_int(form.get("test_id")) or 1
@@ -1812,7 +1879,8 @@ async def quiz_start(request: Request, session: Session = Depends(get_session)):
             flash_type="error",
         )
 
-    questions = questions[:5]
+    questions = random.sample(questions, k=min(5, len(questions)))
+    question_ids = [question.id for question in questions if question.id is not None]
     attempt = QuizAttempt(
         cnic=cnic or 0,
         test_id=test_id,
@@ -1821,6 +1889,7 @@ async def quiz_start(request: Request, session: Session = Depends(get_session)):
         total_questions=len(questions),
         score=0,
         status="in_progress",
+        answers=json.dumps({"_question_ids": question_ids, "_current_index": 0}),
     )
     session.add(attempt)
     session.commit()
@@ -1843,7 +1912,7 @@ async def quiz_answer(request: Request, session: Session = Depends(get_session))
         return _render_quiz_page(request, session, mode="start", flash_message="Invalid quiz attempt", flash_type="error")
 
     attempt = session.get(QuizAttempt, attempt_id)
-    if not attempt:
+    if not attempt or attempt.cnic != current_user.cnic:
         return _render_quiz_page(request, session, mode="start", flash_message="Attempt not found", flash_type="error")
 
     option_key = form.get("option_key")
@@ -1879,7 +1948,7 @@ async def quiz_navigate(request: Request, session: Session = Depends(get_session
         return _render_quiz_page(request, session, mode="start", flash_message="Invalid quiz attempt", flash_type="error")
 
     attempt = session.get(QuizAttempt, attempt_id)
-    if not attempt:
+    if not attempt or attempt.cnic != current_user.cnic:
         return _render_quiz_page(request, session, mode="start", flash_message="Attempt not found", flash_type="error")
 
     option_key = form.get("option_key")
@@ -1901,8 +1970,7 @@ async def quiz_navigate(request: Request, session: Session = Depends(get_session
         answers[str(question_id)] = str(option_key).upper()
 
     current_index = safe_int(str(answers.get("_current_index")) or "0") or 0
-    questions = session.exec(select(QuizQuestion).where(QuizQuestion.category == attempt.quiz_category).limit(max(50, attempt.total_questions or 0))).all()
-    questions = questions[: (attempt.total_questions or len(questions))]
+    questions = _load_attempt_questions(session, attempt)
     if direction == "next":
         current_index = min(current_index + 1, len(questions) - 1)
     else:
@@ -1920,13 +1988,17 @@ async def quiz_navigate(request: Request, session: Session = Depends(get_session
 @app.post("/quiz/submit")
 async def quiz_submit(request: Request, session: Session = Depends(get_session)):
     """Submit quiz attempt and calculate score."""
+    current_user, redirect_response = require_user(request, session, next_page="/quiz")
+    if redirect_response:
+        return redirect_response
+
     form = await request.form()
     attempt_id = safe_int(form.get("attempt_id"))
     if not attempt_id:
         return _render_quiz_page(request, session, mode="start", flash_message="Invalid quiz attempt", flash_type="error")
         
     attempt = session.get(QuizAttempt, attempt_id)
-    if not attempt:
+    if not attempt or attempt.cnic != current_user.cnic:
         return _render_quiz_page(request, session, mode="start", flash_message="Attempt not found", flash_type="error")
 
     # Capture the last question answer if provided in submit form
@@ -1948,7 +2020,8 @@ async def quiz_submit(request: Request, session: Session = Depends(get_session))
         answers[str(question_id)] = str(option_key).upper()
         
     question_ids = [int(k) for k in answers if k.isdigit()]
-    questions = session.exec(select(QuizQuestion).where(QuizQuestion.id.in_(question_ids))).all() if question_ids else []
+    questions = _load_attempt_questions(session, attempt) if question_ids else []
+    questions = [question for question in questions if str(question.id) in answers]
     
     score = sum(1 for q in questions if answers.get(str(q.id)) == q.correct_option)
     

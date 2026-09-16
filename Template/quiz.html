@@ -27,6 +27,11 @@
       <div>
         <h2 class="quiz-welcome__title">Ready to practice, {{ current_user.firstname }}?</h2>
         <p class="quiz-welcome__text">Choose a test type below. Each attempt has <strong>5 questions</strong> and <strong>5 minutes</strong> on the clock.</p>
+        {% if quiz_usage and quiz_usage.is_premium %}
+        <p class="quiz-welcome__text"><strong>Premium access active:</strong> take unlimited quizzes with randomized questions.</p>
+        {% elif quiz_usage %}
+        <p class="quiz-welcome__text"><strong>Free access:</strong> {{ quiz_usage.weekly_attempts }}/{{ quiz_usage.weekly_limit }} used this week and {{ quiz_usage.total_attempts }}/{{ quiz_usage.total_limit }} used in total.</p>
+        {% endif %}
       </div>
     </div>
 

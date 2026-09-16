@@ -359,9 +359,8 @@ main {
 }
 
 .site-logo-box {
-  border: 1px solid rgb(var(--color-border-rgb));
-  background: rgb(var(--color-surface-rgb));
-  color: rgb(var(--color-primary-rgb));
+  border: 0;
+  background: transparent;
   overflow: hidden;
   flex: 0 0 auto;
 }

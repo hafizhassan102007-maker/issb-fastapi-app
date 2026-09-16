@@ -158,10 +158,10 @@
   width: 4.5rem;
   height: 4.5rem;
   margin-bottom: 1.25rem;
-  border-radius: 50%;
-  background: rgb(var(--auth-army-deep-rgb) / 0.5);
-  border: 2px solid rgb(var(--auth-army-gold-rgb));
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 .auth-aside__crest svg {
@@ -175,7 +175,7 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  border-radius: 50%;
+  border-radius: 0;
 }
 
 .auth-aside__badge {

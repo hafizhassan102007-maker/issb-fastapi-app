@@ -13,4 +13,4 @@ if (-Not (Test-Path .venv)) {
 }
 
 . .\.venv\Scripts\Activate.ps1
-uvicorn main:app --host 127.0.0.1 --port 8000 --reload
+python -m uvicorn main:app --host 127.0.0.1 --port 8000 --reload

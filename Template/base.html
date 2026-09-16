@@ -76,9 +76,9 @@
         };
     </script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="icon" type="image/png" sizes="any" href="{{ url_for('static', path='logo1.png') }}?v=3">
-    <link rel="shortcut icon" type="image/png" href="{{ url_for('static', path='logo1.png') }}?v=3">
-    <link rel="apple-touch-icon" href="{{ url_for('static', path='logo1.png') }}?v=3">
+    <link rel="icon" type="image/jpeg" sizes="any" href="{{ url_for('static', path='logo.jfif') }}?v=5">
+    <link rel="shortcut icon" type="image/jpeg" href="{{ url_for('static', path='logo.jfif') }}?v=5">
+    <link rel="apple-touch-icon" href="{{ url_for('static', path='logo.jfif') }}?v=5">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
 <body class="bg-app text-ink army-ui min-h-screen {% block body_class %}{% endblock %}">
@@ -102,7 +102,7 @@
 
     <a href="/" class="site-nav__brand">
       <div class="site-logo-box flex h-10 w-11 items-center justify-center rounded-lg">
-        <img src="{{ url_for('static', path='logo1.png') }}" alt="Junoon E Sarhad logo">
+        <img src="{{ url_for('static', path='logo.jfif') }}?v=5" alt="Junoon E Sarhad logo">
       </div>
       <div class="flex flex-col">
         <span class="site-brand-title text-base uppercase sm:text-lg">Junoon E Sarhad</span>
