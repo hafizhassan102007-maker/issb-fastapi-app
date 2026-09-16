@@ -22,7 +22,9 @@ def _load_env(dotenv_path: Path):
 
 
 _load_env(Path(__file__).resolve().parent / ".env")
-SECRET_KEY = os.environ.get("SECRET_KEY", "6738628ru2478r398-secure-key-at-least-32-characters-long")
+SECRET_KEY = os.environ.get("SECRET_KEY")
+if not SECRET_KEY or len(SECRET_KEY) < 32:
+    raise RuntimeError("SECRET_KEY must be set to a random value of at least 32 characters")
 ALGORITHM = "HS256"
 
 pwd_context = CryptContext(schemes=["argon2"], deprecated="auto")

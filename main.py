@@ -23,8 +23,10 @@ from database import create_db_and_tables, get_session, select
 from models import AnalyzerData, Feedback, PaymentSubmission, QuizAttempt, QuizQuestion, User
 
 # Constants and configuration
-ADMIN_KEY = os.environ.get("ADMIN_KEY", "wefour")
-ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@issb.edu.pk")
+ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL")
+if not ADMIN_EMAIL:
+    raise RuntimeError("ADMIN_EMAIL must be set to the account allowed to use the admin panel")
+PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "https://issb-fastapi-app.onrender.com").rstrip("/")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 client = genai.Client(api_key=GEMINI_API_KEY) if genai and GEMINI_API_KEY else None
 
@@ -80,6 +82,26 @@ app = FastAPI(lifespan=lifespan, title="ISSB FastAPI App")
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 jinja_env.globals["url_for"] = app.url_path_for
 
+
+@app.middleware("http")
+async def security_middleware(request: Request, call_next):
+    if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+        origin = request.headers.get("origin")
+        referer = request.headers.get("referer")
+        allowed_origin = f"{request.url.scheme}://{request.url.netloc}"
+        if (origin and origin.rstrip("/") != allowed_origin) or (not origin and referer and not referer.startswith(allowed_origin + "/")):
+            return JSONResponse({"detail": "Cross-site request blocked"}, status_code=403)
+
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    response.headers.setdefault("Content-Security-Policy", "frame-ancestors 'none'")
+    if request.url.scheme == "https":
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    return response
+
 # --- Utility helpers ---
 
 def parse_cnic(cnic_raw: str | None) -> int | None:
@@ -126,10 +148,6 @@ def require_user(request: Request, session: Session, next_page: str = "/") -> tu
     if user:
         return user, None
     return None, RedirectResponse(url=f"/login?{urlencode({'next': next_page})}", status_code=303)
-
-
-def is_valid_admin_key(request: Request) -> bool:
-    return request.query_params.get("admin_key") == ADMIN_KEY or request.headers.get("x-admin-key") == ADMIN_KEY
 
 
 def _require_admin_user_email(request: Request, session: Session) -> bool:
@@ -563,7 +581,6 @@ async def get_login(request: Request):
         error_message=request.query_params.get("error"),
         success_message=request.query_params.get("success"),
         next_page=request.query_params.get("next", "/"),
-        admin_key=request.query_params.get("admin_key", ""),
     )
 
 
@@ -618,6 +635,7 @@ async def login_user(request: Request, response: Response, session: Session = De
         key="access_token",
         value=access_token,
         httponly=True,
+        secure=True,
         max_age=7200,
         samesite="lax",
         path="/",
@@ -1203,12 +1221,24 @@ async def submit_payment(request: Request, session: Session = Depends(get_sessio
         filename = str(upload.filename)
         extension = Path(filename).suffix.lower()
         if extension not in {".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf"}:
-            extension = ".jpg"
+            return RedirectResponse(url=f"/payment?{urlencode({'error': 'Only PNG, JPG, GIF, WEBP, or PDF receipts are accepted.'})}", status_code=303)
+        content = await upload.read(5 * 1024 * 1024 + 1)
+        if len(content) > 5 * 1024 * 1024:
+            return RedirectResponse(url=f"/payment?{urlencode({'error': 'Receipt must be 5 MB or smaller.'})}", status_code=303)
+        valid_signature = (
+            (extension == ".pdf" and content.startswith(b"%PDF-"))
+            or (extension in {".jpg", ".jpeg"} and content.startswith(b"\xff\xd8\xff"))
+            or (extension == ".png" and content.startswith(b"\x89PNG\r\n\x1a\n"))
+            or (extension == ".gif" and content.startswith((b"GIF87a", b"GIF89a")))
+            or (extension == ".webp" and content.startswith(b"RIFF") and content[8:12] == b"WEBP")
+        )
+        if not valid_signature:
+            return RedirectResponse(url=f"/payment?{urlencode({'error': 'The uploaded file does not match its extension.'})}", status_code=303)
         receipt_dir = STATIC_DIR / "payment_receipts"
         receipt_dir.mkdir(parents=True, exist_ok=True)
         saved_filename = f"{uuid4().hex}{extension}"
         absolute_path = receipt_dir / saved_filename
-        absolute_path.write_bytes(await upload.read())
+        absolute_path.write_bytes(content)
         receipt_path = f"/static/payment_receipts/{saved_filename}"
     else:
         return RedirectResponse(
@@ -1281,17 +1311,7 @@ async def admin_panel(request: Request, session: Session = Depends(get_session))
     if not current_user:
         return RedirectResponse(url=f"/login?{urlencode({'next': '/admin'})}", status_code=303)
 
-    admin_key = request.query_params.get("admin_key")
     edit_question_id = request.query_params.get("edit_question_id")
-
-    if admin_key != ADMIN_KEY:
-        return render_template(
-            request,
-            "admin_login.html",
-            error_message="Invalid admin key" if admin_key is not None else None,
-            is_authenticated=True,
-            current_user=current_user,
-        )
 
     if not _require_admin_user_email(request, session):
         return RedirectResponse(url="/about-team", status_code=303)
@@ -1337,7 +1357,6 @@ async def admin_panel(request: Request, session: Session = Depends(get_session))
         feedbacks=feedbacks,
         edit_question=edit_question,
         payment_rows=payment_rows,
-        admin_key=ADMIN_KEY,
         active_section=section,
         stats={
             "users": len(users),
@@ -1360,21 +1379,21 @@ async def admin_panel(request: Request, session: Session = Depends(get_session))
 async def delete_user_form(request: Request, session: Session = Depends(get_session)):
     """Delete a user from admin panel."""
     form = await request.form()
-    if form.get("admin_key") != ADMIN_KEY or not _require_admin_user_email(request, session):
-        return RedirectResponse(url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'error': 'Not authorized'})}", status_code=303)
+    if not _require_admin_user_email(request, session):
+        return RedirectResponse(url=f"/admin?{urlencode({'error': 'Not authorized'})}", status_code=303)
 
     username = form.get("username")
     if not username or auth.decode_username_from_access_cookie(request) == username:
-        return RedirectResponse(url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'error': 'Invalid user selection'})}", status_code=303)
+        return RedirectResponse(url=f"/admin?{urlencode({'error': 'Invalid user selection'})}", status_code=303)
 
     user_to_delete = session.exec(select(User).where(User.username == username)).first()
     if not user_to_delete:
-        return RedirectResponse(url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'error': 'User not found'})}", status_code=303)
+        return RedirectResponse(url=f"/admin?{urlencode({'error': 'User not found'})}", status_code=303)
 
     session.delete(user_to_delete)
     session.commit()
     return RedirectResponse(
-        url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'users', 'success': 'User deleted successfully'})}",
+        url=f"/admin?{urlencode({'section': 'users', 'success': 'User deleted successfully'})}",
         status_code=303,
     )
 
@@ -1383,20 +1402,20 @@ async def delete_user_form(request: Request, session: Session = Depends(get_sess
 async def admin_toggle_premium(request: Request, session: Session = Depends(get_session)):
     """Grant or revoke premium course access for a user."""
     form = await request.form()
-    if form.get("admin_key") != ADMIN_KEY or not _require_admin_user_email(request, session):
-        return RedirectResponse(url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'error': 'Not authorized'})}", status_code=303)
+    if not _require_admin_user_email(request, session):
+        return RedirectResponse(url=f"/admin?{urlencode({'error': 'Not authorized'})}", status_code=303)
 
     username = form.get("username")
     if not username:
         return RedirectResponse(
-            url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'users', 'error': 'Invalid user selection'})}",
+            url=f"/admin?{urlencode({'section': 'users', 'error': 'Invalid user selection'})}",
             status_code=303,
         )
 
     target = session.exec(select(User).where(User.username == username)).first()
     if not target:
         return RedirectResponse(
-            url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'users', 'error': 'User not found'})}",
+            url=f"/admin?{urlencode({'section': 'users', 'error': 'User not found'})}",
             status_code=303,
         )
 
@@ -1407,7 +1426,7 @@ async def admin_toggle_premium(request: Request, session: Session = Depends(get_
 
     status = "granted" if target.premium_access else "revoked"
     return RedirectResponse(
-        url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'users', 'success': f'Premium access {status} for {target.username}'})}",
+        url=f"/admin?{urlencode({'section': 'users', 'success': f'Premium access {status} for {target.username}'})}",
         status_code=303,
     )
 
@@ -1416,27 +1435,27 @@ async def admin_toggle_premium(request: Request, session: Session = Depends(get_
 async def admin_approve_payment(request: Request, session: Session = Depends(get_session)):
     """Approve a manual payment and grant premium access."""
     form = await request.form()
-    if form.get("admin_key") != ADMIN_KEY or not _require_admin_user_email(request, session):
-        return RedirectResponse(url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'error': 'Not authorized'})}", status_code=303)
+    if not _require_admin_user_email(request, session):
+        return RedirectResponse(url=f"/admin?{urlencode({'error': 'Not authorized'})}", status_code=303)
 
     payment_id = safe_int(form.get("payment_id"))
     if not payment_id:
         return RedirectResponse(
-            url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'payments', 'error': 'Invalid payment selection'})}",
+            url=f"/admin?{urlencode({'section': 'payments', 'error': 'Invalid payment selection'})}",
             status_code=303,
         )
 
     submission = session.get(PaymentSubmission, payment_id)
     if not submission:
         return RedirectResponse(
-            url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'payments', 'error': 'Payment submission not found'})}",
+            url=f"/admin?{urlencode({'section': 'payments', 'error': 'Payment submission not found'})}",
             status_code=303,
         )
 
     user = session.get(User, submission.user_id)
     if not user:
         return RedirectResponse(
-            url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'payments', 'error': 'User not found for this payment'})}",
+            url=f"/admin?{urlencode({'section': 'payments', 'error': 'User not found for this payment'})}",
             status_code=303,
         )
 
@@ -1449,7 +1468,7 @@ async def admin_approve_payment(request: Request, session: Session = Depends(get
     session.commit()
 
     return RedirectResponse(
-        url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'payments', 'success': f'Payment approved — premium granted to {user.username}'})}",
+        url=f"/admin?{urlencode({'section': 'payments', 'success': f'Payment approved — premium granted to {user.username}'})}",
         status_code=303,
     )
 
@@ -1458,20 +1477,20 @@ async def admin_approve_payment(request: Request, session: Session = Depends(get
 async def admin_reject_payment(request: Request, session: Session = Depends(get_session)):
     """Reject a manual payment submission."""
     form = await request.form()
-    if form.get("admin_key") != ADMIN_KEY or not _require_admin_user_email(request, session):
-        return RedirectResponse(url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'error': 'Not authorized'})}", status_code=303)
+    if not _require_admin_user_email(request, session):
+        return RedirectResponse(url=f"/admin?{urlencode({'error': 'Not authorized'})}", status_code=303)
 
     payment_id = safe_int(form.get("payment_id"))
     if not payment_id:
         return RedirectResponse(
-            url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'payments', 'error': 'Invalid payment selection'})}",
+            url=f"/admin?{urlencode({'section': 'payments', 'error': 'Invalid payment selection'})}",
             status_code=303,
         )
 
     submission = session.get(PaymentSubmission, payment_id)
     if not submission:
         return RedirectResponse(
-            url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'payments', 'error': 'Payment submission not found'})}",
+            url=f"/admin?{urlencode({'section': 'payments', 'error': 'Payment submission not found'})}",
             status_code=303,
         )
 
@@ -1484,7 +1503,7 @@ async def admin_reject_payment(request: Request, session: Session = Depends(get_
     session.commit()
 
     return RedirectResponse(
-        url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'payments', 'success': 'Payment rejected. User can submit again with correct details.'})}",
+        url=f"/admin?{urlencode({'section': 'payments', 'success': 'Payment rejected. User can submit again with correct details.'})}",
         status_code=303,
     )
 
@@ -1493,16 +1512,16 @@ async def admin_reject_payment(request: Request, session: Session = Depends(get_
 async def delete_question_form(request: Request, session: Session = Depends(get_session)):
     """Delete a quiz question from admin panel."""
     form = await request.form()
-    if form.get("admin_key") != ADMIN_KEY or not _require_admin_user_email(request, session):
-        return RedirectResponse(url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'error': 'Not authorized'})}", status_code=303)
+    if not _require_admin_user_email(request, session):
+        return RedirectResponse(url=f"/admin?{urlencode({'error': 'Not authorized'})}", status_code=303)
 
     question_id = safe_int(form.get("question_id"))
     if not question_id:
-        return RedirectResponse(url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'error': 'Invalid question id'})}", status_code=303)
+        return RedirectResponse(url=f"/admin?{urlencode({'error': 'Invalid question id'})}", status_code=303)
 
     question = session.get(QuizQuestion, question_id)
     if not question:
-        return RedirectResponse(url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'error': 'Quiz question not found'})}", status_code=303)
+        return RedirectResponse(url=f"/admin?{urlencode({'error': 'Quiz question not found'})}", status_code=303)
 
     if question.image_path:
         rel = question.image_path
@@ -1515,7 +1534,7 @@ async def delete_question_form(request: Request, session: Session = Depends(get_
     session.delete(question)
     session.commit()
     return RedirectResponse(
-        url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'quiz', 'success': 'Quiz question deleted successfully'})}",
+        url=f"/admin?{urlencode({'section': 'quiz', 'success': 'Quiz question deleted successfully'})}",
         status_code=303,
     )
 
@@ -1523,8 +1542,8 @@ async def delete_question_form(request: Request, session: Session = Depends(get_
 @app.post("/admin/quiz")
 async def create_quiz_question(request: Request, session: Session = Depends(get_session)):
     """Create or update a quiz question as admin."""
-    if not is_valid_admin_key(request) or not _require_admin_user_email(request, session):
-        return RedirectResponse(url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'error': 'Not authorized'})}", status_code=303)
+    if not _require_admin_user_email(request, session):
+        return RedirectResponse(url=f"/admin?{urlencode({'error': 'Not authorized'})}", status_code=303)
 
     form = await request.form()
     question_id = safe_int(form.get("question_id"))
@@ -1539,7 +1558,7 @@ async def create_quiz_question(request: Request, session: Session = Depends(get_
     option_d = str(form.get("option_d") or "").strip()
     correct_option = str(form.get("correct_option") or "").strip().upper()
     if not question_text or not option_a or not option_b or not option_c or not option_d or correct_option not in {"A", "B", "C", "D"}:
-        return RedirectResponse(url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'error': 'Please provide question text, all options, and correct answer'})}", status_code=303)
+        return RedirectResponse(url=f"/admin?{urlencode({'error': 'Please provide question text, all options, and correct answer'})}", status_code=303)
 
     correct_answer = {"A": option_a, "B": option_b, "C": option_c, "D": option_d}[correct_option]
 
@@ -1560,7 +1579,7 @@ async def create_quiz_question(request: Request, session: Session = Depends(get_
     if question_id:
         existing = session.get(QuizQuestion, question_id)
         if not existing:
-            return RedirectResponse(url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'error': 'Quiz question not found'})}", status_code=303)
+            return RedirectResponse(url=f"/admin?{urlencode({'error': 'Quiz question not found'})}", status_code=303)
         existing.category = category
         existing.question = question_text
         existing.option_a = option_a
@@ -1574,7 +1593,7 @@ async def create_quiz_question(request: Request, session: Session = Depends(get_
         session.add(existing)
         session.commit()
         return RedirectResponse(
-            url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'quiz', 'success': 'Quiz question updated successfully.'})}",
+            url=f"/admin?{urlencode({'section': 'quiz', 'success': 'Quiz question updated successfully.'})}",
             status_code=303,
         )
 
@@ -1592,7 +1611,7 @@ async def create_quiz_question(request: Request, session: Session = Depends(get_
     session.add(quiz_question)
     session.commit()
     return RedirectResponse(
-        url=f"/admin?{urlencode({'admin_key': ADMIN_KEY, 'section': 'quiz', 'success': 'Quiz question saved successfully.'})}",
+        url=f"/admin?{urlencode({'section': 'quiz', 'success': 'Quiz question saved successfully.'})}",
         status_code=303,
     )
 
@@ -1666,12 +1685,8 @@ async def api_preparation_plan(request: Request, session: Session = Depends(get_
 @app.post("/api/admin/question/{question_id}")
 async def delete_quiz_question(question_id: int, request: Request, session: Session = Depends(get_session)):
     """Delete a quiz question through admin API."""
-    if not is_valid_admin_key(request):
-        return JSONResponse({"error": "Invalid or missing admin access key"}, status_code=401)
-
-    current_user = get_current_user(request, session)
-    if not current_user:
-        return JSONResponse({"error": "Not authenticated"}, status_code=401)
+    if not _require_admin_user_email(request, session):
+        return JSONResponse({"error": "Admin authorization required"}, status_code=403)
 
     question = session.get(QuizQuestion, question_id)
     if not question:
@@ -1693,12 +1708,8 @@ async def delete_quiz_question(question_id: int, request: Request, session: Sess
 @app.get("/api/admin/users")
 async def get_all_users(request: Request, session: Session = Depends(get_session)):
     """Return all user records for admin API."""
-    if not is_valid_admin_key(request):
-        return JSONResponse({"error": "Invalid or missing admin access key"}, status_code=401)
-
-    current_user = get_current_user(request, session)
-    if not current_user:
-        return JSONResponse({"error": "Not authenticated"}, status_code=401)
+    if not _require_admin_user_email(request, session):
+        return JSONResponse({"error": "Admin authorization required"}, status_code=403)
 
     all_users = session.exec(select(User)).all()
     users_data = [
@@ -1975,55 +1986,16 @@ async def quiz_submit(request: Request, session: Session = Depends(get_session))
     )
 
 
+@app.get("/robots.txt", response_class=Response)
+def get_robots():
+    return Response(content=f"User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /profile\nDisallow: /payment\nSitemap: {PUBLIC_BASE_URL}/sitemap.xml\n", media_type="text/plain")
+
+
 @app.get("/sitemap.xml", response_class=Response)
 def get_sitemap():
-    sitemap_xml = """<?xml version="1.0" encoding="UTF-8"?>
-    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-        <url>
-            <loc>https://issb-fastapi-app.onrender.com/login</loc>
-            <lastmod>2026-06-30</lastmod>
-            <changefreq>daily</changefreq>
-            <priority>1.0</priority>
-        </url>
-        <url>
-            <loc>https://issb-fastapi-app.onrender.com/feedback</loc>
-            <lastmod>2026-06-30</lastmod>
-            <changefreq>weekly</changefreq>
-            <priority>0.9</priority>
-        </url>
-        <url>
-            <loc>https://issb-fastapi-app.onrender.com/api/chat</loc>
-            <lastmod>2026-06-30</lastmod>
-            <changefreq>monthly</changefreq>
-            <priority>0.8</priority>
-        </url>
-        <url>
-            <loc>https://issb-fastapi-app.onrender.com/leaderboard</loc>
-            <lastmod>2026-06-30</lastmod>
-            <changefreq>daily</changefreq>
-            <priority>0.7</priority>
-        </url>
-        <url>
-            <loc>https://issb-fastapi-app.onrender.com/preperation_plan</loc>
-            <lastmod>2026-06-30</lastmod>
-            <changefreq>daily</changefreq>
-            <priority>0.6</priority>
-        </url>
-        <url>
-            <loc>https://issb-fastapi-app.onrender.com/update</loc>
-            <lastmod>2026-06-30</lastmod>
-            <changefreq>daily</changefreq>
-            <priority>0.4</priority>
-        </url>
-        <url>
-            <loc>https://issb-fastapi-app.onrender.com/history</loc>
-            <lastmod>2026-06-30</lastmod>
-            <changefreq>daily</changefreq>
-            <priority>0.5</priority>
-        </url>
-    </urlset>
-    """
-    return Response(content=sitemap_xml, media_type="application/xml")
+    public_paths = ["/", "/about-team", "/leaderboard", "/update", "/history"]
+    urls = "\n".join(f"        <url><loc>{PUBLIC_BASE_URL}{path}</loc></url>" for path in public_paths)
+    return Response(content=f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>', media_type="application/xml")
 
 if __name__ == "__main__":
     import sys

@@ -4,8 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="google-site-verification" content="8DzvcXO8k4auM8amSo7JNYLSc74VwBTiGLhNcTpnVkM" />
-    <title>{% block title %}Junoon E Sarhad{% endblock %}</title>
+    <title>{% block title %}Junoon E Sarhad | ISSB Preparation Platform{% endblock %}</title>
+    <meta name="description" content="Prepare for ISSB with structured quizzes, readiness analysis, physical and academic guidance, and a personalized preparation plan.">
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href="{{ request.url.scheme }}://{{ request.url.netloc }}{{ request.url.path }}">
+    <meta property="og:title" content="{% block og_title %}Junoon E Sarhad | ISSB Preparation Platform{% endblock %}">
+    <meta property="og:description" content="Structured ISSB preparation with quizzes, readiness analysis, and a personalized plan.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ request.url.scheme }}://{{ request.url.netloc }}{{ request.url.path }}">
     <!-- Design tokens MUST load before style.css so overrides cascade correctly -->
     <link rel="stylesheet" href="{{ url_for('static', path='css/theme.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', path='css/app-pages.css') }}">

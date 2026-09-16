@@ -19,20 +19,20 @@
     </div>
 
     <nav class="admin-nav">
-      <a href="/admin?admin_key={{ admin_key }}&section=overview" class="admin-nav__link {% if active_section == 'overview' %}is-active{% endif %}">
+      <a href="/admin?section=overview" class="admin-nav__link {% if active_section == 'overview' %}is-active{% endif %}">
         <i class="fas fa-gauge-high"></i> Overview
       </a>
-      <a href="/admin?admin_key={{ admin_key }}&section=payments" class="admin-nav__link {% if active_section == 'payments' %}is-active{% endif %}">
+      <a href="/admin?section=payments" class="admin-nav__link {% if active_section == 'payments' %}is-active{% endif %}">
         <i class="fas fa-money-bill-transfer"></i> Payments
         {% if stats.pending_payments %}<span class="admin-nav__badge">{{ stats.pending_payments }}</span>{% endif %}
       </a>
-      <a href="/admin?admin_key={{ admin_key }}&section=users" class="admin-nav__link {% if active_section == 'users' %}is-active{% endif %}">
+      <a href="/admin?section=users" class="admin-nav__link {% if active_section == 'users' %}is-active{% endif %}">
         <i class="fas fa-users"></i> Users
       </a>
-      <a href="/admin?admin_key={{ admin_key }}&section=quiz" class="admin-nav__link {% if active_section == 'quiz' %}is-active{% endif %}">
+      <a href="/admin?section=quiz" class="admin-nav__link {% if active_section == 'quiz' %}is-active{% endif %}">
         <i class="fas fa-circle-question"></i> Quiz bank
       </a>
-      <a href="/admin?admin_key={{ admin_key }}&section=feedback" class="admin-nav__link {% if active_section == 'feedback' %}is-active{% endif %}">
+      <a href="/admin?section=feedback" class="admin-nav__link {% if active_section == 'feedback' %}is-active{% endif %}">
         <i class="fas fa-comments"></i> Feedback
       </a>
     </nav>
@@ -119,28 +119,28 @@
         </div>
 
         <div class="admin-overview-cards">
-          <a href="/admin?admin_key={{ admin_key }}&section=payments" class="admin-action-card">
+          <a href="/admin?section=payments" class="admin-action-card">
             <span class="admin-action-card__icon"><i class="fas fa-money-bill-transfer"></i></span>
             <div>
               <h3>Payment verification</h3>
               <p>Review receipts and approve premium access ({{ stats.pending_payments }} pending).</p>
             </div>
           </a>
-          <a href="/admin?admin_key={{ admin_key }}&section=users" class="admin-action-card">
+          <a href="/admin?section=users" class="admin-action-card">
             <span class="admin-action-card__icon"><i class="fas fa-users"></i></span>
             <div>
               <h3>User management</h3>
               <p>View accounts, grant premium, or remove users.</p>
             </div>
           </a>
-          <a href="/admin?admin_key={{ admin_key }}&section=quiz" class="admin-action-card">
+          <a href="/admin?section=quiz" class="admin-action-card">
             <span class="admin-action-card__icon"><i class="fas fa-pen-nib"></i></span>
             <div>
               <h3>Quiz question bank</h3>
               <p>Create, edit, and delete verbal, non-verbal, and academic items.</p>
             </div>
           </a>
-          <a href="/admin?admin_key={{ admin_key }}&section=feedback" class="admin-action-card">
+          <a href="/admin?section=feedback" class="admin-action-card">
             <span class="admin-action-card__icon"><i class="fas fa-star"></i></span>
             <div>
               <h3>Candidate feedback</h3>
@@ -165,7 +165,7 @@
               <h2 id="users-heading">User management</h2>
               <p>{{ stats.users }} accounts · {{ stats.premium }} with premium</p>
             </div>
-            <a href="/admin?admin_key={{ admin_key }}&section=users" class="admin-btn admin-btn--ghost"><i class="fas fa-rotate-right"></i> Refresh</a>
+            <a href="/admin?section=users" class="admin-btn admin-btn--ghost"><i class="fas fa-rotate-right"></i> Refresh</a>
           </div>
           <div class="admin-panel__body">
             <div class="admin-toolbar">
@@ -210,14 +210,12 @@
                       <div class="admin-actions">
                         {% if user.username != admin_user.username %}
                         <form method="post" action="/admin/toggle-premium" class="inline">
-                          <input type="hidden" name="admin_key" value="{{ admin_key }}">
                           <input type="hidden" name="username" value="{{ user.username }}">
                           <button type="submit" class="admin-btn admin-btn--premium">
                             {% if user.premium_access %}Revoke premium{% else %}Grant premium{% endif %}
                           </button>
                         </form>
                         <form method="post" action="/admin/delete-user" class="inline" onsubmit="return confirm('Permanently delete {{ user.username }}? This cannot be undone.')">
-                          <input type="hidden" name="admin_key" value="{{ admin_key }}">
                           <input type="hidden" name="username" value="{{ user.username }}">
                           <button type="submit" class="admin-btn admin-btn--danger"><i class="fas fa-trash"></i> Delete</button>
                         </form>
@@ -248,7 +246,7 @@
               </div>
             </div>
             <div class="admin-panel__body">
-              <form method="post" action="/admin/quiz?admin_key={{ admin_key }}" class="admin-form" enctype="multipart/form-data">
+              <form method="post" action="/admin/quiz" class="admin-form" enctype="multipart/form-data">
                 <input type="hidden" name="question_id" value="{{ edit_question.id if edit_question else '' }}">
 
                 <div class="app-field">
@@ -304,7 +302,7 @@
                 </div>
 
                 <div class="admin-form-actions">
-                  <a href="/admin?admin_key={{ admin_key }}&section=quiz" class="admin-btn admin-btn--ghost">Cancel</a>
+                  <a href="/admin?section=quiz" class="admin-btn admin-btn--ghost">Cancel</a>
                   <button type="submit" class="admin-btn admin-btn--primary">
                     <i class="fas fa-save"></i> {% if edit_question %}Update question{% else %}Save question{% endif %}
                   </button>
@@ -347,9 +345,8 @@
                         <li>D: {{ question.option_d }}</li>
                       </ul>
                       <div class="admin-actions mt-3">
-                        <a href="/admin?admin_key={{ admin_key }}&section=quiz&edit_question_id={{ question.id }}" class="admin-btn admin-btn--warn"><i class="fas fa-pen"></i> Edit</a>
+                        <a href="/admin?section=quiz&edit_question_id={{ question.id }}" class="admin-btn admin-btn--warn"><i class="fas fa-pen"></i> Edit</a>
                         <form method="post" action="/admin/delete-question" class="inline" onsubmit="return confirm('Delete this question?')">
-                          <input type="hidden" name="admin_key" value="{{ admin_key }}">
                           <input type="hidden" name="question_id" value="{{ question.id }}">
                           <button type="submit" class="admin-btn admin-btn--danger"><i class="fas fa-trash"></i> Delete</button>
                         </form>
@@ -374,7 +371,7 @@
               <h2 id="payments-heading">Payment verification</h2>
               <p>{{ stats.pending_payments }} pending · {{ payment_rows|length }} total submissions</p>
             </div>
-            <a href="/admin?admin_key={{ admin_key }}&section=payments" class="admin-btn admin-btn--ghost"><i class="fas fa-rotate-right"></i> Refresh</a>
+            <a href="/admin?section=payments" class="admin-btn admin-btn--ghost"><i class="fas fa-rotate-right"></i> Refresh</a>
           </div>
           <div class="admin-panel__body">
             <div class="admin-toolbar">
@@ -448,14 +445,12 @@
                       {% if p.status == 'pending' %}
                       <div class="admin-actions admin-actions--stack">
                         <form method="post" action="/admin/approve-payment" class="inline">
-                          <input type="hidden" name="admin_key" value="{{ admin_key }}">
                           <input type="hidden" name="payment_id" value="{{ p.id }}">
                           <button type="submit" class="admin-btn admin-btn--premium" onclick="return confirm('Approve this payment and grant premium to {% if u %}{{ u.username }}{% else %}user{% endif %}?')">
                             <i class="fas fa-check"></i> Approve
                           </button>
                         </form>
                         <form method="post" action="/admin/reject-payment" class="inline admin-reject-form">
-                          <input type="hidden" name="admin_key" value="{{ admin_key }}">
                           <input type="hidden" name="payment_id" value="{{ p.id }}">
                           <input type="text" name="admin_note" placeholder="Reason (optional)" class="admin-reject-note" aria-label="Rejection note">
                           <button type="submit" class="admin-btn admin-btn--danger" onclick="return confirm('Reject this payment? User can submit again.')">
